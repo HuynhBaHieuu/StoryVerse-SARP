@@ -47,8 +47,9 @@ function Hero({ works }: { works: WorkSummary[] }) {
         aria-hidden
         className="grain absolute inset-0 -z-10"
         style={{
-          background: `radial-gradient(90% 70% at 85% 10%, ${p.light}55, transparent 60%),
-            radial-gradient(70% 80% at 0% 100%, ${p.deep}, transparent 70%),
+          background: `linear-gradient(180deg, transparent 72%, var(--bg)),
+            radial-gradient(90% 70% at 85% 10%, ${p.light}55, transparent 60%),
+            radial-gradient(70% 60% at 0% 60%, ${p.deep}, transparent 70%),
             linear-gradient(180deg, ${p.deep} 0%, ${p.deep} 78%, var(--bg) 100%)`,
         }}
       />
@@ -59,7 +60,7 @@ function Hero({ works }: { works: WorkSummary[] }) {
           </p>
           <h1
             data-hero-line
-            className="mt-3 text-[clamp(2.75rem,8vw,5.75rem)] font-extrabold leading-[0.92] tracking-[-0.035em]"
+            className="mt-4 text-[clamp(2.75rem,8vw,5.75rem)] font-extrabold leading-[1.05] tracking-[-0.035em]"
           >
             {featured!.title}
           </h1>

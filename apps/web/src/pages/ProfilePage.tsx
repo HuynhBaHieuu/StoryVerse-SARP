@@ -62,7 +62,7 @@ function Diary({ entries }: { entries: DiaryEntry[] }) {
     <div className="space-y-8">
       {Object.entries(groups).map(([month, items]) => (
         <section key={month}>
-          <h3 className="font-sans text-sm font-semibold capitalize tracking-normal text-ink-muted">
+          <h3 className="font-sans text-sm font-semibold tracking-normal text-ink-muted first-letter:uppercase">
             {month}
           </h3>
           <ol className="mt-3 space-y-1 border-l-2 border-line">

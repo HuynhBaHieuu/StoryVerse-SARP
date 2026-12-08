@@ -79,7 +79,9 @@ export default function ReaderPage() {
               {vi.reader.progress(progress)}
             </p>
           </div>
-          <MockBadge />
+          <span className="hidden sm:inline-flex">
+            <MockBadge />
+          </span>
           <Button
             variant="ghost"
             size="icon"

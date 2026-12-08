@@ -36,7 +36,7 @@ function Header({ work }: { work: WorkDetail }) {
           background: `radial-gradient(70% 120% at 80% 0%, ${p.light}88, transparent 65%), linear-gradient(180deg, ${p.deep}, ${p.deep}aa 55%, var(--bg))`,
         }}
       />
-      <div className="mx-auto max-w-7xl px-4 sm:px-6">
+      <div className="relative mx-auto max-w-7xl px-4 sm:px-6">
         <div className="-mt-36 grid gap-6 sm:-mt-44 md:grid-cols-[240px_1fr] md:gap-10">
           <Poster work={work} className="w-40 ring-1 ring-white/10 sm:w-52 md:w-full" />
           <div className="min-w-0 md:pt-24">

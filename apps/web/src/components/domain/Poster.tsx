@@ -36,14 +36,16 @@ export function Poster({ work, className, showTitle = true }: PosterProps) {
         color: p.ink,
       }}
     >
-      <span
-        className="absolute left-[8%] top-[6%] text-[max(9px,6.5cqw)] font-semibold tracking-wide"
-        style={{ color: p.deep }}
-      >
-        {vi.workTypes[work.type]}
-      </span>
       {showTitle && (
-        <span className="absolute inset-x-[8%] bottom-[7%] font-display text-[13.5cqw] font-extrabold leading-[0.95] tracking-tight text-balance break-words hyphens-auto">
+        <span
+          className="absolute left-[8%] top-[6%] text-[max(9px,6.5cqw)] font-semibold tracking-wide"
+          style={{ color: p.deep }}
+        >
+          {vi.workTypes[work.type]}
+        </span>
+      )}
+      {showTitle && (
+        <span className="absolute inset-x-[8%] bottom-[7%] font-display text-[13.5cqw] font-extrabold leading-[1.02] tracking-tight text-balance break-words hyphens-auto">
           {work.title}
         </span>
       )}

@@ -63,7 +63,7 @@ export function Shelf({
       </div>
       <div
         ref={track}
-        className="scrollbar-none -mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-4 sm:-mx-6 sm:px-6 [&>*]:snap-start"
+        className="scrollbar-none -mx-4 flex snap-x snap-mandatory scroll-px-4 gap-4 overflow-x-auto px-4 pb-4 sm:-mx-6 sm:scroll-px-6 sm:px-6 [&>*]:snap-start"
       >
         {children}
       </div>
