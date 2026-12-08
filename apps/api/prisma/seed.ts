@@ -83,6 +83,17 @@ const WORKS: {
       'Bản manga đi sát nguyên tác, mỗi chương tương ứng gần một chương light novel. Nét vẽ u tối, nhiều trang đôi khắc hoạ những giấc mơ kỳ dị.',
   },
   {
+    slug: 'thanh-pho-khong-ngu-film',
+    title: 'Thành Phố Không Ngủ: Bình Minh',
+    originalTitle: 'Nemuranai Machi: Yoake',
+    type: 'MOVIE',
+    year: 2025,
+    genres: ['ky-ao', 'trinh-tham', 'hanh-dong'],
+    units: acts(),
+    description:
+      'Phim điện ảnh nối tiếp mùa anime đầu tiên, chuyển thể quyển 4 của light novel. Vy phải đi vào giấc mơ của cả thành phố trong một đêm mất điện duy nhất.',
+  },
+  {
     slug: 'ben-do-cuoi',
     title: 'Bến Đò Cuối',
     type: 'SERIES',

@@ -1,0 +1,154 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+@import '@fontsource-variable/bricolage-grotesque';
+@import '@fontsource/be-vietnam-pro/400.css';
+@import '@fontsource/be-vietnam-pro/500.css';
+@import '@fontsource/be-vietnam-pro/600.css';
+@import '@fontsource/be-vietnam-pro/700.css';
+@import '@fontsource-variable/literata';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Tokens: see docs/DESIGN.md. Light = cool paper, dark = night ink. */
+:root {
+  --bg: #eef1f6;
+  --surface: #ffffff;
+  --surface-2: #e3e8f0;
+  --line: #ccd4e1;
+  --ink: #18203a;
+  --ink-muted: #56617a;
+  --lantern: #b9780a;
+  --lantern-soft: #f0b23e;
+  --on-lantern: #ffffff;
+  --jade: #16866b;
+  --cinnabar: #c2334a;
+  --poster-shadow: 0 24px 48px -24px rgb(24 32 58 / 0.45);
+  color-scheme: light;
+}
+.dark {
+  --bg: #121a2b;
+  --surface: #1a2438;
+  --surface-2: #222e46;
+  --line: #2e3b57;
+  --ink: #e8ecf4;
+  --ink-muted: #95a1b8;
+  --lantern: #f0b23e;
+  --lantern-soft: #f0b23e;
+  --on-lantern: #121a2b;
+  --jade: #4cc2a4;
+  --cinnabar: #e2566b;
+  --poster-shadow: 0 24px 48px -20px rgb(4 8 20 / 0.65);
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-background: var(--bg);
+  --color-foreground: var(--ink);
+  --color-card: var(--surface);
+  --color-card-foreground: var(--ink);
+  --color-popover: var(--surface);
+  --color-popover-foreground: var(--ink);
+  --color-primary: var(--lantern);
+  --color-primary-foreground: var(--on-lantern);
+  --color-secondary: var(--surface-2);
+  --color-secondary-foreground: var(--ink);
+  --color-muted: var(--surface-2);
+  --color-muted-foreground: var(--ink-muted);
+  --color-accent: var(--surface-2);
+  --color-accent-foreground: var(--ink);
+  --color-destructive: var(--cinnabar);
+  --color-destructive-foreground: #ffffff;
+  --color-border: var(--line);
+  --color-input: var(--line);
+  --color-ring: var(--lantern);
+
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-lantern: var(--lantern);
+  --color-lantern-soft: var(--lantern-soft);
+  --color-jade: var(--jade);
+  --color-cinnabar: var(--cinnabar);
+
+  --font-display: 'Bricolage Grotesque Variable', 'Be Vietnam Pro', sans-serif;
+  --font-sans: 'Be Vietnam Pro', ui-sans-serif, system-ui, sans-serif;
+  --font-serif: 'Literata Variable', Georgia, serif;
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --shadow-poster: var(--poster-shadow);
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  html {
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+    font-feature-settings: 'kern';
+    line-height: 1.6;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply font-display;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+  :focus-visible {
+    outline: 2px solid var(--lantern);
+    outline-offset: 2px;
+  }
+  ::selection {
+    background: color-mix(in oklab, var(--lantern) 40%, transparent);
+  }
+}
+
+/* Film grain for generated posters and backdrops. */
+.grain::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.22;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* The veil: frosted glass over spoilers. */
+.veil {
+  background:
+    linear-gradient(
+      90deg,
+      color-mix(in oklab, var(--cinnabar) 55%, transparent) 0 3px,
+      transparent 3px
+    ),
+    color-mix(in oklab, var(--surface-2) 70%, transparent);
+  backdrop-filter: blur(14px) saturate(0.8);
+}
+
+.scrollbar-none {
+  scrollbar-width: none;
+}
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

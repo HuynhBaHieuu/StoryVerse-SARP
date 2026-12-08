@@ -1,0 +1,13 @@
+{
+  "extends": "@storyverse/tsconfig/react.json",
+  "compilerOptions": {
+    "baseUrl": ".",
+    "paths": {
+      "@/*": ["src/*"],
+      "@storyverse/shared": ["../../packages/shared/src/index.ts"]
+    },
+    "types": ["vite/client", "vitest/globals", "@testing-library/jest-dom", "node"],
+    "tsBuildInfoFile": "node_modules/.tmp/tsbuildinfo"
+  },
+  "include": ["src", "e2e", "vite.config.ts", "playwright.config.ts"]
+}

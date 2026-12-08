@@ -1,0 +1,140 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { lazy, Suspense, type ReactNode } from 'react';
+import { createBrowserRouter, Navigate, RouterProvider, useLocation } from 'react-router-dom';
+import { AppShell } from '@/components/layout/AppShell';
+import { Toaster } from '@/components/ui/sonner';
+import { TooltipProvider } from '@/components/ui/tooltip';
+import { ApiError } from '@/lib/api';
+import { AuthProvider, useAuth } from '@/lib/auth';
+import { ThemeProvider } from '@/lib/theme';
+import { ErrorPage, NotFoundPage } from '@/pages/SystemPages';
+
+const HomePage = lazy(() => import('@/pages/HomePage'));
+const BrowsePage = lazy(() => import('@/pages/BrowsePage'));
+const WorkDetailPage = lazy(() => import('@/pages/work/WorkDetailPage'));
+const LoginPage = lazy(() => import('@/pages/AuthPages').then((m) => ({ default: m.LoginPage })));
+const RegisterPage = lazy(() =>
+  import('@/pages/AuthPages').then((m) => ({ default: m.RegisterPage })),
+);
+const LibraryPage = lazy(() => import('@/pages/LibraryPage'));
+const ProfilePage = lazy(() => import('@/pages/ProfilePage'));
+const FeedPage = lazy(() => import('@/pages/FeedPage'));
+const PricingPage = lazy(() => import('@/pages/PricingPage'));
+const ReaderPage = lazy(() => import('@/pages/ReaderPage'));
+const MaintenancePage = lazy(() =>
+  import('@/pages/SystemPages').then((m) => ({ default: m.MaintenancePage })),
+);
+const AdminLayout = lazy(() => import('@/pages/admin/AdminLayout'));
+const AdminDashboard = lazy(() =>
+  import('@/pages/admin/AdminPages').then((m) => ({ default: m.AdminDashboard })),
+);
+const AdminUsers = lazy(() =>
+  import('@/pages/admin/AdminPages').then((m) => ({ default: m.AdminUsers })),
+);
+const AdminReports = lazy(() =>
+  import('@/pages/admin/AdminPages').then((m) => ({ default: m.AdminReports })),
+);
+const AdminWorks = lazy(() =>
+  import('@/pages/admin/AdminPages').then((m) => ({ default: m.AdminWorks })),
+);
+
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      refetchOnWindowFocus: false,
+      // Do not retry client errors (404, 401…); retry network/server errors twice.
+      retry: (count, err) =>
+        !(err instanceof ApiError && err.status >= 400 && err.status < 500) && count < 2,
+    },
+  },
+});
+
+function RequireAuth({ children }: { children: ReactNode }) {
+  const { user, isLoading } = useAuth();
+  const location = useLocation();
+  if (isLoading) return <div className="min-h-[60vh]" />;
+  if (!user) return <Navigate to="/dang-nhap" replace state={{ from: location.pathname }} />;
+  return children;
+}
+
+const lazyPage = (node: ReactNode) => (
+  <Suspense fallback={<div className="min-h-[70vh]" />}>{node}</Suspense>
+);
+
+function Crash(): never {
+  throw new Error('Demo error page');
+}
+
+const router = createBrowserRouter([
+  {
+    element: <AppShell />,
+    errorElement: <ErrorPage />,
+    children: [
+      { index: true, element: lazyPage(<HomePage />) },
+      { path: 'kham-pha', element: lazyPage(<BrowsePage />) },
+      { path: 'tac-pham/:slug', element: lazyPage(<WorkDetailPage />) },
+      {
+        path: 'thu-vien',
+        element: lazyPage(
+          <RequireAuth>
+            <LibraryPage />
+          </RequireAuth>,
+        ),
+      },
+      {
+        path: 'ho-so',
+        element: lazyPage(
+          <RequireAuth>
+            <ProfilePage />
+          </RequireAuth>,
+        ),
+      },
+      { path: 'bang-tin', element: lazyPage(<FeedPage />) },
+      { path: 'premium', element: lazyPage(<PricingPage />) },
+      { path: 'loi', element: <Crash /> },
+      { path: '*', element: <NotFoundPage /> },
+    ],
+  },
+  { path: 'dang-nhap', element: lazyPage(<LoginPage />), errorElement: <ErrorPage /> },
+  { path: 'dang-ky', element: lazyPage(<RegisterPage />), errorElement: <ErrorPage /> },
+  {
+    path: 'doc/:bookId',
+    element: lazyPage(
+      <RequireAuth>
+        <ReaderPage />
+      </RequireAuth>,
+    ),
+    errorElement: <ErrorPage />,
+  },
+  { path: 'bao-tri', element: lazyPage(<MaintenancePage />) },
+  {
+    path: 'admin',
+    element: lazyPage(
+      <RequireAuth>
+        <AdminLayout />
+      </RequireAuth>,
+    ),
+    errorElement: <ErrorPage />,
+    children: [
+      { index: true, element: lazyPage(<AdminDashboard />) },
+      { path: 'nguoi-dung', element: lazyPage(<AdminUsers />) },
+      { path: 'bao-cao', element: lazyPage(<AdminReports />) },
+      { path: 'tac-pham', element: lazyPage(<AdminWorks />) },
+    ],
+  },
+]);
+
+export function App() {
+  return (
+    <ThemeProvider>
+      <QueryClientProvider client={queryClient}>
+        <AuthProvider>
+          <TooltipProvider delayDuration={300}>
+            <RouterProvider router={router} />
+            <Toaster />
+          </TooltipProvider>
+        </AuthProvider>
+      </QueryClientProvider>
+    </ThemeProvider>
+  );
+}
