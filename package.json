@@ -1,0 +1,35 @@
+{
+  "name": "storyverse",
+  "private": true,
+  "packageManager": "pnpm@9.15.4",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "turbo run dev --filter=@storyverse/web --filter=@storyverse/api",
+    "dev:web": "turbo run dev --filter=@storyverse/web",
+    "dev:api": "turbo run dev --filter=@storyverse/api",
+    "build": "turbo run build",
+    "lint": "turbo run lint",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
+    "test:e2e": "pnpm --filter @storyverse/web test:e2e",
+    "screenshots": "pnpm --filter @storyverse/web screenshots",
+    "db:migrate": "pnpm --filter @storyverse/api db:migrate",
+    "db:seed": "pnpm --filter @storyverse/api db:seed",
+    "format": "prettier --write .",
+    "prepare": "husky"
+  },
+  "devDependencies": {
+    "@commitlint/cli": "^19.6.1",
+    "@commitlint/config-conventional": "^19.6.0",
+    "husky": "^9.1.7",
+    "lint-staged": "^15.3.0",
+    "prettier": "^3.4.2",
+    "turbo": "^2.3.3",
+    "typescript": "~5.7.2"
+  },
+  "lint-staged": {
+    "*.{ts,tsx,js,mjs,cjs,json,md,yml,yaml,css}": "prettier --write --ignore-unknown"
+  }
+}

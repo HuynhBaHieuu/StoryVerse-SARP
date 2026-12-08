@@ -1,0 +1,35 @@
+node_modules/
+dist/
+build/
+coverage/
+.turbo/
+*.log
+.env
+.env.*
+!.env.example
+.DS_Store
+
+# web
+apps/web/test-results/
+apps/web/playwright-report/
+apps/web/screenshots/
+apps/web/blob-report/
+
+# python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+
+# research: large artifacts never go into git
+research/data/
+research/models/
+research/outputs/
+*.pt
+*.bin
+*.safetensors
+*.ckpt
+*.onnx
+*.parquet
+*.arrow

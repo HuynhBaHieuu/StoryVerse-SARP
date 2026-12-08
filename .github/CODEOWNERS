@@ -1,0 +1,9 @@
+# Replace placeholder handles with your team's GitHub usernames.
+*                    @storyverse-leader
+/apps/web/           @fe-owner-1 @fe-owner-2
+/apps/api/           @be-owner-1 @be-owner-2
+/apps/ai-service/    @ai-owner
+/research/           @ai-owner
+/packages/shared/    @fe-owner-1 @fe-owner-2 @be-owner-1 @be-owner-2
+/.github/            @storyverse-leader
+/docker-compose.yml  @storyverse-leader
