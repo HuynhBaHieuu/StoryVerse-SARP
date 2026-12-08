@@ -8,6 +8,8 @@ export default defineConfig({
   fullyParallel: false,
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? [['github'], ['html', { open: 'never' }]] : 'list',
+  // Generous timeouts: the dev database may be a remote (e.g. Supabase) round trip away.
+  expect: { timeout: 10_000 },
   use: { baseURL: WEB, trace: 'retain-on-failure', locale: 'vi-VN' },
   projects: [
     { name: 'e2e', testMatch: /flow\.spec\.ts/, use: { ...devices['Desktop Chrome'] } },

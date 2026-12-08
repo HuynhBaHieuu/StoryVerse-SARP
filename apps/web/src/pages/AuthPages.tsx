@@ -8,7 +8,7 @@ import {
 import { Eye, EyeOff } from 'lucide-react';
 import { forwardRef, useState, type ReactNode } from 'react';
 import { useForm, type FieldError } from 'react-hook-form';
-import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useLocation } from 'react-router-dom';
 import { toast } from 'sonner';
 import { Logo } from '@/components/layout/Logo';
 import { Poster } from '@/components/domain/Poster';
@@ -151,7 +151,6 @@ const useRedirect = () => {
 
 export function LoginPage() {
   const { user, login } = useAuth();
-  const navigate = useNavigate();
   const to = useRedirect();
   const form = useForm<LoginInput>({
     resolver: zodResolver(loginSchema),
@@ -163,8 +162,7 @@ export function LoginPage() {
   const submit = form.handleSubmit(async (values) => {
     try {
       const u = await login(values);
-      toast.success(vi.auth.welcome(u.displayName));
-      navigate(to, { replace: true });
+      toast.success(vi.auth.welcome(u.displayName)); // <Navigate> above redirects once `user` is set
     } catch (e) {
       form.setError('root', {
         message:
@@ -219,19 +217,17 @@ export function LoginPage() {
 
 export function RegisterPage() {
   const { user, register } = useAuth();
-  const navigate = useNavigate();
   const form = useForm<RegisterInput>({
     resolver: zodResolver(registerSchema),
     defaultValues: { displayName: '', email: '', password: '' },
   });
   const { errors, isSubmitting } = form.formState;
-  if (user) return <Navigate to="/" replace />;
+  if (user) return <Navigate to="/kham-pha" replace />;
 
   const submit = form.handleSubmit(async (values) => {
     try {
       const u = await register(values);
-      toast.success(vi.auth.welcome(u.displayName));
-      navigate('/kham-pha', { replace: true });
+      toast.success(vi.auth.welcome(u.displayName)); // <Navigate> above redirects once `user` is set
     } catch (e) {
       if (e instanceof ApiError && e.status === 409)
         form.setError('email', { message: 'emailTaken' });

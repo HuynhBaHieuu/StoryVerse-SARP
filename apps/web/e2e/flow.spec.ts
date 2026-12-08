@@ -41,8 +41,11 @@ test('spoiler-aware review flow', async ({ page }) => {
   });
 
   await test.step('a review beyond my progress is hidden, then revealed on request', async () => {
-    const card = page.getByTestId('review-card').filter({ hasText: 'Có nội dung tới S2E5' });
-    await expect(card).toBeVisible();
+    // Locate by the milestone badge, which stays after the veil is lifted.
+    const card = page
+      .getByTestId('review-card')
+      .filter({ has: page.getByText('S2E5', { exact: true }) });
+    await expect(card).toContainText('Có nội dung tới S2E5');
     await expect(card).not.toContainText('con trai ông Tư');
     await card.getByRole('button', { name: /Hiện nội dung/ }).click();
     await expect(card.getByTestId('review-content')).toContainText('con trai ông Tư');
