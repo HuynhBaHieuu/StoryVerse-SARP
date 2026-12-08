@@ -34,3 +34,6 @@ research/outputs/
 *.parquet
 *.arrow
 *.egg-info/
+
+# third-party reference captures (clone research), not ours to commit
+docs/design-references/

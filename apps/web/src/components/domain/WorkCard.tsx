@@ -10,9 +10,9 @@ export function Score({ work, className }: { work: WorkSummary; className?: stri
     return <span className={cn('text-sm text-ink-muted', className)}>{vi.common.noRating}</span>;
   return (
     <span
-      className={cn('inline-flex items-center gap-1 text-sm font-semibold tabular-nums', className)}
+      className={cn('inline-flex items-center gap-1 text-sm font-bold tabular-nums', className)}
     >
-      <Star className="size-4 fill-lantern-soft text-lantern-soft" aria-hidden />
+      <Star className="size-4 fill-current" aria-hidden />
       {work.ratingAvg.toFixed(1)}
     </span>
   );
@@ -20,94 +20,42 @@ export function Score({ work, className }: { work: WorkSummary; className?: stri
 
 const meta = (w: WorkSummary) => [vi.workTypes[w.type], w.releaseYear].filter(Boolean).join(', ');
 
+/** Compact poster card for shelves and the grid view. */
 export function WorkCard({
   work,
-  layout = 'grid',
   reveal,
   className,
 }: {
   work: WorkSummary;
-  layout?: 'grid' | 'list';
   /** Scroll entrance, see useScrollReveal. */
   reveal?: 'up' | 'strip';
   className?: string;
 }) {
-  if (layout === 'list') {
-    return (
-      <Link
-        to={`/tac-pham/${work.slug}`}
-        data-reveal={reveal}
-        className={cn(
-          'group grid grid-cols-[64px_1fr] gap-4 py-4 sm:grid-cols-[72px_1fr_auto] sm:items-center',
-          className,
-        )}
-      >
-        <Poster work={work} showTitle={false} className="shadow-none" />
-        <div className="min-w-0">
-          <h3 className="font-semibold leading-snug group-hover:underline">{work.title}</h3>
-          <p className="mt-0.5 text-sm text-ink-muted">
-            {meta(work)}, {vi.unitCount(work.unitCount, work.type)}
-          </p>
-          <p className="mt-2 flex flex-wrap gap-1.5">
-            {work.genres.map((g) => (
-              <span
-                key={g.id}
-                className="rounded-full border border-line px-2 py-0.5 text-xs text-ink-muted"
-              >
-                {g.name}
-              </span>
-            ))}
-          </p>
-          <Score work={work} className="mt-2 sm:hidden" />
-        </div>
-        <Score work={work} className="hidden text-base sm:inline-flex" />
-      </Link>
-    );
-  }
   return (
     <Link
       to={`/tac-pham/${work.slug}`}
       data-reveal={reveal}
-      className={cn(
-        'group flex flex-col overflow-hidden rounded-md bg-surface ring-1 ring-line transition-shadow hover:ring-lantern-soft/70',
-        className,
-      )}
+      className={cn('group flex flex-col gap-3', className)}
     >
       <Poster
         work={work}
-        className="rounded-none shadow-none transition-[filter] duration-300 group-hover:brightness-110"
+        className="transition-[filter] duration-500 ease-(--ease-draper) group-hover:brightness-110"
       />
-      <div className="flex flex-1 flex-col gap-1.5 p-3">
+      <div className="flex flex-col gap-1">
+        <h3 className="type-body line-clamp-2 group-hover:underline">{work.title}</h3>
+        <p className="truncate text-sm text-ink-muted">{meta(work)}</p>
         <Score work={work} />
-        <h3 className="line-clamp-2 text-[0.95rem] font-semibold leading-snug group-hover:underline">
-          {work.title}
-        </h3>
-        <p className="mt-auto truncate text-xs text-ink-muted">{meta(work)}</p>
       </div>
     </Link>
   );
 }
 
-export function WorkCardSkeleton({ layout = 'grid' }: { layout?: 'grid' | 'list' }) {
-  if (layout === 'list') {
-    return (
-      <div className="grid grid-cols-[64px_1fr] gap-4 py-4 sm:grid-cols-[72px_1fr]">
-        <div className="aspect-[2/3] animate-pulse rounded-sm bg-surface-2" />
-        <div className="space-y-2 py-1">
-          <div className="h-5 w-2/3 animate-pulse rounded bg-surface-2" />
-          <div className="h-4 w-1/3 animate-pulse rounded bg-surface-2" />
-        </div>
-      </div>
-    );
-  }
+export function WorkCardSkeleton() {
   return (
-    <div className="overflow-hidden rounded-md bg-surface ring-1 ring-line">
+    <div className="flex flex-col gap-3">
       <div className="aspect-[2/3] animate-pulse bg-surface-2" />
-      <div className="space-y-2 p-3">
-        <div className="h-4 w-1/3 animate-pulse rounded bg-surface-2" />
-        <div className="h-4 w-4/5 animate-pulse rounded bg-surface-2" />
-        <div className="h-3 w-1/2 animate-pulse rounded bg-surface-2" />
-      </div>
+      <div className="h-5 w-4/5 animate-pulse rounded-full bg-surface-2" />
+      <div className="h-4 w-1/2 animate-pulse rounded-full bg-surface-2" />
     </div>
   );
 }

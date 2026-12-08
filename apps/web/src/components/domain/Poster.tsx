@@ -11,7 +11,7 @@ interface PosterProps {
 
 /** Cover image, or a generated one-sheet when the work has none. */
 export function Poster({ work, className, showTitle = true }: PosterProps) {
-  const base = 'relative aspect-[2/3] overflow-hidden rounded-sm shadow-poster';
+  const base = 'relative aspect-[2/3] overflow-hidden';
   if (work.coverUrl) {
     return (
       <img
@@ -32,10 +32,10 @@ export function Poster({ work, className, showTitle = true }: PosterProps) {
     >
       {showTitle && (
         <>
-          <span className="absolute left-[8%] top-[6%] text-[max(9px,6.5cqw)] font-medium tracking-wide opacity-80">
+          <span className="absolute left-[8%] top-[6%] text-[max(9px,6.5cqw)] font-bold opacity-80">
             {vi.workTypes[work.type]}
           </span>
-          <span className="absolute inset-x-[8%] bottom-[7%] font-display text-[15cqw] font-semibold leading-[1.08] text-balance break-words hyphens-auto">
+          <span className="absolute inset-x-[8%] bottom-[7%] text-[15cqw] font-bold leading-[1.12] tracking-[-0.04em] text-balance break-words hyphens-auto">
             {work.title}
           </span>
         </>

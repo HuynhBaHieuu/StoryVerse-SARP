@@ -1,15 +1,16 @@
 import type { WorkSummary } from '@storyverse/shared';
-import { ArrowLeftRight, ChevronRight, Plus } from 'lucide-react';
+import { ArrowLeftRight, Plus } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { MilestoneBadge } from '@/components/domain/MilestoneBadge';
+import { CONTAINER } from '@/components/layout/AppShell';
 import { Poster } from '@/components/domain/Poster';
 import { SectionHeading, Shelf } from '@/components/domain/Shelf';
 import { ErrorState, MockBadge } from '@/components/domain/States';
 import { Score, WorkCard, WorkCardSkeleton } from '@/components/domain/WorkCard';
 import { Button } from '@/components/ui/button';
+import { Arrow, RollLink } from '@/components/ui/roll-text';
 import { vi } from '@/i18n/vi';
-import { useAuth } from '@/lib/auth';
 import { timeAgo } from '@/lib/format';
 import { gsap, MOTION_OK, useGSAP, useScrollReveal } from '@/lib/motion';
 import { posterArt, posterPalette } from '@/lib/poster';
@@ -73,20 +74,25 @@ function Hero({ works }: { works: WorkSummary[] }) {
 
   const href = `/tac-pham/${featured.slug}`;
   return (
-    <section ref={root} className="dark bg-black text-ink" aria-label={featured.title}>
-      <div className="mx-auto grid max-w-7xl gap-8 px-4 pb-10 pt-6 sm:px-6 lg:grid-cols-[1fr_340px] lg:pt-8">
+    <section ref={root} className="dark bg-background text-ink" aria-label={featured.title}>
+      <div
+        className={cn(
+          CONTAINER,
+          'grid gap-10 pb-12 pt-6 desktop:grid-cols-[1fr_360px] desktop:pt-8',
+        )}
+      >
         <div className="min-w-0">
           <div
             data-hero-art
             aria-hidden
-            className="grain relative aspect-[16/9] overflow-hidden rounded-md lg:aspect-[2.39/1]"
+            className="grain relative aspect-[16/9] overflow-hidden desktop:aspect-[2.39/1]"
           >
             <div
               data-hero-parallax
               className="absolute inset-x-0 -top-[12%] h-[124%] will-change-transform"
               style={{ background: posterArt(p, true) }}
             />
-            <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black to-transparent" />
+            <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-background to-transparent" />
           </div>
           <div data-hero-copy>
             <div className="relative -mt-14 flex items-end gap-4 px-1 sm:-mt-28 sm:gap-6 sm:px-6">
@@ -100,34 +106,36 @@ function Hero({ works }: { works: WorkSummary[] }) {
                 <Poster work={featured} className="ring-1 ring-white/15" />
               </Link>
               <div className="min-w-0 pb-1">
-                <h1
-                  data-hero-line
-                  className="text-[clamp(1.75rem,5vw,3.25rem)] leading-[1.1] text-balance"
-                >
+                <h1 data-hero-line className="type-h2">
                   <Link to={href} className="hover:underline">
                     {featured.title}
                   </Link>
                 </h1>
                 <p
                   data-hero-line
-                  className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-ink-muted"
+                  className="type-body mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-ink-muted"
                 >
                   <span>{vi.workTypes[featured.type]}</span>
                   {featured.releaseYear && <span>{featured.releaseYear}</span>}
                   <span>{vi.unitCount(featured.unitCount, featured.type)}</span>
-                  <Score work={featured} className="text-ink" />
+                  <Score work={featured} className="text-lg text-ink" />
                 </p>
               </div>
             </div>
-            <p data-hero-line className="mt-5 max-w-[60ch] px-1 text-ink-muted text-pretty sm:px-6">
+            <p
+              data-hero-line
+              className="type-body mt-6 max-w-[560px] px-1 text-ink-muted text-pretty sm:px-6"
+            >
               {vi.home.heroBlurb(
                 featured.genres.map((g) => g.name).join(', '),
                 featured.reviewCount,
               )}
             </p>
-            <div data-hero-line className="mt-5 flex flex-wrap gap-3 px-1 sm:px-6">
+            <div data-hero-line className="mt-6 flex flex-wrap gap-3 px-1 sm:px-6">
               <Button asChild size="lg">
-                <Link to={href}>{vi.home.heroCta}</Link>
+                <Link to={href}>
+                  {vi.home.heroCta} <Arrow />
+                </Link>
               </Button>
               <Button asChild size="lg" variant="outline">
                 <Link to={href}>
@@ -139,10 +147,10 @@ function Hero({ works }: { works: WorkSummary[] }) {
         </div>
 
         <div>
-          <h2 className="section-title text-xl">{vi.home.heroEyebrow}</h2>
-          <ul className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-1">
+          <h2 className="type-body text-ink-muted">{vi.home.heroEyebrow}</h2>
+          <ul className="mt-4 grid sm:grid-cols-2 sm:gap-x-6 desktop:grid-cols-1">
             {works.map((w, i) => (
-              <li key={w.id}>
+              <li key={w.id} className="border-t border-line">
                 <button
                   type="button"
                   data-hero-item
@@ -150,29 +158,31 @@ function Hero({ works }: { works: WorkSummary[] }) {
                   aria-label={vi.home.heroPick(w.title)}
                   onClick={() => setActive(i)}
                   className={cn(
-                    'grid w-full grid-cols-[52px_1fr] items-center gap-3 rounded-md p-2 text-left transition-colors hover:bg-surface',
-                    i === active && 'bg-surface ring-1 ring-lantern-soft/60',
+                    'flex w-full items-center gap-3 py-4 text-left transition-colors duration-500 ease-(--ease-draper)',
+                    i === active ? 'text-ink' : 'text-ink-muted hover:text-ink',
                   )}
                 >
-                  <Poster work={w} showTitle={false} className="shadow-none" />
-                  <span className="min-w-0">
-                    <span className="block truncate font-semibold">{w.title}</span>
+                  <span
+                    aria-hidden
+                    className={cn(
+                      'size-3.5 shrink-0 rounded-full transition-transform duration-500 ease-(--ease-draper)',
+                      i === active && 'scale-150',
+                    )}
+                    style={{ background: posterPalette(w.slug).shape }}
+                  />
+                  <span className="min-w-0 flex-1">
+                    <span className="type-body block truncate">{w.title}</span>
                     <span className="block truncate text-sm text-ink-muted">
                       {vi.workTypes[w.type]}
                       {w.releaseYear && `, ${w.releaseYear}`}
                     </span>
-                    <Score work={w} className="mt-0.5" />
                   </span>
+                  <Score work={w} />
                 </button>
               </li>
             ))}
           </ul>
-          <Link
-            to="/kham-pha"
-            className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-lantern hover:underline"
-          >
-            {vi.common.seeAll} <ChevronRight className="size-4" aria-hidden />
-          </Link>
+          <RollLink to="/kham-pha" label={vi.common.seeAll} arrow className="mt-4" />
         </div>
       </div>
     </section>
@@ -181,12 +191,17 @@ function Hero({ works }: { works: WorkSummary[] }) {
 
 function HeroSkeleton() {
   return (
-    <div className="dark bg-black">
-      <div className="mx-auto grid max-w-7xl gap-8 px-4 pb-10 pt-6 sm:px-6 lg:grid-cols-[1fr_340px] lg:pt-8">
-        <div className="aspect-[16/9] animate-pulse rounded-md bg-surface lg:aspect-[2.39/1]" />
+    <div className="dark bg-background">
+      <div
+        className={cn(
+          CONTAINER,
+          'grid gap-10 pb-12 pt-6 desktop:grid-cols-[1fr_360px] desktop:pt-8',
+        )}
+      >
+        <div className="aspect-[16/9] animate-pulse bg-surface desktop:aspect-[2.39/1]" />
         <div className="space-y-3">
           {Array.from({ length: 4 }, (_, i) => (
-            <div key={i} className="h-20 animate-pulse rounded-md bg-surface" />
+            <div key={i} className="h-16 animate-pulse bg-surface" />
           ))}
         </div>
       </div>
@@ -205,11 +220,7 @@ function TopRated() {
         id="top-title"
         title={vi.home.topRated}
         hint={vi.home.topRatedHint}
-        action={
-          <Button variant="link" asChild>
-            <Link to="/kham-pha?sort=rating">{vi.common.seeAll}</Link>
-          </Button>
-        }
+        action={<RollLink to="/kham-pha?sort=rating" label={vi.common.seeAll} arrow />}
       />
       <ol className="grid gap-x-10 md:grid-flow-col md:grid-rows-5">
         {top.isLoading
@@ -424,14 +435,16 @@ function VeilDemo() {
       aria-labelledby="veil-title"
     >
       <div>
-        <h2 id="veil-title" className="text-3xl sm:text-4xl">
+        <h2 id="veil-title" className="type-h2">
           {vi.home.veilTitle}
         </h2>
-        <p className="mt-4 max-w-[56ch] text-ink-muted text-pretty">{vi.home.veilBody}</p>
+        <p className="type-body mt-6 max-w-[560px] text-ink-muted text-pretty">
+          {vi.home.veilBody}
+        </p>
         <ol className="mt-6 space-y-3">
           {vi.home.veilSteps.map((s, i) => (
             <li key={s} className="flex gap-3">
-              <span className="grid size-7 shrink-0 place-items-center rounded-full bg-lantern-soft font-display text-sm font-semibold text-[#0a0a0a]">
+              <span className="grid size-7 shrink-0 place-items-center rounded-full bg-ink text-sm font-bold text-background">
                 {i + 1}
               </span>
               <span className="pt-0.5">{s}</span>
@@ -494,7 +507,6 @@ function VeilDemo() {
 }
 
 export default function HomePage() {
-  const { user } = useAuth();
   const works = useWorks({ sort: 'popular', pageSize: 12 });
   const trending = useRef<HTMLDivElement>(null);
   useScrollReveal(trending, [works.data]);
@@ -506,7 +518,7 @@ export default function HomePage() {
       ) : works.data?.items.length ? (
         <Hero works={works.data.items.slice(0, 4)} />
       ) : null}
-      <div className="mx-auto max-w-7xl space-y-16 px-4 pt-10 sm:px-6">
+      <div className={cn(CONTAINER, 'space-y-20 pt-12')}>
         {works.isError ? (
           <ErrorState error={works.error} onRetry={() => works.refetch()} />
         ) : (
@@ -514,11 +526,7 @@ export default function HomePage() {
             <Shelf
               title={vi.home.trending}
               hint={vi.home.trendingHint}
-              action={
-                <Button variant="link" asChild>
-                  <Link to="/kham-pha">{vi.common.seeAll}</Link>
-                </Button>
-              }
+              action={<RollLink to="/kham-pha" label={vi.common.seeAll} arrow />}
             >
               {works.isLoading
                 ? Array.from({ length: 6 }, (_, i) => (
@@ -541,15 +549,6 @@ export default function HomePage() {
         <NewUnitTickets />
         <AdaptationPairs />
         <VeilDemo />
-        {!user && (
-          <section className="rounded-md border bg-surface px-6 py-10 sm:px-10">
-            <h2 className="text-3xl">{vi.home.joinTitle}</h2>
-            <p className="mt-3 max-w-[56ch] text-ink-muted">{vi.home.joinBody}</p>
-            <Button asChild size="lg" className="mt-6">
-              <Link to="/dang-ky">{vi.home.joinCta}</Link>
-            </Button>
-          </section>
-        )}
       </div>
     </div>
   );

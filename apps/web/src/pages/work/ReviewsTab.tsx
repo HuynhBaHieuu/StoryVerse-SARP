@@ -174,7 +174,7 @@ export function ReviewsTab({ work }: { work: WorkDetail }) {
       </div>
       <aside className="order-first lg:order-none">
         <div className="rounded-md border bg-surface p-5 lg:sticky lg:top-24">
-          <h2 className="section-title text-xl">{vi.reviews.title}</h2>
+          <h2 className="text-xl">{vi.reviews.title}</h2>
           <p className="mt-2 text-sm text-ink-muted">{vi.reviews.milestoneHint}</p>
           {user ? (
             <Button className="mt-4 w-full" onClick={() => setWriting(true)} disabled={writing}>

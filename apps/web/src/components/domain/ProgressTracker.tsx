@@ -160,7 +160,7 @@ export function ProgressTracker({ work }: { work: WorkDetail }) {
             }
             disabled={busy}
           >
-            <SelectTrigger className="w-40" aria-label={vi.progress.statusLabel}>
+            <SelectTrigger className="w-48" aria-label={vi.progress.statusLabel}>
               <SelectValue placeholder={vi.progress.statusLabel} />
             </SelectTrigger>
             <SelectContent>

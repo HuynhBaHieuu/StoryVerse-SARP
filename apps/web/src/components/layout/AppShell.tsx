@@ -1,17 +1,14 @@
 import {
   BookMarked,
-  Compass,
-  Home,
   LayoutDashboard,
   Library,
   LogOut,
   Moon,
-  Newspaper,
   Search,
   Sun,
   User,
 } from 'lucide-react';
-import { useEffect, useRef, type FormEvent } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { UserAvatar } from '@/components/domain/UserAvatar';
@@ -24,14 +21,24 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { Input } from '@/components/ui/input';
+import { Arrow, RollLink, RollText } from '@/components/ui/roll-text';
 import { vi } from '@/i18n/vi';
 import { useAuth } from '@/lib/auth';
-import { gsap, MOTION_OK, ScrollTrigger, useGSAP } from '@/lib/motion';
+import {
+  gsap,
+  MOTION_OK,
+  ScrollTrigger,
+  scrollToTop,
+  useGSAP,
+  useSmoothScroll,
+} from '@/lib/motion';
 import { useTheme } from '@/lib/theme';
 import { cn } from '@/lib/utils';
 import { Logo } from './Logo';
 import { NotificationsMenu } from './NotificationsMenu';
+
+/** Page gutter of the Draper layout: 20px on phones, 40px from tablet up, 1440px wide at most. */
+export const CONTAINER = 'mx-auto w-full max-w-[1440px] px-5 tablet:px-10';
 
 const NAV = [
   { to: '/kham-pha', label: vi.nav.browse },
@@ -40,13 +47,14 @@ const NAV = [
   { to: '/premium', label: vi.nav.premium },
 ];
 
-function ThemeToggle() {
+function ThemeToggle({ className }: { className?: string }) {
   const { theme, toggle } = useTheme();
   return (
     <Button
       variant="ghost"
       size="icon"
       onClick={toggle}
+      className={className}
       aria-label={theme === 'dark' ? vi.nav.toLight : vi.nav.toDark}
     >
       {theme === 'dark' ? <Sun /> : <Moon />}
@@ -54,45 +62,10 @@ function ThemeToggle() {
   );
 }
 
-function SearchBox({ className }: { className?: string }) {
-  const navigate = useNavigate();
-  const submit = (e: FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    const q = new FormData(e.currentTarget).get('q')?.toString().trim();
-    navigate(q ? `/kham-pha?q=${encodeURIComponent(q)}` : '/kham-pha');
-  };
-  return (
-    <form role="search" onSubmit={submit} className={cn('relative', className)}>
-      <Search
-        className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-ink-muted"
-        aria-hidden
-      />
-      <Input
-        name="q"
-        type="search"
-        placeholder={vi.nav.searchPlaceholder}
-        aria-label={vi.nav.search}
-        className="h-10 rounded-md border-transparent bg-surface-2 pl-9 focus-visible:border-lantern"
-      />
-    </form>
-  );
-}
-
 function UserMenu() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
-  if (!user) {
-    return (
-      <div className="flex items-center gap-2">
-        <Button variant="ghost" asChild className="hidden sm:inline-flex">
-          <Link to="/dang-nhap">{vi.nav.login}</Link>
-        </Button>
-        <Button asChild size="sm" className="h-10">
-          <Link to="/dang-ky">{vi.nav.register}</Link>
-        </Button>
-      </div>
-    );
-  }
+  if (!user) return null;
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -140,126 +113,243 @@ function UserMenu() {
   );
 }
 
+const navLink =
+  'type-body relative rounded-sm after:absolute after:inset-x-0 after:-bottom-0.5 after:h-[1.5px] after:origin-left after:scale-x-0 after:bg-current after:transition-transform after:duration-500 after:ease-(--ease-draper) aria-[current=page]:after:scale-x-100';
+
 function Header() {
   const { user } = useAuth();
+  const { pathname } = useLocation();
+  const [open, setOpen] = useState(false);
+
+  useEffect(() => setOpen(false), [pathname]);
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [open]);
+
   return (
-    <header className="dark sticky top-0 z-40 border-b border-line bg-black text-ink">
-      <div className="mx-auto flex h-16 max-w-7xl items-center gap-3 px-4 sm:px-6">
+    <header className="relative z-40 bg-background">
+      <div
+        className={cn(
+          CONTAINER,
+          'grid h-16 grid-cols-[1fr_auto] items-center gap-4 tablet:h-[72px] tablet:grid-cols-[1fr_auto_1fr]',
+        )}
+      >
         <Logo />
-        <nav aria-label="Chính" className="ml-2 hidden items-center lg:flex">
-          {NAV.map((n) => (
-            <NavLink
-              key={n.to}
-              to={n.to}
-              className={({ isActive }) =>
-                cn(
-                  'whitespace-nowrap rounded-md px-3 py-2 text-sm font-semibold text-ink-muted transition-colors hover:bg-surface-2 hover:text-ink',
-                  isActive && 'text-lantern',
-                )
-              }
-            >
-              {n.label}
-            </NavLink>
-          ))}
+        <nav aria-label={vi.nav.mainLabel} className="hidden tablet:block">
+          <ul className="flex items-center gap-1.5">
+            {NAV.map((n, i) => (
+              <li key={n.to} className="flex">
+                <NavLink to={n.to} className={navLink}>
+                  <RollText>{n.label}</RollText>
+                </NavLink>
+                {i < NAV.length - 1 && (
+                  <span aria-hidden className="type-body">
+                    ,
+                  </span>
+                )}
+              </li>
+            ))}
+          </ul>
         </nav>
-        <SearchBox className="mx-auto hidden w-full max-w-xl md:block" />
-        <div className="ml-auto flex items-center gap-1 md:ml-0">
-          <Button variant="ghost" size="icon" asChild className="md:hidden">
+        <div className="flex items-center justify-self-end gap-1">
+          <Button variant="ghost" size="icon" asChild className="hidden tablet:inline-flex">
             <Link to="/kham-pha" aria-label={vi.nav.search}>
               <Search />
             </Link>
           </Button>
-          <ThemeToggle />
+          <ThemeToggle className="hidden tablet:inline-flex" />
           {user && <NotificationsMenu />}
-          <UserMenu />
+          {user ? (
+            <span className="ml-1">
+              <UserMenu />
+            </span>
+          ) : (
+            <span className="ml-3 hidden items-center gap-5 tablet:flex">
+              <RollLink to="/dang-nhap" label={vi.nav.login} />
+              <RollLink to="/dang-ky" label={vi.nav.register} arrow />
+            </span>
+          )}
+          <button
+            type="button"
+            aria-expanded={open}
+            aria-controls="mobile-menu"
+            onClick={() => setOpen((o) => !o)}
+            className="type-body ml-3 h-11 rounded-sm tablet:hidden"
+          >
+            {open ? vi.common.close : vi.nav.menu}
+          </button>
         </div>
       </div>
+      {open && (
+        <div
+          id="mobile-menu"
+          className="absolute inset-x-0 top-full bg-background pb-6 animate-in fade-in slide-in-from-top-2 duration-300 tablet:hidden"
+        >
+          <nav aria-label={vi.nav.mainLabel} className={CONTAINER}>
+            <ul className="flex flex-col gap-2.5">
+              {NAV.map((n) => (
+                <li key={n.to}>
+                  <NavLink to={n.to} className={navLink}>
+                    <RollText>{n.label}</RollText>
+                  </NavLink>
+                </li>
+              ))}
+            </ul>
+            <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2">
+              {!user && <RollLink to="/dang-nhap" label={vi.nav.login} />}
+              {!user && <RollLink to="/dang-ky" label={vi.nav.register} arrow />}
+              <span className="-ml-3 flex">
+                <Button variant="ghost" size="icon" asChild>
+                  <Link to="/kham-pha" aria-label={vi.nav.search}>
+                    <Search />
+                  </Link>
+                </Button>
+                <ThemeToggle />
+              </span>
+            </div>
+          </nav>
+        </div>
+      )}
     </header>
   );
 }
 
-const TABS = [
-  { to: '/', label: vi.nav.home, icon: Home, end: true },
-  { to: '/kham-pha', label: vi.nav.browse, icon: Compass },
-  { to: '/bang-tin', label: vi.nav.feed, icon: Newspaper },
-  { to: '/thu-vien', label: vi.nav.library, icon: Library },
-  { to: '/ho-so', label: vi.nav.profileShort, icon: User },
-];
-
-function MobileTabBar() {
-  return (
-    <nav
-      aria-label="Điều hướng nhanh"
-      className="dark fixed inset-x-0 bottom-0 z-40 border-t border-line bg-black pb-[env(safe-area-inset-bottom)] text-ink lg:hidden"
-    >
-      <ul className="grid grid-cols-5">
-        {TABS.map(({ to, label, icon: Icon, end }) => (
-          <li key={to}>
-            <NavLink
-              to={to}
-              end={end}
-              className={({ isActive }) =>
-                cn(
-                  'flex h-14 flex-col items-center justify-center gap-0.5 text-[11px] font-medium text-ink-muted',
-                  isActive && 'text-lantern',
-                )
-              }
-            >
-              <Icon className="size-5" aria-hidden />
-              {label}
-            </NavLink>
-          </li>
-        ))}
-      </ul>
-    </nav>
-  );
-}
-
 function Footer() {
+  const { user } = useAuth();
+  const root = useRef<HTMLElement>(null);
+
+  // Draper's footer entrance: heading words, then copy, buttons and link columns; the wordmark
+  // letters rise from behind their mask once it is on screen, then the legal line fades in.
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia();
+      mm.add(MOTION_OK, () => {
+        gsap
+          .timeline({
+            defaults: { opacity: 0, y: 32 },
+            scrollTrigger: { trigger: root.current, start: 'top 85%', once: true },
+          })
+          .from('[data-foot-word]', { y: 48, stagger: 0.06 })
+          .from('[data-foot-copy]', {}, 0.35)
+          .from('[data-foot-col]', { stagger: 0.1 }, 0.5);
+        gsap
+          .timeline({
+            scrollTrigger: { trigger: '[data-wordmark]', start: 'top 95%', once: true },
+          })
+          .from('[data-wordmark] span', {
+            yPercent: 130, // fully below the mask (cap height + bottom padding)
+            duration: 1,
+            ease: 'power3.inOut',
+            stagger: 0.06,
+          })
+          .from('[data-foot-legal]', { opacity: 0, y: 16 }, '+=0.2');
+      });
+      return () => mm.revert();
+    },
+    { scope: root },
+  );
+
+  const columns: { label: string; links: [string, string][] }[] = [
+    {
+      label: vi.footer.product,
+      links: [
+        [vi.nav.browse, '/kham-pha'],
+        [vi.nav.premium, '/premium'],
+        [vi.footer.status, '/bao-tri'],
+      ],
+    },
+    {
+      label: vi.footer.community,
+      links: [
+        [vi.nav.feed, '/bang-tin'],
+        [vi.footer.guidelines, '/kham-pha'],
+      ],
+    },
+    {
+      label: vi.nav.account,
+      links: user
+        ? [
+            [vi.nav.profileShort, '/ho-so'],
+            [vi.nav.library, '/thu-vien'],
+          ]
+        : [
+            [vi.nav.login, '/dang-nhap'],
+            [vi.nav.register, '/dang-ky'],
+          ],
+    },
+  ];
+
   return (
-    <footer className="dark mt-24 border-t border-line bg-black pb-20 text-ink lg:pb-0">
-      <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-[2fr_1fr_1fr]">
-        <div className="max-w-sm space-y-3">
-          <Logo />
-          <p className="text-sm text-ink-muted">{vi.footer.about}</p>
+    <footer
+      ref={root}
+      className={cn(
+        CONTAINER,
+        'pb-5 pt-[60px] tablet:pb-6 tablet:pt-20 desktop:pb-8 desktop:pt-[150px]',
+      )}
+    >
+      <div className="flex flex-col gap-10 desktop:flex-row desktop:justify-between">
+        <div className="flex max-w-[600px] flex-col gap-6">
+          <h2 className="type-h2">
+            {vi.footer.title.split(' ').map((w, i) => (
+              <Fragment key={i}>
+                <span data-foot-word className="inline-block">
+                  {w}
+                </span>{' '}
+              </Fragment>
+            ))}
+          </h2>
+          <p data-foot-copy className="type-body max-w-[420px] text-ink-muted">
+            {vi.footer.about}
+          </p>
+          <div data-foot-col className="flex flex-wrap gap-3">
+            <Button asChild size="lg">
+              <Link to={user ? '/thu-vien' : '/dang-ky'}>
+                <RollText>{user ? vi.footer.ctaUser : vi.footer.ctaGuest}</RollText>
+                <Arrow />
+              </Link>
+            </Button>
+            <Button asChild size="lg" variant="outline">
+              <Link to="/premium">
+                <RollText>{vi.nav.premium}</RollText>
+              </Link>
+            </Button>
+          </div>
         </div>
-        <div>
-          <h2 className="font-sans text-sm font-semibold">{vi.footer.product}</h2>
-          <ul className="mt-3 space-y-2 text-sm text-ink-muted">
-            <li>
-              <Link className="hover:text-ink" to="/kham-pha">
-                {vi.nav.browse}
-              </Link>
-            </li>
-            <li>
-              <Link className="hover:text-ink" to="/premium">
-                {vi.nav.premium}
-              </Link>
-            </li>
-            <li>
-              <Link className="hover:text-ink" to="/bao-tri">
-                {vi.footer.status}
-              </Link>
-            </li>
-          </ul>
-        </div>
-        <div>
-          <h2 className="font-sans text-sm font-semibold">{vi.footer.community}</h2>
-          <ul className="mt-3 space-y-2 text-sm text-ink-muted">
-            <li>
-              <Link className="hover:text-ink" to="/bang-tin">
-                {vi.nav.feed}
-              </Link>
-            </li>
-            <li>
-              <Link className="hover:text-ink" to="/kham-pha">
-                {vi.footer.guidelines}
-              </Link>
-            </li>
-          </ul>
-        </div>
+        <nav
+          aria-label={vi.footer.nav}
+          className="grid grid-cols-2 gap-6 sm:grid-cols-3 desktop:grid-cols-[repeat(3,170.67px)]"
+        >
+          {columns.map((c) => (
+            <div key={c.label} data-foot-col className="flex flex-col gap-4">
+              <h3 className="type-body text-ink-muted">{c.label}</h3>
+              <ul className="flex flex-col gap-1.5">
+                {c.links.map(([label, to]) => (
+                  <li key={label}>
+                    <RollLink to={to} label={label} />
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </nav>
       </div>
-      <div className="mx-auto flex max-w-7xl flex-col gap-1 border-t border-line px-4 py-5 text-xs text-ink-muted sm:flex-row sm:justify-between sm:px-6">
+      <div aria-hidden data-wordmark className="@container mt-16 tablet:mt-24">
+        {/* Bottom padding keeps the descender of "y" inside the mask the letters rise out of. */}
+        <p className="flex justify-between overflow-hidden pb-[0.24em] text-[19cqw] font-bold leading-[0.8] tracking-normal">
+          {[...vi.brand.name].map((c, i) => (
+            <span key={i} className="inline-block">
+              {c}
+            </span>
+          ))}
+        </p>
+      </div>
+      <div
+        data-foot-legal
+        className="type-body mt-4 flex flex-col gap-1 text-ink-muted sm:flex-row sm:justify-between"
+      >
         <span>{vi.footer.copyright(new Date().getFullYear())}</span>
         <span>{vi.footer.imagery}</span>
       </div>
@@ -270,11 +360,12 @@ function Footer() {
 export function AppShell() {
   const { pathname } = useLocation();
   const main = useRef<HTMLElement>(null);
+  useSmoothScroll();
 
   // Page transition: a short fade/rise on every route change.
   useGSAP(
     () => {
-      window.scrollTo({ top: 0 });
+      scrollToTop();
       const mm = gsap.matchMedia();
       mm.add(MOTION_OK, () => {
         gsap.fromTo(
@@ -306,7 +397,7 @@ export function AppShell() {
     <div className="flex min-h-dvh flex-col">
       <a
         href="#main"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-lantern focus:px-4 focus:py-2 focus:text-[var(--on-lantern)]"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-ink focus:px-5 focus:py-2.5 focus:text-background"
       >
         {vi.nav.skip}
       </a>
@@ -315,16 +406,11 @@ export function AppShell() {
         <Outlet />
       </main>
       <Footer />
-      <MobileTabBar />
     </div>
   );
 }
 
 /** Standard page container. */
 export function Page({ children, className }: { children: React.ReactNode; className?: string }) {
-  return (
-    <div className={cn('mx-auto w-full max-w-7xl px-4 pt-8 sm:px-6 sm:pt-12', className)}>
-      {children}
-    </div>
-  );
+  return <div className={cn(CONTAINER, 'pt-8 sm:pt-12', className)}>{children}</div>;
 }

@@ -7,106 +7,106 @@ Its audience is Vietnamese fans in the middle of a story: they want opinions wit
 ending ruined. The primary job of every screen: **show as much as possible, and nothing beyond where
 you are in the story.**
 
-## Concept: "Phòng chiếu" (the screening room)
+## Concept: Draper-style monochrome
 
-A film-review site in the family of IMDb and Letterboxd (referenced, not copied): black chrome,
-posters carry the colour, gold means a score or an action. Two objects carry the identity:
+The interface follows the Draper Framer template (https://draper.framer.website/work), studied in
+`docs/research/draper-framer-website-6170c6fc/`: near-black page, off-white bold Inter, huge
+headings, pill controls with 1.5px hairlines, image-led rows. The chrome is monochrome; colour comes
+from the generated art and a few semantic accents. Two StoryVerse objects carry the identity:
 
 1. **The veil** – a frosted blur with a red edge and the milestone it hides ("Có nội dung tới
    S2E5"). Revealing it is where we spend motion: the frost slides away and the text sharpens.
 2. **The ribbon** – progress is a track of units (episodes / chapters). Units you have passed are
-   green, the current one glows gold, the rest are dark.
+   green, the current one is ink, the rest are dark.
 
 ## Color tokens
 
-Each accent has one meaning. Do not use them decoratively. Header, footer, the home hero and the
-title band are always black (they carry the `dark` class), in both themes.
+Light swaps the dark pair. The home hero and the title band keep the `dark` class in both themes.
 
-| Token            | Dark      | Light     | Meaning                                         |
-| ---------------- | --------- | --------- | ----------------------------------------------- |
-| `--bg`           | `#0A0A0A` | `#F4F4F4` | page background                                 |
-| `--surface`      | `#141414` | `#FFFFFF` | cards, panels                                   |
-| `--surface-2`    | `#1F1F1F` | `#E8E8E8` | raised / hover / inputs                         |
-| `--line`         | `#2A2A2A` | `#D4D4D4` | borders, dividers                               |
-| `--ink`          | `#F2F2F2` | `#111111` | primary text                                    |
-| `--ink-muted`    | `#A3A3A3` | `#595959` | secondary text                                  |
-| `--lantern-soft` | `#F5B83D` | `#F5B83D` | gold fills: primary buttons, stars, marker bars |
-| `--lantern`      | `#F5B83D` | `#8A5A00` | gold as text/links (darker in light for AA)     |
-| `--jade`         | `#3DBF7F` | `#1D7A4C` | safe: within your progress, watched             |
-| `--cinnabar`     | `#EF5A5F` | `#C62F3A` | spoiler / locked / destructive                  |
-
-Text on gold fills is `#0A0A0A`.
+| Token                         | Dark                  | Light                 | Meaning                              |
+| ----------------------------- | --------------------- | --------------------- | ------------------------------------ |
+| `--bg`                        | `#060606`             | `#F2F2EF`             | page background                      |
+| `--surface` / `--surface-2`   | `#171815` / `#22231F` | `#FAFAF8` / `#E6E6E1` | cards, panels / raised, skeletons    |
+| `--line`                      | ink 16%               | ink 16%               | hairlines, pill outlines             |
+| `--field`                     | ink 34%               | ink 34%               | input outlines                       |
+| `--ink`                       | `#F2F2EF`             | `#060606`             | text, primary pills, focus ring      |
+| `--ink-muted`                 | ink 55%               | ink 60% (AA)          | secondary text                       |
+| `--lantern`, `--lantern-soft` | = ink                 | = ink                 | former gold accent, now an ink alias |
+| `--jade`                      | `#3DBF7F`             | `#1D7A4C`             | safe: within your progress, watched  |
+| `--cinnabar`                  | `#EF5A5F`             | `#C62F3A`             | spoiler / locked / destructive       |
 
 ## Typography
 
-All families ship Vietnamese subsets and are self-hosted with Fontsource.
+Inter Variable with optical sizes (Fontsource, Vietnamese subset); Literata for the reader.
+Body is 600, everything Draper-like is 700 with tight tracking. Utilities in `index.css`:
 
-| Role      | Family                | Use                                                          |
-| --------- | --------------------- | ------------------------------------------------------------ |
-| Display   | **Oswald** (variable) | h1/h2, poster titles, rank numbers – condensed, marquee feel |
-| Body / UI | **Be Vietnam Pro**    | everything else, including card titles (h3)                  |
-| Reading   | **Literata**          | personal reader                                              |
+| Utility      | Phone / ≥810 / ≥1200 | Use                                    |
+| ------------ | -------------------- | -------------------------------------- |
+| `type-h1`    | 64 / 104 / 150px     | page titles ("Khám phá")               |
+| `type-h2`    | 36 / 48 / 64px       | hero title, footer and demo headings   |
+| `type-title` | 24 / 28 / 30px       | section titles, row names, intro lines |
+| `type-body`  | 18px                 | nav, pills, chips, row facts           |
 
-Body line-height 1.6, headings 1.1–1.15 (room for stacked diacritics). Prose ≤ 72ch.
-Sentence case everywhere, no all-caps labels. Section titles carry a 4px gold marker bar
-(`.section-title`).
+Multi-line sizes get slightly more leading than Draper so stacked diacritics never touch.
+Breakpoints `tablet` (810px) and `desktop` (1200px) match the reference.
 
-## Spacing, radius, elevation
+## Shapes
 
-- Spacing: 4px base – 4, 8, 12, 16, 24, 32, 48, 64.
-- Radius: posters 4px, buttons/inputs/cards 6px, pills full.
-- Cards use a 1px `--line` border or ring, no shadows; only posters cast a shadow.
+- Buttons, inputs, selects, chips: pills (radius full), 1.5px hairline outlines; CTAs are 52px.
+- Images and posters: square corners, no shadows.
+- Page gutter: 20px on phones, 40px from 810px, content max 1440px (`CONTAINER`).
 
 ## Imagery
 
 No copyrighted posters. Works without a `coverUrl` get a **generated one-sheet** (`lib/poster.ts`):
-a flat, film-like base colour (oxblood, forest, ochre, teal ink, rust, graphite, olive, sepia –
-no purple or navy), one bold shape (sun on a horizon, diagonal split, ring, rising moon), vignette,
-grain and the title in Oswald. Adaptations share the palette, each edition gets its own shape.
-Wide key art (home hero, title band) adds two ridgelines so it reads like a landscape still.
+a flat, film-like base colour, one bold shape (sun on a horizon, diagonal split, ring, rising moon),
+vignette, grain and the title. Adaptations share the palette, each edition gets its own shape. Wide
+key art (hero, title band, browse rows) adds two ridgelines. The palette's shape colour is also the
+work's dot in rows and the hero picker.
 
 ## Layout
 
 ```
-┌ black header: logo  nav  [ search ··························· ]  theme  bell  user ┐
-├ black hero ──────────────────────────────────────────────┬─────────────────────┤
-│  key art 2.39:1                                          │ Nổi bật tuần này     │
-│  ┌──┐ Bến Đò Cuối                                         │ [▢ title ★ 8.4] ←on │
-│  └──┘ Phim bộ 2022 16 tập ★ 8.4   [Xem chi tiết] [+ …]    │ [▢ title ★ 8.7]     │
-├──────────────────────────────────────────────────────────┴─────────────────────┤
-│ ▌Đang được bàn tán     poster cards: poster / ★ score / title / type, year     │
-│ ▌Điểm cao nhất         ranked chart 1–10 in two columns                        │
-│ ▌Tập và chương mới     ticket stubs                                            │
-│ ▌Chuyển thể nổi bật    paired posters                                          │
-│  Spoiler demo (scroll-scrubbed)                                                │
-└────────────────────────────────────────────────────────────────────────────────┘
+┌ header: StoryVerse    Khám phá, Bảng tin, Thư viện, Premium    search theme bell user ┐
+│ (phones: StoryVerse … Menu, the menu drops over the page)                            │
+├ Khám phá ────────────────────────────────────────────────────────────────────────────┤
+│ Khám phá                                       (type-h1)                            │
+│ Phim, anime… Review nào cũng che theo tiến độ   (muted + ink)                        │
+│ [search] [Thể loại] [Năm] [Sắp xếp]                              [rows] [grid]       │
+│ (Tất cả)(Phim lẻ)(Phim bộ)(Anime)…                                   13 tác phẩm     │
+│ ● Bến Đò Cuối      ┌──────────── wide art 3:2 ─────────────┐   ← left column sticks  │
+│ 16 tập. 5 review…  │                                        │                        │
+│ (Tâm lý)(Trinh…)   │                       (Xem review ↗)   │   ← pill on hover       │
+│ Phim bộ, 2022      └────────────────────────────────────────┘                        │
+│ Điểm 8.4/10                                                                          │
+├ footer ──────────────────────────────────────────────────────────────────────────────┤
+│ Xem tới đâu, đọc review tới đó.            Sản phẩm   Cộng đồng   Tài khoản          │
+│ (Tạo tài khoản ↗) (Premium)                                                          │
+│ S t o r y V e r s e   (giant wordmark)                                               │
+└──────────────────────────────────────────────────────────────────────────────────────┘
 ```
 
-Title page: black title band (title, meta, score box + your progress top right; poster, genres,
-synopsis, facts list), then the progress ribbon, tabs, review cards (score + milestone, veil,
-author).
+Home keeps its sections (hero + picker, trending shelf, top rated, new units, adaptations,
+spoiler demo) under hairline section titles. Title page: dark title band, progress ribbon, tabs,
+review cards.
 
 ## Motion
 
-- One orchestrated load moment: the home hero (art settles, copy rises, the pick list slides in).
-- Motion that answers an action: picking a featured work cross-fades the hero, spoiler reveal,
-  progress +1 (ribbon advances), shelf paging.
-- Scroll (ScrollTrigger):
-  - Parallax: the hero art drifts while its copy lifts and dims; the title band backdrop on a
-    work page drifts as it scrolls away.
-  - Spoiler demo: pinned and scrubbed on desktop, scrubbed in place on mobile. Progress steps
-    S2E3 → S2E5, then the veil slides off.
-  - Entrances via `useScrollReveal` (`lib/motion.ts`), played once: `data-reveal` items
-    (`up`, `strip` for shelves, `rank` for the chart, `deal` for tickets), `data-fill` bars grow,
-    `.section-title` markers grow. The progress ribbon draws itself in.
-  - Transforms and opacity only. Hidden states use opacity, not visibility, so items stay
-    clickable.
-- Page transitions: 250ms fade/translate on route change.
-- Everything goes through `gsap.matchMedia()`; with `prefers-reduced-motion: reduce` animations
-  are skipped and final states set directly.
+Timings sampled from the reference (see `BEHAVIORS.md` there):
+
+- Hover: CSS on `--ease-draper` (`cubic-bezier(.2,.8,.2,1)`, 0.5s). Links roll their letters up
+  (`RollText`, 22ms per letter); rows lift in the "Xem review ↗" pill and grow the dot.
+- Load (`useAppear`): h1 words rise 48px, then each block rises 32px; 0.8s `power4.out`.
+- Scroll: Lenis smooth wheel scrolling on GSAP's ticker; rows and cards rise 32px as they enter
+  (`useScrollReveal`); the footer heading, copy and columns stagger in and the wordmark letters
+  rise out of their mask. Hero parallax and the pinned spoiler demo stay as before.
+- Page transitions: 250ms fade on route change, scroll reset without smoothing.
+- Everything goes through `gsap.matchMedia()`; with `prefers-reduced-motion: reduce` there is no
+  Lenis, no entrances, and CSS transitions are cut to zero.
 
 ## Accessibility floor
 
-Visible 2px gold focus ring, contrast AA in both themes (gold text switches to `#8A5A00` in light),
-hit targets ≥ 40px, hidden spoilers are real `<button>`s announcing what they hide, `aria-live`
-for progress changes, the hero picker uses `aria-pressed`.
+2px ink focus ring with offset, AA contrast in both themes, hit targets ≥ 44px, rolled text keeps
+a single screen-reader copy, row links are named by the work title, filter pills use
+`aria-pressed`, the phone menu toggle uses `aria-expanded` and closes on Escape and navigation,
+hidden spoilers are real `<button>`s announcing what they hide.

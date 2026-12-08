@@ -5,7 +5,7 @@ import { vi } from '@/i18n/vi';
 import { gsap, prefersReducedMotion } from '@/lib/motion';
 import { cn } from '@/lib/utils';
 
-/** Gold-marked section title with an optional hint and right-aligned actions. */
+/** Section title on a hairline, with an optional muted hint and right-aligned actions. */
 export function SectionHeading({
   id,
   title,
@@ -18,12 +18,12 @@ export function SectionHeading({
   action?: ReactNode;
 }) {
   return (
-    <div className="flex items-end justify-between gap-4">
+    <div className="flex items-end justify-between gap-4 border-t border-line pt-6">
       <div className="min-w-0">
-        <h2 id={id} className="section-title text-2xl sm:text-[1.75rem]">
+        <h2 id={id} className="type-title">
           {title}
         </h2>
-        {hint && <p className="mt-1 pl-3.5 text-sm text-ink-muted">{hint}</p>}
+        {hint && <p className="type-body mt-2 text-ink-muted">{hint}</p>}
       </div>
       {action && <div className="flex shrink-0 items-center gap-2">{action}</div>}
     </div>
@@ -87,7 +87,7 @@ export function Shelf({
       />
       <div
         ref={track}
-        className="scrollbar-none -mx-4 flex snap-x snap-mandatory scroll-px-4 gap-4 overflow-x-auto px-4 pb-2 sm:-mx-6 sm:scroll-px-6 sm:px-6 [&>*]:snap-start"
+        className="scrollbar-none -mx-5 flex snap-x snap-mandatory scroll-px-5 gap-4 overflow-x-auto px-5 pb-2 tablet:-mx-10 tablet:scroll-px-10 tablet:px-10 [&>*]:snap-start"
       >
         {children}
       </div>

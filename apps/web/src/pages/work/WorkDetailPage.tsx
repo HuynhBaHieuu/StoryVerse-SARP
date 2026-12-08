@@ -57,7 +57,7 @@ function Header({ work }: { work: WorkDetail }) {
     ...(work.originalTitle ? [[vi.work.originalTitle, work.originalTitle]] : []),
   ];
   return (
-    <section ref={band} className="dark relative isolate overflow-hidden bg-black text-ink">
+    <section ref={band} className="dark relative isolate overflow-hidden bg-background text-ink">
       <div
         aria-hidden
         data-band-art
@@ -142,7 +142,7 @@ function Header({ work }: { work: WorkDetail }) {
 
 function DetailSkeleton() {
   return (
-    <div className="dark bg-black">
+    <div className="dark bg-background">
       <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:py-10">
         <div className="h-12 w-2/3 animate-pulse rounded bg-surface-2" />
         <div className="mt-7 grid gap-6 sm:grid-cols-[180px_1fr] md:grid-cols-[230px_1fr]">
