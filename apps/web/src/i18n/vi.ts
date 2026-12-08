@@ -111,7 +111,7 @@ export const vi = {
       'Review vượt quá tiến độ của bạn được che lại.',
       'Xem tiếp, màn sương tự tan theo.',
     ],
-    veilDemoProgress: 'Bạn đang ở S2E3',
+    veilDemoAt: (unit: string) => `Bạn đang ở ${unit}`,
     veilDemoReview:
       'Tập S2E5 là đỉnh cao của cả series: người đàn ông Sáu Hiền chở mỗi đêm chính là con trai ông Tư, đứa bé mất tích hai mươi năm trước.',
     joinTitle: 'Bắt đầu theo dõi câu chuyện của bạn',

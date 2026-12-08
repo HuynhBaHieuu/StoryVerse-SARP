@@ -128,6 +128,8 @@
   flex-shrink: 0;
   border-radius: 2px;
   background: var(--lantern-soft);
+  transform: scaleY(var(--mark, 1)); /* grown on scroll by useScrollReveal */
+  transform-origin: bottom;
 }
 
 /* Film grain for generated posters and backdrops. */

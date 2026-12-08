@@ -1,7 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { createReviewSchema, type CreateReviewInput, type WorkDetail } from '@storyverse/shared';
 import { MessageSquareText, PenLine } from 'lucide-react';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { Link, useLocation } from 'react-router-dom';
 import { toast } from 'sonner';
@@ -20,6 +20,7 @@ import {
 import { Textarea } from '@/components/ui/textarea';
 import { vi } from '@/i18n/vi';
 import { useAuth } from '@/lib/auth';
+import { useScrollReveal } from '@/lib/motion';
 import { useCreateReview, useReviews } from '@/lib/queries';
 
 const err = (key?: string) => (key ? (vi.errors[key] ?? key) : undefined);
@@ -129,6 +130,8 @@ export function ReviewsTab({ work }: { work: WorkDetail }) {
   const location = useLocation();
   const [writing, setWriting] = useState(false);
   const reviews = useReviews(work.id);
+  const list = useRef<HTMLDivElement>(null);
+  useScrollReveal(list, [reviews.data]);
   const hiddenCount = reviews.data?.items.filter((r) => r.isHidden).length ?? 0;
 
   return (
@@ -160,9 +163,11 @@ export function ReviewsTab({ work }: { work: WorkDetail }) {
             body={vi.reviews.emptyBody}
           />
         ) : (
-          <div className="space-y-4">
+          <div ref={list} className="space-y-4">
             {reviews.data!.items.map((r) => (
-              <ReviewCard key={r.id} review={r} />
+              <div key={r.id} data-reveal>
+                <ReviewCard review={r} />
+              </div>
             ))}
           </div>
         )}

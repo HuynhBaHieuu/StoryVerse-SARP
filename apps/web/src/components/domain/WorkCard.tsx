@@ -23,16 +23,20 @@ const meta = (w: WorkSummary) => [vi.workTypes[w.type], w.releaseYear].filter(Bo
 export function WorkCard({
   work,
   layout = 'grid',
+  reveal,
   className,
 }: {
   work: WorkSummary;
   layout?: 'grid' | 'list';
+  /** Scroll entrance, see useScrollReveal. */
+  reveal?: 'up' | 'strip';
   className?: string;
 }) {
   if (layout === 'list') {
     return (
       <Link
         to={`/tac-pham/${work.slug}`}
+        data-reveal={reveal}
         className={cn(
           'group grid grid-cols-[64px_1fr] gap-4 py-4 sm:grid-cols-[72px_1fr_auto] sm:items-center',
           className,
@@ -63,6 +67,7 @@ export function WorkCard({
   return (
     <Link
       to={`/tac-pham/${work.slug}`}
+      data-reveal={reveal}
       className={cn(
         'group flex flex-col overflow-hidden rounded-md bg-surface ring-1 ring-line transition-shadow hover:ring-lantern-soft/70',
         className,

@@ -1,4 +1,5 @@
 import { Heart, MessageCircle } from 'lucide-react';
+import { useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Page } from '@/components/layout/AppShell';
 import { MilestoneBadge } from '@/components/domain/MilestoneBadge';
@@ -10,12 +11,15 @@ import { UserAvatar } from '@/components/domain/UserAvatar';
 import { Button } from '@/components/ui/button';
 import { vi } from '@/i18n/vi';
 import { timeAgo } from '@/lib/format';
+import { useScrollReveal } from '@/lib/motion';
 import { useFeed } from '@/lib/queries';
 import { followSuggestions } from '@/mocks/data';
 
 export default function FeedPage() {
   const { data, isLoading, isError, error, refetch } = useFeed();
   const navigate = useNavigate();
+  const list = useRef<HTMLOListElement>(null);
+  useScrollReveal(list, [data]);
 
   return (
     <Page className="grid gap-10 lg:grid-cols-[1fr_300px]">
@@ -28,13 +32,13 @@ export default function FeedPage() {
         {isError ? (
           <ErrorState error={error} onRetry={() => refetch()} />
         ) : (
-          <ol className="mt-8 space-y-4">
+          <ol ref={list} className="mt-8 space-y-4">
             {isLoading
               ? Array.from({ length: 3 }, (_, i) => (
                   <li key={i} className="h-44 animate-pulse rounded-md bg-surface-2" />
                 ))
               : data!.map((item) => (
-                  <li key={item.id} className="rounded-md border bg-surface p-4 sm:p-5">
+                  <li key={item.id} data-reveal className="rounded-md border bg-surface p-4 sm:p-5">
                     <div className="flex items-start gap-3">
                       <UserAvatar name={item.user.displayName} />
                       <p className="min-w-0 flex-1 text-sm">

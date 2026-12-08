@@ -1,6 +1,6 @@
 import type { AdminStats } from '@storyverse/shared';
 import { TrendingDown, TrendingUp } from 'lucide-react';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { ErrorState, MockBadge } from '@/components/domain/States';
 import { Input } from '@/components/ui/input';
 import {
@@ -14,6 +14,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { vi } from '@/i18n/vi';
 import { formatDate, formatNumber, timeAgo } from '@/lib/format';
+import { useScrollReveal } from '@/lib/motion';
 import { useAdminStats, useAdminUsers, useWorks } from '@/lib/queries';
 import { cn } from '@/lib/utils';
 
@@ -156,6 +157,7 @@ function TypeBars({ data }: { data: AdminStats['reviewsByType'] }) {
           <span className="truncate text-ink-muted">{vi.workTypes[d.type]}</span>
           <span className="h-3 rounded-r bg-surface-2">
             <span
+              data-fill
               className="block h-full rounded-r-[4px] bg-jade"
               style={{ width: `${(d.count / max) * 100}%` }}
             />
@@ -225,8 +227,10 @@ const Panel = ({
 
 export function AdminDashboard() {
   const { data, isLoading, isError, error, refetch } = useAdminStats();
+  const root = useRef<HTMLDivElement>(null);
+  useScrollReveal(root, [data]);
   return (
-    <div>
+    <div ref={root}>
       <Title mock>{vi.admin.nav.dashboard}</Title>
       {isError ? (
         <ErrorState error={error} onRetry={() => refetch()} />
@@ -243,7 +247,7 @@ export function AdminDashboard() {
               const good = c.key === 'reports' ? c.delta < 0 : c.delta > 0;
               const Icon = c.delta > 0 ? TrendingUp : TrendingDown;
               return (
-                <div key={c.key} className="rounded-md border bg-surface p-5">
+                <div key={c.key} data-reveal className="rounded-md border bg-surface p-5">
                   <dt className="text-sm text-ink-muted">{vi.admin.cards[c.key]}</dt>
                   <dd className="mt-2 font-display text-3xl font-semibold tabular-nums">
                     {formatNumber(c.value)}

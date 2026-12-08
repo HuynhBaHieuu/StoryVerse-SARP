@@ -52,6 +52,25 @@ export function ProgressTracker({ work }: { work: WorkDetail }) {
     { scope: root, dependencies: [current] },
   );
 
+  // First time the tracker scrolls into view, the ribbon draws itself from the first unit.
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia();
+      mm.add(MOTION_OK, () => {
+        gsap.from('[data-seg]', {
+          scaleX: 0,
+          transformOrigin: 'left center',
+          duration: 0.35,
+          stagger: 0.025,
+          ease: 'power2.out',
+          scrollTrigger: { trigger: root.current, start: 'top 85%', once: true },
+        });
+      });
+      return () => mm.revert();
+    },
+    { scope: root },
+  );
+
   const done = (p: { currentLabel: string | null }) =>
     toast.success(vi.progress.updated(p.currentLabel ?? vi.progress.notStarted));
   const fail = () => toast.error(vi.errors.generic);

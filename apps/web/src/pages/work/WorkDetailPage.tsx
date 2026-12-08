@@ -1,5 +1,6 @@
 import type { WorkDetail } from '@storyverse/shared';
 import { FileQuestion, MapPin, Star } from 'lucide-react';
+import { useRef } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { Poster } from '@/components/domain/Poster';
 import { ProgressTracker } from '@/components/domain/ProgressTracker';
@@ -8,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { vi } from '@/i18n/vi';
 import { ApiError } from '@/lib/api';
+import { gsap, MOTION_OK, useGSAP } from '@/lib/motion';
 import { posterArt, posterPalette } from '@/lib/poster';
 import { useWork } from '@/lib/queries';
 import { AdaptationTab } from './AdaptationTab';
@@ -26,6 +28,27 @@ const TABS = [
 
 function Header({ work }: { work: WorkDetail }) {
   const p = posterPalette(work.slug);
+  const band = useRef<HTMLElement>(null);
+  // The backdrop drifts slower than the band as it scrolls away.
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia();
+      mm.add(MOTION_OK, () => {
+        gsap.to('[data-band-art]', {
+          yPercent: 22,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: band.current,
+            start: 'top top',
+            end: 'bottom top',
+            scrub: true,
+          },
+        });
+      });
+      return () => mm.revert();
+    },
+    { scope: band },
+  );
   const progress = work.myProgress;
   const facts = [
     [vi.browse.type, vi.workTypes[work.type]],
@@ -34,10 +57,11 @@ function Header({ work }: { work: WorkDetail }) {
     ...(work.originalTitle ? [[vi.work.originalTitle, work.originalTitle]] : []),
   ];
   return (
-    <section className="dark relative isolate overflow-hidden bg-black text-ink">
+    <section ref={band} className="dark relative isolate overflow-hidden bg-black text-ink">
       <div
         aria-hidden
-        className="grain absolute inset-0 -z-10 opacity-50"
+        data-band-art
+        className="grain absolute inset-0 -z-10 opacity-50 will-change-transform"
         style={{ background: posterArt(p, true) }}
       />
       <div

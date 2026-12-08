@@ -1,6 +1,6 @@
 import { WORK_SORTS, WORK_TYPES, type WorkSort, type WorkType } from '@storyverse/shared';
 import { LayoutGrid, List, SearchX, Search } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Page } from '@/components/layout/AppShell';
 import { EmptyState, ErrorState } from '@/components/domain/States';
@@ -15,6 +15,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { vi } from '@/i18n/vi';
+import { useScrollReveal } from '@/lib/motion';
 import { useGenres, useWorks } from '@/lib/queries';
 import { cn } from '@/lib/utils';
 
@@ -92,6 +93,8 @@ export default function BrowsePage() {
     pageSize: 12,
   });
   const hasFilters = q || type !== ALL || genre !== ALL || year !== ALL;
+  const results = useRef<HTMLDivElement>(null);
+  useScrollReveal(results, [works.data, view]);
 
   return (
     <Page>
@@ -211,10 +214,10 @@ export default function BrowsePage() {
           }
         />
       ) : (
-        <>
+        <div ref={results}>
           <Grid view={view} dim={works.isPlaceholderData}>
             {works.data!.items.map((w) => (
-              <WorkCard key={w.id} work={w} layout={view} />
+              <WorkCard key={w.id} work={w} layout={view} reveal="up" />
             ))}
           </Grid>
           {works.data!.meta.totalPages > 1 && (
@@ -238,7 +241,7 @@ export default function BrowsePage() {
               </Button>
             </nav>
           )}
-        </>
+        </div>
       )}
     </Page>
   );

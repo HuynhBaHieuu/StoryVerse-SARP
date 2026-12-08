@@ -1,5 +1,6 @@
 import { PROGRESS_STATUSES, type LibraryItem, type ProgressStatus } from '@storyverse/shared';
 import { LibraryBig } from 'lucide-react';
+import { useRef } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Page } from '@/components/layout/AppShell';
 import { Poster } from '@/components/domain/Poster';
@@ -7,6 +8,7 @@ import { EmptyState, ErrorState } from '@/components/domain/States';
 import { Button } from '@/components/ui/button';
 import { vi } from '@/i18n/vi';
 import { timeAgo } from '@/lib/format';
+import { useScrollReveal } from '@/lib/motion';
 import { useLibrary } from '@/lib/queries';
 import { cn } from '@/lib/utils';
 
@@ -23,7 +25,10 @@ function LibraryRow({ item }: { item: LibraryItem }) {
     ? Math.round((progress.currentOrderIndex / progress.totalUnits) * 100)
     : 0;
   return (
-    <li className="grid grid-cols-[64px_1fr] gap-4 rounded-md border bg-surface p-3 sm:grid-cols-[72px_1fr_auto] sm:items-center sm:p-4">
+    <li
+      data-reveal
+      className="grid grid-cols-[64px_1fr] gap-4 rounded-md border bg-surface p-3 sm:grid-cols-[72px_1fr_auto] sm:items-center sm:p-4"
+    >
       <Link to={`/tac-pham/${work.slug}`} tabIndex={-1}>
         <Poster work={work} showTitle={false} />
       </Link>
@@ -50,6 +55,7 @@ function LibraryRow({ item }: { item: LibraryItem }) {
             aria-label={work.title}
           >
             <div
+              data-fill
               className={cn(
                 'h-full rounded-full',
                 progress.status === 'COMPLETED' ? 'bg-jade' : 'bg-lantern',
@@ -79,6 +85,8 @@ export default function LibraryPage() {
   const [params, setParams] = useSearchParams();
   const status = (params.get('status') as ProgressStatus | null) ?? undefined;
   const library = useLibrary(status);
+  const list = useRef<HTMLDivElement>(null);
+  useScrollReveal(list, [library.data]);
   const tabs: [ProgressStatus | undefined, string][] = [
     [undefined, vi.library.all],
     ...PROGRESS_STATUSES.map((s) => [s, vi.status[s]] as [ProgressStatus, string]),
@@ -110,7 +118,7 @@ export default function LibraryPage() {
           </button>
         ))}
       </div>
-      <div className="mt-6">
+      <div ref={list} className="mt-6">
         {library.isError ? (
           <ErrorState error={library.error} onRetry={() => library.refetch()} />
         ) : library.isLoading ? (

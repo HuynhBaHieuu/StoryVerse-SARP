@@ -11,7 +11,7 @@ import {
   Sun,
   User,
 } from 'lucide-react';
-import { useRef, type FormEvent } from 'react';
+import { useEffect, useRef, type FormEvent } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { UserAvatar } from '@/components/domain/UserAvatar';
@@ -27,7 +27,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { vi } from '@/i18n/vi';
 import { useAuth } from '@/lib/auth';
-import { gsap, MOTION_OK, useGSAP } from '@/lib/motion';
+import { gsap, MOTION_OK, ScrollTrigger, useGSAP } from '@/lib/motion';
 import { useTheme } from '@/lib/theme';
 import { cn } from '@/lib/utils';
 import { Logo } from './Logo';
@@ -287,6 +287,20 @@ export function AppShell() {
     },
     { dependencies: [pathname] },
   );
+
+  // Data arrives after scroll triggers are created and shifts the page; keep their positions current.
+  useEffect(() => {
+    let timer = 0;
+    const observer = new ResizeObserver(() => {
+      clearTimeout(timer);
+      timer = window.setTimeout(() => ScrollTrigger.refresh(), 150);
+    });
+    observer.observe(main.current!);
+    return () => {
+      observer.disconnect();
+      clearTimeout(timer);
+    };
+  }, []);
 
   return (
     <div className="flex min-h-dvh flex-col">

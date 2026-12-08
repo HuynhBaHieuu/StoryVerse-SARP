@@ -20,4 +20,4 @@ Home shelves (new units, adaptations), wiki, discussions, AI assistant, adaptati
 
 ## UI
 
-Light/dark, responsive (375/768/1280), GSAP motion with reduced-motion support, generated posters.
+Light/dark, responsive (375/768/1280), GSAP scroll motion (parallax, pinned spoiler demo, reveals) with reduced-motion support, generated posters.

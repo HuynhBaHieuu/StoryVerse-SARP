@@ -11,7 +11,7 @@ import { Button } from '@/components/ui/button';
 import { vi } from '@/i18n/vi';
 import { useAuth } from '@/lib/auth';
 import { timeAgo } from '@/lib/format';
-import { gsap, MOTION_OK, useGSAP } from '@/lib/motion';
+import { gsap, MOTION_OK, useGSAP, useScrollReveal } from '@/lib/motion';
 import { posterArt, posterPalette } from '@/lib/poster';
 import { useAdaptationPairs, useNewUnits, useWorks } from '@/lib/queries';
 import { cn } from '@/lib/utils';
@@ -52,6 +52,25 @@ function Hero({ works }: { works: WorkSummary[] }) {
     { scope: root, dependencies: [active] },
   );
 
+  // Scroll: the art drifts slower than the page (parallax) while the copy lifts away and dims.
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia();
+      mm.add(MOTION_OK, () => {
+        const scrub = () => ({
+          trigger: root.current,
+          start: 'top top',
+          end: 'bottom top',
+          scrub: true,
+        });
+        gsap.to('[data-hero-parallax]', { yPercent: 9, ease: 'none', scrollTrigger: scrub() });
+        gsap.to('[data-hero-copy]', { y: -48, opacity: 0.3, ease: 'none', scrollTrigger: scrub() });
+      });
+      return () => mm.revert();
+    },
+    { scope: root },
+  );
+
   const href = `/tac-pham/${featured.slug}`;
   return (
     <section ref={root} className="dark bg-black text-ink" aria-label={featured.title}>
@@ -61,50 +80,61 @@ function Hero({ works }: { works: WorkSummary[] }) {
             data-hero-art
             aria-hidden
             className="grain relative aspect-[16/9] overflow-hidden rounded-md lg:aspect-[2.39/1]"
-            style={{ background: posterArt(p, true) }}
-          />
-          <div className="relative -mt-14 flex items-end gap-4 px-1 sm:-mt-28 sm:gap-6 sm:px-6">
-            <Link
-              to={href}
-              tabIndex={-1}
-              aria-hidden
-              data-hero-line
-              className="w-24 shrink-0 sm:w-40"
-            >
-              <Poster work={featured} className="ring-1 ring-white/15" />
-            </Link>
-            <div className="min-w-0 pb-1">
-              <h1
-                data-hero-line
-                className="text-[clamp(1.75rem,5vw,3.25rem)] leading-[1.1] text-balance"
-              >
-                <Link to={href} className="hover:underline">
-                  {featured.title}
-                </Link>
-              </h1>
-              <p
-                data-hero-line
-                className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-ink-muted"
-              >
-                <span>{vi.workTypes[featured.type]}</span>
-                {featured.releaseYear && <span>{featured.releaseYear}</span>}
-                <span>{vi.unitCount(featured.unitCount, featured.type)}</span>
-                <Score work={featured} className="text-ink" />
-              </p>
-            </div>
+          >
+            <div
+              data-hero-parallax
+              className="absolute inset-x-0 -top-[12%] h-[124%] will-change-transform"
+              style={{ background: posterArt(p, true) }}
+            />
+            <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black to-transparent" />
           </div>
-          <p data-hero-line className="mt-5 max-w-[60ch] px-1 text-ink-muted text-pretty sm:px-6">
-            {vi.home.heroBlurb(featured.genres.map((g) => g.name).join(', '), featured.reviewCount)}
-          </p>
-          <div data-hero-line className="mt-5 flex flex-wrap gap-3 px-1 sm:px-6">
-            <Button asChild size="lg">
-              <Link to={href}>{vi.home.heroCta}</Link>
-            </Button>
-            <Button asChild size="lg" variant="outline">
-              <Link to={href}>
-                <Plus aria-hidden /> {vi.home.heroTrack}
+          <div data-hero-copy>
+            <div className="relative -mt-14 flex items-end gap-4 px-1 sm:-mt-28 sm:gap-6 sm:px-6">
+              <Link
+                to={href}
+                tabIndex={-1}
+                aria-hidden
+                data-hero-line
+                className="w-24 shrink-0 sm:w-40"
+              >
+                <Poster work={featured} className="ring-1 ring-white/15" />
               </Link>
-            </Button>
+              <div className="min-w-0 pb-1">
+                <h1
+                  data-hero-line
+                  className="text-[clamp(1.75rem,5vw,3.25rem)] leading-[1.1] text-balance"
+                >
+                  <Link to={href} className="hover:underline">
+                    {featured.title}
+                  </Link>
+                </h1>
+                <p
+                  data-hero-line
+                  className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-ink-muted"
+                >
+                  <span>{vi.workTypes[featured.type]}</span>
+                  {featured.releaseYear && <span>{featured.releaseYear}</span>}
+                  <span>{vi.unitCount(featured.unitCount, featured.type)}</span>
+                  <Score work={featured} className="text-ink" />
+                </p>
+              </div>
+            </div>
+            <p data-hero-line className="mt-5 max-w-[60ch] px-1 text-ink-muted text-pretty sm:px-6">
+              {vi.home.heroBlurb(
+                featured.genres.map((g) => g.name).join(', '),
+                featured.reviewCount,
+              )}
+            </p>
+            <div data-hero-line className="mt-5 flex flex-wrap gap-3 px-1 sm:px-6">
+              <Button asChild size="lg">
+                <Link to={href}>{vi.home.heroCta}</Link>
+              </Button>
+              <Button asChild size="lg" variant="outline">
+                <Link to={href}>
+                  <Plus aria-hidden /> {vi.home.heroTrack}
+                </Link>
+              </Button>
+            </div>
           </div>
         </div>
 
@@ -166,9 +196,11 @@ function HeroSkeleton() {
 
 function TopRated() {
   const top = useWorks({ sort: 'rating', pageSize: 10 });
+  const ref = useRef<HTMLElement>(null);
+  useScrollReveal(ref, [top.data]);
   if (top.isError) return <ErrorState error={top.error} onRetry={() => top.refetch()} />;
   return (
-    <section aria-labelledby="top-title" className="space-y-5">
+    <section ref={ref} aria-labelledby="top-title" className="space-y-5">
       <SectionHeading
         id="top-title"
         title={vi.home.topRated}
@@ -187,7 +219,7 @@ function TopRated() {
               </li>
             ))
           : top.data!.items.map((w, i) => (
-              <li key={w.id} className="border-b border-line">
+              <li key={w.id} data-reveal="rank" className="border-b border-line">
                 <Link
                   to={`/tac-pham/${w.slug}`}
                   className="group grid grid-cols-[2.25rem_44px_1fr_auto] items-center gap-4 py-3"
@@ -216,53 +248,60 @@ function TopRated() {
 
 function NewUnitTickets() {
   const { data, isLoading, isError, refetch } = useNewUnits();
+  const ref = useRef<HTMLDivElement>(null);
+  useScrollReveal(ref, [data]);
   if (isError) return <ErrorState error={null} onRetry={() => refetch()} />;
   return (
-    <Shelf title={vi.home.newUnits} hint={vi.home.newUnitsHint} action={<MockBadge />}>
-      {isLoading
-        ? Array.from({ length: 4 }, (_, i) => (
-            <div
-              key={i}
-              className="h-36 w-[300px] shrink-0 animate-pulse rounded-md bg-surface-2"
-            />
-          ))
-        : data!.map((item) => (
-            <Link
-              key={item.id}
-              to={`/tac-pham/${item.work.slug}`}
-              className="group grid w-[300px] shrink-0 grid-cols-[84px_1fr] overflow-hidden rounded-md border bg-surface transition-colors hover:border-lantern-soft/70"
-            >
-              <Poster
-                work={{ ...item.work, coverUrl: null }}
-                showTitle={false}
-                className="h-full rounded-none shadow-none"
+    <div ref={ref}>
+      <Shelf title={vi.home.newUnits} hint={vi.home.newUnitsHint} action={<MockBadge />}>
+        {isLoading
+          ? Array.from({ length: 4 }, (_, i) => (
+              <div
+                key={i}
+                className="h-36 w-[300px] shrink-0 animate-pulse rounded-md bg-surface-2"
               />
-              <div className="relative border-l border-dashed p-4">
-                <span
-                  aria-hidden
-                  className="absolute -left-2 -top-2 size-4 rounded-full bg-background"
+            ))
+          : data!.map((item) => (
+              <Link
+                key={item.id}
+                data-reveal="deal"
+                to={`/tac-pham/${item.work.slug}`}
+                className="group grid w-[300px] shrink-0 grid-cols-[84px_1fr] overflow-hidden rounded-md border bg-surface transition-colors hover:border-lantern-soft/70"
+              >
+                <Poster
+                  work={{ ...item.work, coverUrl: null }}
+                  showTitle={false}
+                  className="h-full rounded-none shadow-none"
                 />
-                <span
-                  aria-hidden
-                  className="absolute -bottom-2 -left-2 size-4 rounded-full bg-background"
-                />
-                <p className="truncate text-sm text-ink-muted">{item.work.title}</p>
-                <p className="mt-1 font-display text-3xl font-semibold group-hover:text-lantern">
-                  {item.unitLabel}
-                </p>
-                <p className="mt-1 text-sm">{item.note}</p>
-                <p className="mt-2 text-xs text-ink-muted">{timeAgo(item.releasedAt)}</p>
-              </div>
-            </Link>
-          ))}
-    </Shelf>
+                <div className="relative border-l border-dashed p-4">
+                  <span
+                    aria-hidden
+                    className="absolute -left-2 -top-2 size-4 rounded-full bg-background"
+                  />
+                  <span
+                    aria-hidden
+                    className="absolute -bottom-2 -left-2 size-4 rounded-full bg-background"
+                  />
+                  <p className="truncate text-sm text-ink-muted">{item.work.title}</p>
+                  <p className="mt-1 font-display text-3xl font-semibold group-hover:text-lantern">
+                    {item.unitLabel}
+                  </p>
+                  <p className="mt-1 text-sm">{item.note}</p>
+                  <p className="mt-2 text-xs text-ink-muted">{timeAgo(item.releasedAt)}</p>
+                </div>
+              </Link>
+            ))}
+      </Shelf>
+    </div>
   );
 }
 
 function AdaptationPairs() {
   const { data, isLoading } = useAdaptationPairs();
+  const ref = useRef<HTMLElement>(null);
+  useScrollReveal(ref, [data]);
   return (
-    <section className="space-y-5" aria-labelledby="pairs-title">
+    <section ref={ref} className="space-y-5" aria-labelledby="pairs-title">
       <SectionHeading
         id="pairs-title"
         title={vi.home.adaptations}
@@ -277,6 +316,7 @@ function AdaptationPairs() {
           : data!.map((pair) => (
               <Link
                 key={pair.id}
+                data-reveal
                 to={`/tac-pham/${pair.source.slug}?tab=chuyen-the`}
                 className="group rounded-md border bg-surface p-4 transition-colors hover:border-lantern-soft/70"
               >
@@ -295,6 +335,7 @@ function AdaptationPairs() {
                 <div className="mt-3 flex items-center gap-3">
                   <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-surface-2">
                     <div
+                      data-fill
                       className="h-full rounded-full bg-jade"
                       style={{ width: `${pair.fidelity}%` }}
                     />
@@ -308,37 +349,68 @@ function AdaptationPairs() {
   );
 }
 
-/** Scroll-scrubbed demo: as you "watch" further, the veil over a review clears. */
+/**
+ * Scroll-driven demo: you "watch" S2E3 → S2E5 and the veil over a S2E5 review lifts.
+ * Desktop pins the section while it plays; mobile scrubs it in place; reduced motion shows the end.
+ */
 function VeilDemo() {
   const root = useRef<HTMLElement>(null);
+  const label = useRef<HTMLSpanElement>(null);
+
   useGSAP(
     () => {
-      const mm = gsap.matchMedia();
-      mm.add(MOTION_OK, () => {
-        gsap
-          .timeline({
-            scrollTrigger: {
-              trigger: '[data-demo]',
-              start: 'top 80%',
-              end: 'bottom 45%',
-              scrub: 0.6,
-            },
-          })
-          .to('[data-demo-seg]', { backgroundColor: 'var(--jade)', stagger: 0.2, duration: 0.2 })
-          .to('[data-demo-veil]', { opacity: 0, xPercent: 100, duration: 0.6 }, '>-0.1')
+      const css = getComputedStyle(root.current!);
+      const jade = css.getPropertyValue('--jade').trim();
+      const gold = css.getPropertyValue('--lantern-soft').trim();
+      const [e3, e4, e5] = gsap.utils.toArray<HTMLElement>('[data-demo-seg]');
+      const at = (unit: string) => {
+        if (label.current) label.current.textContent = vi.home.veilDemoAt(unit);
+      };
+
+      const play = (pin: boolean) => {
+        const tl = gsap.timeline({
+          defaults: { ease: 'none' },
+          scrollTrigger: pin
+            ? {
+                trigger: root.current,
+                start: 'center center',
+                end: '+=130%',
+                scrub: 0.6,
+                pin: true,
+              }
+            : { trigger: '[data-demo]', start: 'top 85%', end: 'bottom 35%', scrub: 0.6 },
+        });
+        tl.to(e3!, { backgroundColor: jade, duration: 0.2 }, 0)
+          .to(e4!, { backgroundColor: gold, duration: 0.2 }, 0)
+          .to(e4!, { backgroundColor: jade, duration: 0.2 }, 0.2)
+          .to(e5!, { backgroundColor: gold, duration: 0.2 }, 0.2)
+          .to('[data-demo-badge-locked]', { opacity: 0, duration: 0.1 }, 0.4)
+          .to('[data-demo-badge-safe]', { opacity: 1, duration: 0.1 }, 0.4)
+          .to('[data-demo-veil]', { xPercent: 101, opacity: 0, duration: 0.5 }, 0.4)
           .fromTo(
             '[data-demo-text]',
             { filter: 'blur(8px)' },
-            { filter: 'blur(0px)', duration: 0.6 },
-            '<',
-          )
-          .to('[data-demo-badge-locked]', { opacity: 0, duration: 0.2 }, '<')
-          .to('[data-demo-badge-safe]', { opacity: 1, duration: 0.2 }, '<');
-      });
+            { filter: 'blur(0px)', duration: 0.5 },
+            0.4,
+          );
+        // The label follows the playhead, so it is right while scrubbing in both directions.
+        tl.eventCallback('onUpdate', () => {
+          const t = tl.time();
+          at(t < 0.2 ? 'S2E3' : t < 0.4 ? 'S2E4' : 'S2E5');
+        });
+      };
+
+      const mm = gsap.matchMedia();
+      mm.add('(min-width: 768px) and (prefers-reduced-motion: no-preference)', () => play(true));
+      mm.add('(max-width: 767px) and (prefers-reduced-motion: no-preference)', () => play(false));
       mm.add('(prefers-reduced-motion: reduce)', () => {
+        gsap.set([e3!, e4!], { backgroundColor: jade });
+        gsap.set(e5!, { backgroundColor: gold });
         gsap.set('[data-demo-veil]', { display: 'none' });
         gsap.set('[data-demo-badge-locked]', { opacity: 0 });
         gsap.set('[data-demo-badge-safe]', { opacity: 1 });
+        at('S2E5');
+        return () => at('S2E3');
       });
       return () => mm.revert();
     },
@@ -369,7 +441,9 @@ function VeilDemo() {
       </div>
       <div data-demo className="rounded-md border bg-surface p-5 sm:p-6">
         <div className="flex items-center justify-between text-sm">
-          <span className="font-medium">{vi.home.veilDemoProgress}</span>
+          <span ref={label} className="font-medium">
+            {vi.home.veilDemoAt('S2E3')}
+          </span>
           <span className="text-ink-muted">Bến Đò Cuối</span>
         </div>
         <div className="mt-3 flex h-2.5 gap-[3px]" aria-hidden>
@@ -381,7 +455,7 @@ function VeilDemo() {
                 i < 10
                   ? 'flex-1 rounded-[2px] bg-jade'
                   : i === 10
-                    ? 'flex-1 rounded-[2px] bg-lantern'
+                    ? 'flex-1 rounded-[2px] bg-lantern-soft'
                     : 'flex-1 rounded-[2px] bg-surface-2'
               }
             />
@@ -422,6 +496,8 @@ function VeilDemo() {
 export default function HomePage() {
   const { user } = useAuth();
   const works = useWorks({ sort: 'popular', pageSize: 12 });
+  const trending = useRef<HTMLDivElement>(null);
+  useScrollReveal(trending, [works.data]);
 
   return (
     <div>
@@ -434,25 +510,32 @@ export default function HomePage() {
         {works.isError ? (
           <ErrorState error={works.error} onRetry={() => works.refetch()} />
         ) : (
-          <Shelf
-            title={vi.home.trending}
-            hint={vi.home.trendingHint}
-            action={
-              <Button variant="link" asChild>
-                <Link to="/kham-pha">{vi.common.seeAll}</Link>
-              </Button>
-            }
-          >
-            {works.isLoading
-              ? Array.from({ length: 6 }, (_, i) => (
-                  <div key={i} className="w-[150px] shrink-0 sm:w-[180px]">
-                    <WorkCardSkeleton />
-                  </div>
-                ))
-              : works.data!.items.map((w) => (
-                  <WorkCard key={w.id} work={w} className="w-[150px] shrink-0 sm:w-[180px]" />
-                ))}
-          </Shelf>
+          <div ref={trending}>
+            <Shelf
+              title={vi.home.trending}
+              hint={vi.home.trendingHint}
+              action={
+                <Button variant="link" asChild>
+                  <Link to="/kham-pha">{vi.common.seeAll}</Link>
+                </Button>
+              }
+            >
+              {works.isLoading
+                ? Array.from({ length: 6 }, (_, i) => (
+                    <div key={i} className="w-[150px] shrink-0 sm:w-[180px]">
+                      <WorkCardSkeleton />
+                    </div>
+                  ))
+                : works.data!.items.map((w) => (
+                    <WorkCard
+                      key={w.id}
+                      work={w}
+                      reveal="strip"
+                      className="w-[150px] shrink-0 sm:w-[180px]"
+                    />
+                  ))}
+            </Shelf>
+          </div>
         )}
         <TopRated />
         <NewUnitTickets />

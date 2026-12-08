@@ -91,7 +91,16 @@ author).
 - One orchestrated load moment: the home hero (art settles, copy rises, the pick list slides in).
 - Motion that answers an action: picking a featured work cross-fades the hero, spoiler reveal,
   progress +1 (ribbon advances), shelf paging.
-- Scroll: only the spoiler demo is scrubbed; no generic section entrance effects.
+- Scroll (ScrollTrigger):
+  - Parallax: the hero art drifts while its copy lifts and dims; the title band backdrop on a
+    work page drifts as it scrolls away.
+  - Spoiler demo: pinned and scrubbed on desktop, scrubbed in place on mobile. Progress steps
+    S2E3 → S2E5, then the veil slides off.
+  - Entrances via `useScrollReveal` (`lib/motion.ts`), played once: `data-reveal` items
+    (`up`, `strip` for shelves, `rank` for the chart, `deal` for tickets), `data-fill` bars grow,
+    `.section-title` markers grow. The progress ribbon draws itself in.
+  - Transforms and opacity only. Hidden states use opacity, not visibility, so items stay
+    clickable.
 - Page transitions: 250ms fade/translate on route change.
 - Everything goes through `gsap.matchMedia()`; with `prefers-reduced-motion: reduce` animations
   are skipped and final states set directly.

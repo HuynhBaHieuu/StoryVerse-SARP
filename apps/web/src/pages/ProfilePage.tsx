@@ -1,5 +1,6 @@
 import type { DiaryEntry } from '@storyverse/shared';
 import { Flame } from 'lucide-react';
+import { useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { Page } from '@/components/layout/AppShell';
 import { Poster } from '@/components/domain/Poster';
@@ -10,6 +11,7 @@ import { Button } from '@/components/ui/button';
 import { vi } from '@/i18n/vi';
 import { useAuth } from '@/lib/auth';
 import { formatDate, formatNumber } from '@/lib/format';
+import { useScrollReveal } from '@/lib/motion';
 import { useUserStats } from '@/lib/queries';
 
 function GoalRing({ done, target }: { done: number; target: number }) {
@@ -67,7 +69,7 @@ function Diary({ entries }: { entries: DiaryEntry[] }) {
           </h3>
           <ol className="mt-3 space-y-1 border-l-2 border-line">
             {items.map((e) => (
-              <li key={e.id} className="relative flex items-center gap-4 py-2 pl-6">
+              <li key={e.id} data-reveal className="relative flex items-center gap-4 py-2 pl-6">
                 <span
                   aria-hidden
                   className="absolute -left-[7px] top-1/2 size-3 -translate-y-1/2 rounded-full bg-surface-2 ring-4 ring-background"
@@ -107,6 +109,8 @@ function Diary({ entries }: { entries: DiaryEntry[] }) {
 export default function ProfilePage() {
   const { user } = useAuth();
   const stats = useUserStats(!!user);
+  const body = useRef<HTMLDivElement>(null);
+  useScrollReveal(body, [stats.data]);
   if (!user) return null;
   const s = stats.data;
 
@@ -131,14 +135,17 @@ export default function ProfilePage() {
       ) : !s ? (
         <div className="mt-10 h-48 animate-pulse rounded-md bg-surface-2" />
       ) : (
-        <>
+        <div ref={body}>
           <div className="mt-10 flex items-center justify-between">
             <p className="inline-flex items-center gap-2 font-medium text-lantern">
               <Flame className="size-5" aria-hidden /> {vi.profile.streak(s.streakDays)}
             </p>
             <MockBadge />
           </div>
-          <dl className="mt-4 grid grid-cols-2 divide-line rounded-md border bg-surface md:grid-cols-4 md:divide-x [&>div:nth-child(-n+2)]:border-b md:[&>div:nth-child(-n+2)]:border-b-0">
+          <dl
+            data-reveal
+            className="mt-4 grid grid-cols-2 divide-line rounded-md border bg-surface md:grid-cols-4 md:divide-x [&>div:nth-child(-n+2)]:border-b md:[&>div:nth-child(-n+2)]:border-b-0"
+          >
             {(
               [
                 [vi.profile.stats.reviews, s.reviews],
@@ -158,7 +165,10 @@ export default function ProfilePage() {
 
           <div className="mt-10 grid gap-10 lg:grid-cols-[320px_1fr]">
             <aside className="space-y-6">
-              <section className="flex items-center gap-5 rounded-md border bg-surface p-5">
+              <section
+                data-reveal
+                className="flex items-center gap-5 rounded-md border bg-surface p-5"
+              >
                 <GoalRing done={s.yearlyGoal.done} target={s.yearlyGoal.target} />
                 <div>
                   <h2 className="text-xl font-bold">{vi.profile.goal(s.yearlyGoal.year)}</h2>
@@ -167,7 +177,7 @@ export default function ProfilePage() {
                   </p>
                 </div>
               </section>
-              <section className="rounded-md border bg-surface p-5">
+              <section data-reveal className="rounded-md border bg-surface p-5">
                 <h2 className="text-xl font-bold">{vi.profile.topGenres}</h2>
                 <ul className="mt-4 space-y-3">
                   {s.topGenres.map((g) => (
@@ -178,6 +188,7 @@ export default function ProfilePage() {
                       </div>
                       <div className="mt-1 h-1.5 rounded-full bg-surface-2">
                         <div
+                          data-fill
                           className="h-full rounded-full bg-jade"
                           style={{ width: `${(g.count / s.topGenres[0]!.count) * 100}%` }}
                         />
@@ -194,7 +205,7 @@ export default function ProfilePage() {
               </div>
             </section>
           </div>
-        </>
+        </div>
       )}
     </Page>
   );
