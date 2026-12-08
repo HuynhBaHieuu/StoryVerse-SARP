@@ -1,0 +1,149 @@
+generator client {
+  provider        = "prisma-client-js"
+  previewFeatures = ["postgresqlExtensions"]
+}
+
+datasource db {
+  provider   = "postgresql"
+  url        = env("DATABASE_URL")
+  directUrl  = env("DIRECT_URL")
+  // pgvector is enabled from the first migration for RAG in later phases.
+  extensions = [vector]
+}
+
+enum Role {
+  USER
+  MODERATOR
+  ADMIN
+}
+
+enum WorkType {
+  MOVIE
+  SERIES
+  ANIME
+  BOOK
+  MANGA
+  LIGHT_NOVEL
+}
+
+enum ProgressStatus {
+  WANT
+  IN_PROGRESS
+  COMPLETED
+  DROPPED
+}
+
+model User {
+  id            String         @id @default(uuid())
+  email         String         @unique
+  passwordHash  String?
+  displayName   String
+  avatarUrl     String?
+  bio           String?
+  role          Role           @default(USER)
+  googleId      String?        @unique
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  refreshTokens RefreshToken[]
+  progress      UserProgress[]
+  reviews       Review[]
+}
+
+model RefreshToken {
+  id        String    @id @default(uuid())
+  userId    String
+  tokenHash String    @unique
+  expiresAt DateTime
+  revokedAt DateTime?
+  createdAt DateTime  @default(now())
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model Genre {
+  id    String      @id @default(uuid())
+  slug  String      @unique
+  name  String
+  works WorkGenre[]
+}
+
+model Work {
+  id            String         @id @default(uuid())
+  slug          String         @unique
+  title         String
+  originalTitle String?
+  /// Lowercased, diacritics-stripped title + originalTitle for Vietnamese search.
+  searchText    String         @default("")
+  type          WorkType
+  description   String
+  coverUrl      String?
+  backdropUrl   String?
+  releaseYear   Int?
+  /// Denormalized from reviews so lists can sort by rating.
+  ratingAvg     Float?
+  reviewCount   Int            @default(0)
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  genres        WorkGenre[]
+  units         WorkUnit[]
+  progress      UserProgress[]
+  reviews       Review[]
+
+  @@index([type])
+  @@index([releaseYear])
+}
+
+model WorkGenre {
+  workId  String
+  genreId String
+  work    Work   @relation(fields: [workId], references: [id], onDelete: Cascade)
+  genre   Genre  @relation(fields: [genreId], references: [id], onDelete: Cascade)
+
+  @@id([workId, genreId])
+}
+
+model WorkUnit {
+  id         String @id @default(uuid())
+  workId     String
+  orderIndex Int
+  label      String
+  season     Int?
+  episode    Int?
+  volume     Int?
+  chapter    Int?
+  work       Work   @relation(fields: [workId], references: [id], onDelete: Cascade)
+
+  @@unique([workId, orderIndex])
+}
+
+model UserProgress {
+  id                String         @id @default(uuid())
+  userId            String
+  workId            String
+  /// 0 = not started; otherwise the orderIndex of the last finished unit.
+  currentOrderIndex Int            @default(0)
+  status            ProgressStatus @default(WANT)
+  createdAt         DateTime       @default(now())
+  updatedAt         DateTime       @updatedAt
+  user              User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  work              Work           @relation(fields: [workId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, workId])
+  @@index([userId, status])
+}
+
+model Review {
+  id                  String   @id @default(uuid())
+  userId              String
+  workId              String
+  rating              Int
+  content             String
+  milestoneOrderIndex Int
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+  user                User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  work                Work     @relation(fields: [workId], references: [id], onDelete: Cascade)
+
+  @@index([workId, createdAt])
+}

@@ -1,0 +1,115 @@
+import { ConflictException, Injectable, UnauthorizedException } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import { JwtService } from '@nestjs/jwt';
+import type { User } from '@prisma/client';
+import type { AuthResponse, AuthTokens } from '@storyverse/shared';
+import * as bcrypt from 'bcrypt';
+import { createHash, randomBytes } from 'node:crypto';
+import { toUserDto } from '../common/mappers';
+import { PrismaService } from '../prisma/prisma.service';
+import type { RegisterDto } from './dto';
+
+const sha256 = (s: string) => createHash('sha256').update(s).digest('hex');
+
+@Injectable()
+export class AuthService {
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly jwt: JwtService,
+    private readonly config: ConfigService,
+  ) {}
+
+  async register(dto: RegisterDto): Promise<AuthResponse> {
+    if (await this.prisma.user.findUnique({ where: { email: dto.email } })) {
+      throw new ConflictException('Email already registered');
+    }
+    const user = await this.prisma.user.create({
+      data: {
+        email: dto.email,
+        displayName: dto.displayName,
+        passwordHash: await bcrypt.hash(dto.password, 10),
+      },
+    });
+    return this.session(user);
+  }
+
+  /** Used by the local strategy. */
+  async validateCredentials(email: string, password: string): Promise<User | null> {
+    const user = await this.prisma.user.findUnique({
+      where: { email: email.trim().toLowerCase() },
+    });
+    if (!user?.passwordHash) return null;
+    return (await bcrypt.compare(password, user.passwordHash)) ? user : null;
+  }
+
+  async session(user: User): Promise<AuthResponse> {
+    return { user: toUserDto(user), tokens: await this.issueTokens(user) };
+  }
+
+  /** Rotates the refresh token. Reusing a revoked token revokes every session of that user. */
+  async refresh(refreshToken: string): Promise<AuthResponse> {
+    const stored = await this.prisma.refreshToken.findUnique({
+      where: { tokenHash: sha256(refreshToken) },
+      include: { user: true },
+    });
+    if (!stored) throw new UnauthorizedException('Invalid refresh token');
+    if (stored.revokedAt) {
+      await this.revokeAll(stored.userId);
+      throw new UnauthorizedException('Refresh token reused');
+    }
+    if (stored.expiresAt < new Date()) throw new UnauthorizedException('Refresh token expired');
+    await this.prisma.refreshToken.update({
+      where: { id: stored.id },
+      data: { revokedAt: new Date() },
+    });
+    return this.session(stored.user);
+  }
+
+  async logout(refreshToken: string) {
+    await this.prisma.refreshToken.updateMany({
+      where: { tokenHash: sha256(refreshToken), revokedAt: null },
+      data: { revokedAt: new Date() },
+    });
+    return { loggedOut: true };
+  }
+
+  async me(userId: string) {
+    const user = await this.prisma.user.findUnique({ where: { id: userId } });
+    if (!user) throw new UnauthorizedException();
+    return toUserDto(user);
+  }
+
+  /** Google profile → existing or new user (Phase 1 stub, see GoogleStrategy). */
+  async upsertGoogleUser(googleId: string, email: string, displayName: string, avatarUrl?: string) {
+    const existing = await this.prisma.user.findFirst({ where: { OR: [{ googleId }, { email }] } });
+    if (existing) {
+      return this.prisma.user.update({ where: { id: existing.id }, data: { googleId } });
+    }
+    return this.prisma.user.create({ data: { googleId, email, displayName, avatarUrl } });
+  }
+
+  private revokeAll(userId: string) {
+    return this.prisma.refreshToken.updateMany({
+      where: { userId, revokedAt: null },
+      data: { revokedAt: new Date() },
+    });
+  }
+
+  private async issueTokens(user: User): Promise<AuthTokens> {
+    const accessToken = await this.jwt.signAsync({
+      sub: user.id,
+      email: user.email,
+      role: user.role,
+    });
+    const refreshToken = randomBytes(48).toString('base64url');
+    const days = Number(this.config.get('JWT_REFRESH_TTL_DAYS') ?? 7);
+    await this.prisma.refreshToken.create({
+      data: {
+        userId: user.id,
+        tokenHash: sha256(refreshToken),
+        expiresAt: new Date(Date.now() + days * 86_400_000),
+      },
+    });
+    return { accessToken, refreshToken };
+  }
+}

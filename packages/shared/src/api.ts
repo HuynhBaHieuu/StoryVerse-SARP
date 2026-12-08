@@ -10,7 +10,6 @@ export interface PageMeta {
 export interface ApiSuccess<T> {
   success: true;
   data: T;
-  meta?: PageMeta;
 }
 export interface ApiErrorBody {
   success: false;
