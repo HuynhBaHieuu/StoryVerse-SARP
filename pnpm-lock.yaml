@@ -144,11 +144,11 @@ importers:
 
   apps/web:
     dependencies:
-      '@fontsource-variable/bricolage-grotesque':
-        specifier: ^5.1.0
-        version: 5.3.1
       '@fontsource-variable/literata':
         specifier: ^5.1.0
+        version: 5.3.1
+      '@fontsource-variable/oswald':
+        specifier: ^5.3.1
         version: 5.3.1
       '@fontsource/be-vietnam-pro':
         specifier: ^5.1.0
@@ -1030,11 +1030,11 @@ packages:
   '@floating-ui/utils@0.2.12':
     resolution: {integrity: sha512-HpCo8tmWzLVad5s2d19EhAz5zqrrQ6s69qd6moPMQvkOuSwDT1YgRfWSVuc4ennqrgv3OHppiOGMQ7oC13yIww==}
 
-  '@fontsource-variable/bricolage-grotesque@5.3.1':
-    resolution: {integrity: sha512-fa9c5GsthD47je1Lx62e/n5/fFnVwnpi5pzVgWGeCwhuNuJF6Bcw8Uoocj+QdJwxeER1QyiOF4rMlc4kuEGVhQ==}
-
   '@fontsource-variable/literata@5.3.1':
     resolution: {integrity: sha512-7RoXGs8zRVm1XR8YIkRrc07hTm+63elDGzMLqBpxI4k99USlITpRBhAYUK7gpl/rNY1ZrMGAdHbi9yg7omPthA==}
+
+  '@fontsource-variable/oswald@5.3.1':
+    resolution: {integrity: sha512-UDeUPQDpMDP9V1PKDAcbP7YOtdy/9Uu3Zardqx9ZOXsqEnlM2zPO0eMyN9M/OTJEGb8M4vkNGyWA63SigYvHhA==}
 
   '@fontsource/be-vietnam-pro@5.3.1':
     resolution: {integrity: sha512-IRgg84p2LEwImHh9JfPUdBPouFkanusHC5ADv9wabs3jhjwkOmCQuihK1SIksvgTcuP31fttcKV6ghbICE5uvw==}
@@ -6229,9 +6229,9 @@ snapshots:
 
   '@floating-ui/utils@0.2.12': {}
 
-  '@fontsource-variable/bricolage-grotesque@5.3.1': {}
-
   '@fontsource-variable/literata@5.3.1': {}
+
+  '@fontsource-variable/oswald@5.3.1': {}
 
   '@fontsource/be-vietnam-pro@5.3.1': {}
 

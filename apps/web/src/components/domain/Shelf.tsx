@@ -5,6 +5,31 @@ import { vi } from '@/i18n/vi';
 import { gsap, prefersReducedMotion } from '@/lib/motion';
 import { cn } from '@/lib/utils';
 
+/** Gold-marked section title with an optional hint and right-aligned actions. */
+export function SectionHeading({
+  id,
+  title,
+  hint,
+  action,
+}: {
+  id?: string;
+  title: string;
+  hint?: string;
+  action?: ReactNode;
+}) {
+  return (
+    <div className="flex items-end justify-between gap-4">
+      <div className="min-w-0">
+        <h2 id={id} className="section-title text-2xl sm:text-[1.75rem]">
+          {title}
+        </h2>
+        {hint && <p className="mt-1 pl-3.5 text-sm text-ink-muted">{hint}</p>}
+      </div>
+      {action && <div className="flex shrink-0 items-center gap-2">{action}</div>}
+    </div>
+  );
+}
+
 /** A titled horizontal row with snap scrolling and GSAP-eased paging. */
 export function Shelf({
   title,
@@ -23,9 +48,8 @@ export function Shelf({
   const page = (dir: 1 | -1) => {
     const el = track.current;
     if (!el) return;
-    const target = el.scrollLeft + dir * el.clientWidth * 0.85;
     gsap.to(el, {
-      scrollLeft: target,
+      scrollLeft: el.scrollLeft + dir * el.clientWidth * 0.85,
       duration: prefersReducedMotion() ? 0 : 0.7,
       ease: 'power3.inOut',
       overwrite: true,
@@ -34,36 +58,36 @@ export function Shelf({
 
   return (
     <section className={cn('space-y-5', className)} aria-label={title}>
-      <div className="flex items-end justify-between gap-4">
-        <div className="min-w-0">
-          <h2 className="text-2xl font-bold sm:text-3xl">{title}</h2>
-          {hint && <p className="mt-1 text-sm text-ink-muted">{hint}</p>}
-        </div>
-        <div className="flex shrink-0 items-center gap-2">
-          {action}
-          <Button
-            variant="outline"
-            size="icon"
-            onClick={() => page(-1)}
-            aria-label={vi.common.scrollLeft}
-            className="hidden sm:inline-flex"
-          >
-            <ChevronLeft />
-          </Button>
-          <Button
-            variant="outline"
-            size="icon"
-            onClick={() => page(1)}
-            aria-label={vi.common.scrollRight}
-            className="hidden sm:inline-flex"
-          >
-            <ChevronRight />
-          </Button>
-        </div>
-      </div>
+      <SectionHeading
+        title={title}
+        hint={hint}
+        action={
+          <>
+            {action}
+            <Button
+              variant="outline"
+              size="icon"
+              onClick={() => page(-1)}
+              aria-label={vi.common.scrollLeft}
+              className="hidden rounded-full sm:inline-flex"
+            >
+              <ChevronLeft />
+            </Button>
+            <Button
+              variant="outline"
+              size="icon"
+              onClick={() => page(1)}
+              aria-label={vi.common.scrollRight}
+              className="hidden rounded-full sm:inline-flex"
+            >
+              <ChevronRight />
+            </Button>
+          </>
+        }
+      />
       <div
         ref={track}
-        className="scrollbar-none -mx-4 flex snap-x snap-mandatory scroll-px-4 gap-4 overflow-x-auto px-4 pb-4 sm:-mx-6 sm:scroll-px-6 sm:px-6 [&>*]:snap-start"
+        className="scrollbar-none -mx-4 flex snap-x snap-mandatory scroll-px-4 gap-4 overflow-x-auto px-4 pb-2 sm:-mx-6 sm:scroll-px-6 sm:px-6 [&>*]:snap-start"
       >
         {children}
       </div>

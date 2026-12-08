@@ -16,7 +16,7 @@ import { cn } from '@/lib/utils';
 const THEMES = {
   paper: { bg: '#F7F6F2', ink: '#1F2430', muted: '#6B7080' },
   sepia: { bg: '#F1E7D0', ink: '#3B2F1E', muted: '#7A6A50' },
-  night: { bg: '#141B2A', ink: '#D9DEE8', muted: '#8C97AD' },
+  night: { bg: '#121212', ink: '#E2E2E2', muted: '#9C9C9C' },
 } as const;
 type ThemeKey = keyof typeof THEMES;
 

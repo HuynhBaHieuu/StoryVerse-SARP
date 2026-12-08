@@ -62,18 +62,15 @@ export function ProgressTracker({ work }: { work: WorkDetail }) {
     <section
       ref={root}
       aria-labelledby="progress-title"
-      className="rounded-xl border bg-surface p-5 sm:p-6"
+      className="rounded-md border bg-surface p-5 sm:p-6"
     >
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h2
-            id="progress-title"
-            className="text-sm font-medium text-ink-muted font-sans tracking-normal"
-          >
+          <h2 id="progress-title" className="font-sans text-sm font-medium text-ink-muted">
             {vi.progress.title}
           </h2>
           <p
-            className="mt-1 font-display text-2xl font-bold sm:text-3xl"
+            className="mt-1 font-display text-2xl font-semibold sm:text-3xl"
             aria-live="polite"
             data-testid="progress-label"
           >
@@ -100,7 +97,7 @@ export function ProgressTracker({ work }: { work: WorkDetail }) {
             className={cn(
               'min-w-0 flex-1 origin-bottom rounded-[2px] transition-colors enabled:cursor-pointer enabled:hover:opacity-80',
               u.orderIndex < current && 'bg-jade',
-              u.orderIndex === current && 'bg-lantern shadow-[0_0_12px_var(--lantern)]',
+              u.orderIndex === current && 'bg-lantern-soft shadow-[0_0_12px_var(--lantern-soft)]',
               u.orderIndex > current && 'bg-surface-2',
             )}
           />

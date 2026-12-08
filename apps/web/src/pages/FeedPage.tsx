@@ -21,7 +21,7 @@ export default function FeedPage() {
     <Page className="grid gap-10 lg:grid-cols-[1fr_300px]">
       <div className="min-w-0">
         <div className="flex items-center gap-3">
-          <h1 className="text-4xl font-extrabold sm:text-5xl">{vi.feed.title}</h1>
+          <h1 className="text-4xl font-semibold sm:text-5xl">{vi.feed.title}</h1>
           <MockBadge />
         </div>
         <p className="mt-3 text-ink-muted">{vi.feed.subtitle}</p>
@@ -31,10 +31,10 @@ export default function FeedPage() {
           <ol className="mt-8 space-y-4">
             {isLoading
               ? Array.from({ length: 3 }, (_, i) => (
-                  <li key={i} className="h-44 animate-pulse rounded-xl bg-surface-2" />
+                  <li key={i} className="h-44 animate-pulse rounded-md bg-surface-2" />
                 ))
               : data!.map((item) => (
-                  <li key={item.id} className="rounded-xl border bg-surface p-4 sm:p-5">
+                  <li key={item.id} className="rounded-md border bg-surface p-4 sm:p-5">
                     <div className="flex items-start gap-3">
                       <UserAvatar name={item.user.displayName} />
                       <p className="min-w-0 flex-1 text-sm">
@@ -97,7 +97,7 @@ export default function FeedPage() {
         )}
       </div>
       <aside className="hidden lg:block">
-        <div className="sticky top-24 rounded-xl border bg-surface p-5">
+        <div className="sticky top-24 rounded-md border bg-surface p-5">
           <h2 className="font-sans text-base font-semibold tracking-normal">
             {vi.feed.suggestions}
           </h2>

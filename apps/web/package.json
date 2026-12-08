@@ -14,8 +14,8 @@
     "screenshots": "playwright test --project=screenshots"
   },
   "dependencies": {
-    "@fontsource-variable/bricolage-grotesque": "^5.1.0",
     "@fontsource-variable/literata": "^5.1.0",
+    "@fontsource-variable/oswald": "^5.3.1",
     "@fontsource/be-vietnam-pro": "^5.1.0",
     "@gsap/react": "^2.1.1",
     "@hookform/resolvers": "^3.9.1",

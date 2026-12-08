@@ -33,7 +33,7 @@ export function WikiTab({ work }: { work: WorkDetail }) {
       {isError ? (
         <ErrorState error={error} onRetry={() => refetch()} />
       ) : isLoading ? (
-        <div className="h-72 animate-pulse rounded-xl bg-surface-2" />
+        <div className="h-72 animate-pulse rounded-md bg-surface-2" />
       ) : !data?.length || !active ? (
         <EmptyState icon={BookMarked} title={vi.wiki.emptyTitle} body={vi.wiki.emptyBody} />
       ) : (
@@ -64,9 +64,9 @@ export function WikiTab({ work }: { work: WorkDetail }) {
               );
             })}
           </nav>
-          <article className="rounded-xl border bg-surface p-5 sm:p-7">
+          <article className="rounded-md border bg-surface p-5 sm:p-7">
             <p className="text-sm text-ink-muted">{vi.wiki.kinds[active.kind]}</p>
-            <h3 className="mt-1 text-3xl font-extrabold">{active.name}</h3>
+            <h3 className="mt-1 text-3xl font-semibold">{active.name}</h3>
             <p className="mt-3 max-w-[60ch] leading-relaxed">{active.summary}</p>
             <ol className="mt-6 space-y-3 border-l-2 border-line pl-5">
               {active.facts.map((f) => {

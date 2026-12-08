@@ -91,6 +91,11 @@ export const vi = {
     heroEyebrow: 'Nổi bật tuần này',
     heroCta: 'Xem chi tiết',
     heroTrack: 'Theo dõi tiến độ',
+    heroBlurb: (genres: string, reviews: number) =>
+      `${genres}. ${reviews} đánh giá, tất cả đều được che theo tiến độ của bạn.`,
+    heroPick: (title: string) => `Hiện ${title} ở khung nổi bật`,
+    topRated: 'Điểm cao nhất',
+    topRatedHint: 'Xếp theo điểm trung bình của cộng đồng StoryVerse',
     trending: 'Đang được bàn tán',
     trendingHint: 'Nhiều review nhất trên StoryVerse',
     newUnits: 'Tập và chương mới',
@@ -145,6 +150,7 @@ export const vi = {
     notFoundBody: 'Đường dẫn có thể đã sai hoặc tác phẩm đã bị gỡ.',
     ratingOutOf: 'trên 10',
     fromReviews: (n: number) => `từ ${n} review`,
+    score: 'Điểm StoryVerse',
   },
   progress: {
     title: 'Tiến độ của bạn',

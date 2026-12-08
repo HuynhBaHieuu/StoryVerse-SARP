@@ -25,7 +25,7 @@ export function DiscussionsTab({ slug }: { slug: string }) {
       ) : isLoading ? (
         <div className="mt-4 space-y-2">
           {Array.from({ length: 4 }, (_, i) => (
-            <div key={i} className="h-20 animate-pulse rounded-xl bg-surface-2" />
+            <div key={i} className="h-20 animate-pulse rounded-md bg-surface-2" />
           ))}
         </div>
       ) : data!.length === 0 ? (

@@ -130,7 +130,7 @@ export function App() {
       <QueryClientProvider client={queryClient}>
         <AuthProvider>
           <TooltipProvider delayDuration={300}>
-            <RouterProvider router={router} />
+            <RouterProvider router={router} future={{ v7_startTransition: true }} />
             <Toaster />
           </TooltipProvider>
         </AuthProvider>

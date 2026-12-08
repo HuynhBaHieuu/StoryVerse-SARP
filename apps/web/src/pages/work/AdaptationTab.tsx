@@ -12,7 +12,7 @@ import { cn } from '@/lib/utils';
 const TRACK_COLORS: Record<string, string> = {
   LIGHT_NOVEL: 'bg-lantern/85 text-[var(--on-lantern)]',
   MANGA: 'bg-jade/85 text-[var(--bg)]',
-  ANIME: 'bg-[#8FB8FF] text-[#121A2B]',
+  ANIME: 'bg-[#8FB8FF] text-[#0a0a0a]',
   MOVIE: 'bg-cinnabar/85 text-white',
 };
 
@@ -63,7 +63,7 @@ function MapView({ map }: { map: AdaptationMap }) {
   return (
     <div ref={root} className="space-y-8">
       <div className="scrollbar-none overflow-x-auto pb-2">
-        <div className="relative min-w-[720px] space-y-3 rounded-xl border bg-surface p-5 [--label:150px] sm:[--label:200px]">
+        <div className="relative min-w-[720px] space-y-3 rounded-md border bg-surface p-5 [--label:150px] sm:[--label:200px]">
           {cont && (
             <div
               aria-hidden
@@ -128,7 +128,7 @@ function MapView({ map }: { map: AdaptationMap }) {
       {cont && (
         <section
           data-continue
-          className="rounded-xl border border-lantern/40 bg-lantern/8 p-5 sm:p-6"
+          className="rounded-md border border-lantern/40 bg-lantern/8 p-5 sm:p-6"
           aria-labelledby="continue-title"
         >
           <h3 id="continue-title" className="text-2xl font-bold text-lantern">
@@ -177,7 +177,7 @@ export function AdaptationTab({ slug }: { slug: string }) {
       {isError ? (
         <ErrorState error={error} onRetry={() => refetch()} />
       ) : isLoading ? (
-        <div className="h-72 animate-pulse rounded-xl bg-surface-2" />
+        <div className="h-72 animate-pulse rounded-md bg-surface-2" />
       ) : data ? (
         <MapView map={data} />
       ) : (

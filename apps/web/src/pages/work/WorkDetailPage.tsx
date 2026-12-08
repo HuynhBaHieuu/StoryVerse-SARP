@@ -1,15 +1,14 @@
 import type { WorkDetail } from '@storyverse/shared';
-import { FileQuestion } from 'lucide-react';
+import { FileQuestion, MapPin, Star } from 'lucide-react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { Poster } from '@/components/domain/Poster';
 import { ProgressTracker } from '@/components/domain/ProgressTracker';
-import { RatingStars } from '@/components/domain/RatingStars';
 import { EmptyState, ErrorState } from '@/components/domain/States';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { vi } from '@/i18n/vi';
 import { ApiError } from '@/lib/api';
-import { posterPalette } from '@/lib/poster';
+import { posterArt, posterPalette } from '@/lib/poster';
 import { useWork } from '@/lib/queries';
 import { AdaptationTab } from './AdaptationTab';
 import { AssistantTab } from './AssistantTab';
@@ -27,84 +26,107 @@ const TABS = [
 
 function Header({ work }: { work: WorkDetail }) {
   const p = posterPalette(work.slug);
+  const progress = work.myProgress;
+  const facts = [
+    [vi.browse.type, vi.workTypes[work.type]],
+    [vi.work.released, work.releaseYear ?? '–'],
+    [vi.work.units, vi.unitCount(work.units.length, work.type)],
+    ...(work.originalTitle ? [[vi.work.originalTitle, work.originalTitle]] : []),
+  ];
   return (
-    <>
+    <section className="dark relative isolate overflow-hidden bg-black text-ink">
       <div
         aria-hidden
-        className="grain relative h-56 sm:h-72"
-        style={{
-          background: `radial-gradient(70% 120% at 80% 0%, ${p.light}88, transparent 65%), linear-gradient(180deg, ${p.deep}, ${p.deep}aa 55%, var(--bg))`,
-        }}
+        className="grain absolute inset-0 -z-10 opacity-50"
+        style={{ background: posterArt(p, true) }}
       />
-      <div className="relative mx-auto max-w-7xl px-4 sm:px-6">
-        <div className="-mt-36 grid gap-6 sm:-mt-44 md:grid-cols-[240px_1fr] md:gap-10">
-          <Poster work={work} className="w-40 ring-1 ring-white/10 sm:w-52 md:w-full" />
-          <div className="min-w-0 md:pt-24">
-            <h1 className="text-[clamp(2.25rem,5vw,3.75rem)] font-extrabold tracking-[-0.03em]">
-              {work.title}
-            </h1>
-            {work.originalTitle && (
-              <p className="mt-1 text-lg text-ink-muted">{work.originalTitle}</p>
-            )}
-            <div className="mt-4 flex flex-wrap gap-2">
+      <div
+        aria-hidden
+        className="absolute inset-0 -z-10 bg-gradient-to-r from-black via-black/85 to-black/40"
+      />
+      <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:py-10">
+        <div className="flex flex-wrap items-start justify-between gap-x-10 gap-y-5">
+          <div className="min-w-0">
+            <h1 className="text-[clamp(2.25rem,5vw,3.5rem)] leading-[1.1]">{work.title}</h1>
+            <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-ink-muted">
+              <span>{vi.workTypes[work.type]}</span>
+              {work.releaseYear && <span>{work.releaseYear}</span>}
+              <span>{vi.unitCount(work.units.length, work.type)}</span>
+            </p>
+          </div>
+          <dl className="flex gap-8">
+            <div>
+              <dt className="text-xs font-semibold text-ink-muted">{vi.work.score}</dt>
+              <dd className="mt-1 flex items-center gap-2">
+                <Star className="size-7 fill-lantern-soft text-lantern-soft" aria-hidden />
+                <span>
+                  <span className="text-2xl font-bold tabular-nums">
+                    {work.ratingAvg?.toFixed(1) ?? '–'}
+                  </span>
+                  <span className="text-ink-muted">/10</span>
+                  <span className="block text-xs text-ink-muted">
+                    {work.ratingAvg === null
+                      ? vi.common.noRating
+                      : vi.work.fromReviews(work.reviewCount)}
+                  </span>
+                </span>
+              </dd>
+            </div>
+            <div>
+              <dt className="text-xs font-semibold text-ink-muted">{vi.progress.title}</dt>
+              <dd className="mt-1 flex items-center gap-2">
+                <MapPin className="size-6 text-jade" aria-hidden />
+                <span className="text-lg font-semibold">
+                  {progress?.currentOrderIndex
+                    ? (progress.currentLabel ?? progress.currentOrderIndex)
+                    : vi.progress.notStarted}
+                </span>
+              </dd>
+            </div>
+          </dl>
+        </div>
+
+        <div className="mt-7 grid gap-6 sm:grid-cols-[180px_1fr] md:grid-cols-[230px_1fr] md:gap-8">
+          <Poster work={work} className="w-36 ring-1 ring-white/10 sm:w-full" />
+          <div className="min-w-0 space-y-5">
+            <div className="flex flex-wrap gap-2">
               {work.genres.map((g) => (
                 <Link
                   key={g.id}
                   to={`/kham-pha?genre=${g.slug}`}
-                  className="rounded-full border px-3 py-1 text-sm hover:border-lantern hover:text-lantern"
+                  className="rounded-full border border-line px-3 py-1 text-sm transition-colors hover:border-lantern-soft hover:text-lantern"
                 >
                   {g.name}
                 </Link>
               ))}
             </div>
-            <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_auto]">
-              <p className="max-w-[65ch] leading-relaxed text-pretty">{work.description}</p>
-              <div className="flex items-center gap-4 lg:flex-col lg:items-end lg:gap-1">
-                <p className="font-display text-5xl font-extrabold tabular-nums leading-none">
-                  {work.ratingAvg?.toFixed(1) ?? '–'}
-                  <span className="ml-1 text-base font-medium text-ink-muted">/10</span>
-                </p>
-                <div>
-                  <RatingStars value={work.ratingAvg ?? 0} />
-                  <p className="text-sm text-ink-muted">
-                    {work.ratingAvg === null
-                      ? vi.common.noRating
-                      : vi.work.fromReviews(work.reviewCount)}
-                  </p>
+            <p className="max-w-[68ch] leading-relaxed text-pretty">{work.description}</p>
+            <dl className="max-w-xl divide-y divide-line border-y border-line text-sm">
+              {facts.map(([k, v]) => (
+                <div key={k} className="flex gap-4 py-3">
+                  <dt className="w-28 shrink-0 font-semibold">{k}</dt>
+                  <dd className="text-ink-muted">{v}</dd>
                 </div>
-              </div>
-            </div>
-            <dl className="mt-6 grid grid-cols-3 gap-4 border-y py-4 text-sm sm:max-w-lg">
-              <div>
-                <dt className="text-ink-muted">{vi.browse.type}</dt>
-                <dd className="font-semibold">{vi.workTypes[work.type]}</dd>
-              </div>
-              <div>
-                <dt className="text-ink-muted">{vi.work.released}</dt>
-                <dd className="font-semibold">{work.releaseYear ?? '–'}</dd>
-              </div>
-              <div>
-                <dt className="text-ink-muted">{vi.work.units}</dt>
-                <dd className="font-semibold">{vi.unitCount(work.units.length, work.type)}</dd>
-              </div>
+              ))}
             </dl>
           </div>
         </div>
       </div>
-    </>
+    </section>
   );
 }
 
 function DetailSkeleton() {
   return (
-    <div>
-      <div className="h-56 animate-pulse bg-surface-2 sm:h-72" />
-      <div className="mx-auto -mt-36 grid max-w-7xl gap-6 px-4 sm:px-6 md:grid-cols-[240px_1fr]">
-        <div className="aspect-[2/3] w-40 animate-pulse rounded-sm bg-surface sm:w-52 md:w-full" />
-        <div className="space-y-4 md:pt-24">
-          <div className="h-12 w-2/3 animate-pulse rounded bg-surface-2" />
-          <div className="h-4 w-full animate-pulse rounded bg-surface-2" />
-          <div className="h-4 w-5/6 animate-pulse rounded bg-surface-2" />
+    <div className="dark bg-black">
+      <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:py-10">
+        <div className="h-12 w-2/3 animate-pulse rounded bg-surface-2" />
+        <div className="mt-7 grid gap-6 sm:grid-cols-[180px_1fr] md:grid-cols-[230px_1fr]">
+          <div className="aspect-[2/3] w-36 animate-pulse rounded-sm bg-surface sm:w-full" />
+          <div className="space-y-4">
+            <div className="h-4 w-full animate-pulse rounded bg-surface-2" />
+            <div className="h-4 w-5/6 animate-pulse rounded bg-surface-2" />
+          </div>
         </div>
       </div>
     </div>
@@ -150,7 +172,7 @@ export default function WorkDetailPage() {
               <TabsTrigger
                 key={value}
                 value={value}
-                className="relative shrink-0 rounded-none border-b-2 border-transparent px-4 py-3 text-base data-[state=active]:border-lantern data-[state=active]:bg-transparent data-[state=active]:shadow-none"
+                className="relative shrink-0 rounded-none border-b-2 border-transparent px-4 py-3 text-base font-semibold text-ink-muted data-[state=active]:border-lantern-soft data-[state=active]:bg-transparent data-[state=active]:text-ink data-[state=active]:shadow-none"
               >
                 {label}
               </TabsTrigger>

@@ -20,7 +20,7 @@ import { cn } from '@/lib/utils';
 function Title({ children, mock }: { children: React.ReactNode; mock?: boolean }) {
   return (
     <div className="mb-6 flex flex-wrap items-center gap-3">
-      <h1 className="text-3xl font-extrabold">{children}</h1>
+      <h1 className="text-3xl font-semibold">{children}</h1>
       {mock && <MockBadge />}
     </div>
   );
@@ -217,7 +217,7 @@ const Panel = ({
   children: React.ReactNode;
   className?: string;
 }) => (
-  <section className={cn('rounded-xl border bg-surface p-5', className)}>
+  <section className={cn('rounded-md border bg-surface p-5', className)}>
     <h2 className="mb-4 font-sans text-base font-semibold tracking-normal">{title}</h2>
     {children}
   </section>
@@ -233,7 +233,7 @@ export function AdminDashboard() {
       ) : isLoading || !data ? (
         <div className="grid gap-4 md:grid-cols-4">
           {Array.from({ length: 4 }, (_, i) => (
-            <div key={i} className="h-28 animate-pulse rounded-xl bg-surface-2" />
+            <div key={i} className="h-28 animate-pulse rounded-md bg-surface-2" />
           ))}
         </div>
       ) : (
@@ -243,9 +243,9 @@ export function AdminDashboard() {
               const good = c.key === 'reports' ? c.delta < 0 : c.delta > 0;
               const Icon = c.delta > 0 ? TrendingUp : TrendingDown;
               return (
-                <div key={c.key} className="rounded-xl border bg-surface p-5">
+                <div key={c.key} className="rounded-md border bg-surface p-5">
                   <dt className="text-sm text-ink-muted">{vi.admin.cards[c.key]}</dt>
-                  <dd className="mt-2 font-display text-3xl font-extrabold tabular-nums">
+                  <dd className="mt-2 font-display text-3xl font-semibold tabular-nums">
                     {formatNumber(c.value)}
                     {c.key === 'hiddenRate' && '%'}
                   </dd>
@@ -301,7 +301,7 @@ export function AdminUsers() {
       {users.isError ? (
         <ErrorState error={users.error} onRetry={() => users.refetch()} />
       ) : (
-        <div className="overflow-x-auto rounded-xl border bg-surface">
+        <div className="overflow-x-auto rounded-md border bg-surface">
           <Table className="min-w-[640px]">
             <TableHeader>
               <TableRow>
@@ -380,11 +380,11 @@ export function AdminReports() {
       {isError ? (
         <ErrorState error={error} onRetry={() => refetch()} />
       ) : data ? (
-        <div className="rounded-xl border bg-surface p-2">
+        <div className="rounded-md border bg-surface p-2">
           <ReportsTable reports={data.reports} />
         </div>
       ) : (
-        <div className="h-64 animate-pulse rounded-xl bg-surface-2" />
+        <div className="h-64 animate-pulse rounded-md bg-surface-2" />
       )}
     </div>
   );
@@ -399,7 +399,7 @@ export function AdminWorks() {
       {works.isError ? (
         <ErrorState error={works.error} onRetry={() => works.refetch()} />
       ) : (
-        <div className="overflow-x-auto rounded-xl border bg-surface">
+        <div className="overflow-x-auto rounded-md border bg-surface">
           <Table className="min-w-[640px]">
             <TableHeader>
               <TableRow>

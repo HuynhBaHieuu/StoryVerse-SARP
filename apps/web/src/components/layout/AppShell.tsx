@@ -72,7 +72,7 @@ function SearchBox({ className }: { className?: string }) {
         type="search"
         placeholder={vi.nav.searchPlaceholder}
         aria-label={vi.nav.search}
-        className="h-10 rounded-full bg-surface-2/60 pl-9"
+        className="h-10 rounded-md border-transparent bg-surface-2 pl-9 focus-visible:border-lantern"
       />
     </form>
   );
@@ -143,18 +143,18 @@ function UserMenu() {
 function Header() {
   const { user } = useAuth();
   return (
-    <header className="sticky top-0 z-40 border-b border-line/60 bg-background/80 backdrop-blur-xl">
-      <div className="mx-auto flex h-16 max-w-7xl items-center gap-4 px-4 sm:px-6">
+    <header className="dark sticky top-0 z-40 border-b border-line bg-black text-ink">
+      <div className="mx-auto flex h-16 max-w-7xl items-center gap-3 px-4 sm:px-6">
         <Logo />
-        <nav aria-label="Chính" className="ml-4 hidden items-center gap-1 lg:flex">
+        <nav aria-label="Chính" className="ml-2 hidden items-center lg:flex">
           {NAV.map((n) => (
             <NavLink
               key={n.to}
               to={n.to}
               className={({ isActive }) =>
                 cn(
-                  'rounded-md px-3 py-2 text-sm font-medium text-ink-muted transition-colors hover:text-ink',
-                  isActive && 'text-ink',
+                  'whitespace-nowrap rounded-md px-3 py-2 text-sm font-semibold text-ink-muted transition-colors hover:bg-surface-2 hover:text-ink',
+                  isActive && 'text-lantern',
                 )
               }
             >
@@ -162,7 +162,7 @@ function Header() {
             </NavLink>
           ))}
         </nav>
-        <SearchBox className="ml-auto hidden w-full max-w-xs md:block" />
+        <SearchBox className="mx-auto hidden w-full max-w-xl md:block" />
         <div className="ml-auto flex items-center gap-1 md:ml-0">
           <Button variant="ghost" size="icon" asChild className="md:hidden">
             <Link to="/kham-pha" aria-label={vi.nav.search}>
@@ -190,7 +190,7 @@ function MobileTabBar() {
   return (
     <nav
       aria-label="Điều hướng nhanh"
-      className="fixed inset-x-0 bottom-0 z-40 border-t bg-background/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl lg:hidden"
+      className="dark fixed inset-x-0 bottom-0 z-40 border-t border-line bg-black pb-[env(safe-area-inset-bottom)] text-ink lg:hidden"
     >
       <ul className="grid grid-cols-5">
         {TABS.map(({ to, label, icon: Icon, end }) => (
@@ -217,14 +217,14 @@ function MobileTabBar() {
 
 function Footer() {
   return (
-    <footer className="mt-24 border-t bg-surface/40 pb-20 lg:pb-0">
+    <footer className="dark mt-24 border-t border-line bg-black pb-20 text-ink lg:pb-0">
       <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-[2fr_1fr_1fr]">
         <div className="max-w-sm space-y-3">
           <Logo />
           <p className="text-sm text-ink-muted">{vi.footer.about}</p>
         </div>
         <div>
-          <h2 className="font-sans text-sm font-semibold tracking-normal">{vi.footer.product}</h2>
+          <h2 className="font-sans text-sm font-semibold">{vi.footer.product}</h2>
           <ul className="mt-3 space-y-2 text-sm text-ink-muted">
             <li>
               <Link className="hover:text-ink" to="/kham-pha">
@@ -244,7 +244,7 @@ function Footer() {
           </ul>
         </div>
         <div>
-          <h2 className="font-sans text-sm font-semibold tracking-normal">{vi.footer.community}</h2>
+          <h2 className="font-sans text-sm font-semibold">{vi.footer.community}</h2>
           <ul className="mt-3 space-y-2 text-sm text-ink-muted">
             <li>
               <Link className="hover:text-ink" to="/bang-tin">
@@ -259,7 +259,7 @@ function Footer() {
           </ul>
         </div>
       </div>
-      <div className="mx-auto flex max-w-7xl flex-col gap-1 border-t px-4 py-5 text-xs text-ink-muted sm:flex-row sm:justify-between sm:px-6">
+      <div className="mx-auto flex max-w-7xl flex-col gap-1 border-t border-line px-4 py-5 text-xs text-ink-muted sm:flex-row sm:justify-between sm:px-6">
         <span>{vi.footer.copyright(new Date().getFullYear())}</span>
         <span>{vi.footer.imagery}</span>
       </div>

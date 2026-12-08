@@ -3,13 +3,13 @@ import { vi } from '@/i18n/vi';
 
 export function Logo() {
   return (
-    <Link to="/" className="flex items-center gap-2 rounded-md" aria-label={vi.nav.home}>
+    <Link to="/" className="flex shrink-0 items-center gap-2 rounded-sm" aria-label={vi.nav.home}>
       <svg viewBox="0 0 32 32" className="size-8" aria-hidden>
-        <rect width="32" height="32" rx="7" fill="var(--surface-2)" />
-        <path d="M10 6h12v21l-6-4.5L10 27z" fill="var(--lantern)" />
-        <path d="M10 6h12v8H10z" fill="var(--jade)" opacity=".9" />
+        <rect width="32" height="32" rx="5" fill="#f5b83d" />
+        <path d="M10 6h12v21l-6-4.5L10 27z" fill="#0a0a0a" />
+        <circle cx="16" cy="13" r="2.6" fill="#f5b83d" />
       </svg>
-      <span className="font-display text-xl font-extrabold tracking-tight">{vi.brand.name}</span>
+      <span className="font-display text-[1.35rem] font-semibold">{vi.brand.name}</span>
     </Link>
   );
 }

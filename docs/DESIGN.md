@@ -7,105 +7,97 @@ Its audience is Vietnamese fans in the middle of a story: they want opinions wit
 ending ruined. The primary job of every screen: **show as much as possible, and nothing beyond where
 you are in the story.**
 
-## Concept: "Màn sương" (the veil)
+## Concept: "Phòng chiếu" (the screening room)
 
-A screening room at night. Stories are lit like posters in a dark hall; anything past your progress
-sits behind frosted glass. Two objects carry the identity:
+A film-review site in the family of IMDb and Letterboxd (referenced, not copied): black chrome,
+posters carry the colour, gold means a score or an action. Two objects carry the identity:
 
-1. **The veil** – a frosted, slightly grainy blur with a rose edge and the milestone it hides
-   ("Có nội dung tới S2E5"). Revealing it is the one place we spend motion: the frost slides
-   away and the text sharpens.
-2. **The ribbon** – progress is a bookmark ribbon running along a track of units (episodes /
-   chapters). Units you have passed are jade, the current one glows amber, the rest are fog.
-
-Everything else stays quiet so these two read clearly.
+1. **The veil** – a frosted blur with a red edge and the milestone it hides ("Có nội dung tới
+   S2E5"). Revealing it is where we spend motion: the frost slides away and the text sharpens.
+2. **The ribbon** – progress is a track of units (episodes / chapters). Units you have passed are
+   green, the current one glows gold, the rest are dark.
 
 ## Color tokens
 
-Each accent has one meaning. Do not use them decoratively.
+Each accent has one meaning. Do not use them decoratively. Header, footer, the home hero and the
+title band are always black (they carry the `dark` class), in both themes.
 
-| Token         | Name           | Dark      | Light     | Meaning                                                              |
-| ------------- | -------------- | --------- | --------- | -------------------------------------------------------------------- |
-| `--bg`        | Mực đêm / Giấy | `#121A2B` | `#EEF1F6` | page background (a real navy, not near-black; cool paper, not cream) |
-| `--surface`   |                | `#1A2438` | `#FFFFFF` | cards, panels                                                        |
-| `--surface-2` |                | `#222E46` | `#E3E8F0` | raised / hover / inputs                                              |
-| `--line`      |                | `#2E3B57` | `#CCD4E1` | borders, dividers                                                    |
-| `--ink`       |                | `#E8ECF4` | `#18203A` | primary text                                                         |
-| `--ink-muted` |                | `#95A1B8` | `#56617A` | secondary text                                                       |
-| `--lantern`   | Đèn lồng       | `#F0B23E` | `#8F5A00` | primary action, "you are here"                                       |
-| `--jade`      | Ngọc           | `#4CC2A4` | `#0F7259` | safe: within your progress, success                                  |
-| `--cinnabar`  | Son            | `#E2566B` | `#C2334A` | spoiler / locked / destructive                                       |
+| Token            | Dark      | Light     | Meaning                                         |
+| ---------------- | --------- | --------- | ----------------------------------------------- |
+| `--bg`           | `#0A0A0A` | `#F4F4F4` | page background                                 |
+| `--surface`      | `#141414` | `#FFFFFF` | cards, panels                                   |
+| `--surface-2`    | `#1F1F1F` | `#E8E8E8` | raised / hover / inputs                         |
+| `--line`         | `#2A2A2A` | `#D4D4D4` | borders, dividers                               |
+| `--ink`          | `#F2F2F2` | `#111111` | primary text                                    |
+| `--ink-muted`    | `#A3A3A3` | `#595959` | secondary text                                  |
+| `--lantern-soft` | `#F5B83D` | `#F5B83D` | gold fills: primary buttons, stars, marker bars |
+| `--lantern`      | `#F5B83D` | `#8A5A00` | gold as text/links (darker in light for AA)     |
+| `--jade`         | `#3DBF7F` | `#1D7A4C` | safe: within your progress, watched             |
+| `--cinnabar`     | `#EF5A5F` | `#C62F3A` | spoiler / locked / destructive                  |
 
-Text on `--lantern` uses `--bg` (dark navy) for contrast ≥ 7:1.
+Text on gold fills is `#0A0A0A`.
 
 ## Typography
 
-All three families ship Vietnamese subsets and are self-hosted with Fontsource.
+All families ship Vietnamese subsets and are self-hosted with Fontsource.
 
-| Role      | Family                             | Use                                                                                              |
-| --------- | ---------------------------------- | ------------------------------------------------------------------------------------------------ |
-| Display   | **Bricolage Grotesque** (variable) | page titles, work titles, poster typography – tight tracking, heavy weights, used large as image |
-| Body / UI | **Be Vietnam Pro**                 | everything else; designed for Vietnamese diacritics                                              |
-| Reading   | **Literata**                       | personal reader, long review text in reader mode                                                 |
+| Role      | Family                | Use                                                          |
+| --------- | --------------------- | ------------------------------------------------------------ |
+| Display   | **Oswald** (variable) | h1/h2, poster titles, rank numbers – condensed, marquee feel |
+| Body / UI | **Be Vietnam Pro**    | everything else, including card titles (h3)                  |
+| Reading   | **Literata**          | personal reader                                              |
 
-Scale (major third, 16px base): 12 · 14 · 16 · 20 · 25 · 31 · 39 · 49 · 61 · 76.
-Body line-height 1.6 (1.7 for Literata), headings 1.05–1.15. Line length ≤ 72ch for prose.
-Rules: sentence case everywhere, no all-caps labels, no single-word color accents in headlines.
+Body line-height 1.6, headings 1.1–1.15 (room for stacked diacritics). Prose ≤ 72ch.
+Sentence case everywhere, no all-caps labels. Section titles carry a 4px gold marker bar
+(`.section-title`).
 
 ## Spacing, radius, elevation
 
-- Spacing: 4px base – 4, 8, 12, 16, 24, 32, 48, 64, 96.
-- Radius follows hierarchy, not one value: posters 6px (printed object), inputs/buttons 10px,
-  panels 16px, chips/pills full.
-- Elevation: posters cast a long soft shadow (`0 24px 48px -20px rgb(4 8 20 / .65)`); panels use
-  a 1px `--line` border instead of shadow. No shadow stacks on cards.
+- Spacing: 4px base – 4, 8, 12, 16, 24, 32, 48, 64.
+- Radius: posters 4px, buttons/inputs/cards 6px, pills full.
+- Cards use a 1px `--line` border or ring, no shadows; only posters cast a shadow.
 
 ## Imagery
 
-No copyrighted posters. Works without a `coverUrl` get a **generated typographic poster**: a
-deterministic two-tone gradient from the work's slug, film grain, and the title set huge in
-Bricolage Grotesque. It is the visual signature of the catalogue.
+No copyrighted posters. Works without a `coverUrl` get a **generated one-sheet** (`lib/poster.ts`):
+a flat, film-like base colour (oxblood, forest, ochre, teal ink, rust, graphite, olive, sepia –
+no purple or navy), one bold shape (sun on a horizon, diagonal split, ring, rising moon), vignette,
+grain and the title in Oswald. Adaptations share the palette, each edition gets its own shape.
+Wide key art (home hero, title band) adds two ridgelines so it reads like a landscape still.
 
 ## Layout
 
-- Home hero is left-aligned: featured work title set large over its generated backdrop, poster
-  stack on the right on desktop, below the title on mobile.
-- Content is left-aligned; centering is reserved for empty states and auth.
-- Shelves (Trending, New units, Adaptations) differ by shape: tall posters / wide unit tickets /
-  paired posters linked by a line – not the same card grid three times.
+```
+┌ black header: logo  nav  [ search ··························· ]  theme  bell  user ┐
+├ black hero ──────────────────────────────────────────────┬─────────────────────┤
+│  key art 2.39:1                                          │ Nổi bật tuần này     │
+│  ┌──┐ Bến Đò Cuối                                         │ [▢ title ★ 8.4] ←on │
+│  └──┘ Phim bộ 2022 16 tập ★ 8.4   [Xem chi tiết] [+ …]    │ [▢ title ★ 8.7]     │
+├──────────────────────────────────────────────────────────┴─────────────────────┤
+│ ▌Đang được bàn tán     poster cards: poster / ★ score / title / type, year     │
+│ ▌Điểm cao nhất         ranked chart 1–10 in two columns                        │
+│ ▌Tập và chương mới     ticket stubs                                            │
+│ ▌Chuyển thể nổi bật    paired posters                                          │
+│  Spoiler demo (scroll-scrubbed)                                                │
+└────────────────────────────────────────────────────────────────────────────────┘
+```
 
-```
-┌ header: logo · search ······················ theme  bell  avatar ┐
-│                                                                  │
-│  Thành Phố Không Ngủ          ┌──┐┌──┐                            │
-│  anime / 2024 / 12 tập        │  ││  │  poster stack               │
-│  [Xem chi tiết] [+ Thư viện]  └──┘└──┘                            │
-├──────────────────────────────────────────────────────────────────┤
-│ Đang được bàn tán   ▢ ▢ ▢ ▢ ▢ ▢ ▸                                  │
-│ Tập/chương mới      [ticket][ticket][ticket]                      │
-│ Chuyển thể nổi bật  ▢──▢   ▢──▢                                    │
-│ Màn sương demo (scroll-scrubbed blur → reveal)                    │
-└──────────────────────────────────────────────────────────────────┘
-```
+Title page: black title band (title, meta, score box + your progress top right; poster, genres,
+synopsis, facts list), then the progress ribbon, tabs, review cards (score + milestone, veil,
+author).
 
 ## Motion
 
-- One orchestrated load moment: the home hero (title lines rise, poster stack fans out).
-- Motion that answers an action: spoiler reveal, progress +1 (ribbon advances), tab switch.
-- Scroll: the spoiler demo section is scrubbed; other sections appear without entrance effects.
-- Page transitions: 200ms fade/translate on route change.
-- Durations 150–600ms, ease `power3.out` / `expo.out`. Everything goes through `gsap.matchMedia()`;
-  with `prefers-reduced-motion: reduce` animations are skipped and final states set directly.
+- One orchestrated load moment: the home hero (art settles, copy rises, the pick list slides in).
+- Motion that answers an action: picking a featured work cross-fades the hero, spoiler reveal,
+  progress +1 (ribbon advances), shelf paging.
+- Scroll: only the spoiler demo is scrubbed; no generic section entrance effects.
+- Page transitions: 250ms fade/translate on route change.
+- Everything goes through `gsap.matchMedia()`; with `prefers-reduced-motion: reduce` animations
+  are skipped and final states set directly.
 
 ## Accessibility floor
 
-Visible 2px lantern focus ring on every interactive element, contrast AA (body AAA in dark),
-hit targets ≥ 40px on mobile, hidden spoilers are real `<button>`s announcing what they hide,
-`aria-live` for progress changes.
-
-## Self-review against generic defaults
-
-- Rejected: purple/indigo gradient hero, near-black + acid green, cream + terracotta.
-  Navy-ink + lantern amber came from the subject (night screenings, Hội An lanterns).
-- Rejected: identical rounded cards everywhere. Posters, tickets and panels have different shapes.
-- Rejected: Inter/Roboto. Bricolage Grotesque gives the poster typography its voice.
+Visible 2px gold focus ring, contrast AA in both themes (gold text switches to `#8A5A00` in light),
+hit targets ≥ 40px, hidden spoilers are real `<button>`s announcing what they hide, `aria-live`
+for progress changes, the hero picker uses `aria-pressed`.

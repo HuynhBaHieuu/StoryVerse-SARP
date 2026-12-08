@@ -23,7 +23,7 @@ function LibraryRow({ item }: { item: LibraryItem }) {
     ? Math.round((progress.currentOrderIndex / progress.totalUnits) * 100)
     : 0;
   return (
-    <li className="grid grid-cols-[64px_1fr] gap-4 rounded-xl border bg-surface p-3 sm:grid-cols-[72px_1fr_auto] sm:items-center sm:p-4">
+    <li className="grid grid-cols-[64px_1fr] gap-4 rounded-md border bg-surface p-3 sm:grid-cols-[72px_1fr_auto] sm:items-center sm:p-4">
       <Link to={`/tac-pham/${work.slug}`} tabIndex={-1}>
         <Poster work={work} showTitle={false} />
       </Link>
@@ -86,7 +86,7 @@ export default function LibraryPage() {
 
   return (
     <Page>
-      <h1 className="text-4xl font-extrabold sm:text-5xl">{vi.library.title}</h1>
+      <h1 className="text-4xl font-semibold sm:text-5xl">{vi.library.title}</h1>
       <p className="mt-3 text-ink-muted">{vi.library.subtitle}</p>
       <div
         role="tablist"
@@ -116,7 +116,7 @@ export default function LibraryPage() {
         ) : library.isLoading ? (
           <ul className="grid gap-3 lg:grid-cols-2">
             {Array.from({ length: 4 }, (_, i) => (
-              <li key={i} className="h-32 animate-pulse rounded-xl bg-surface-2" />
+              <li key={i} className="h-32 animate-pulse rounded-md bg-surface-2" />
             ))}
           </ul>
         ) : library.data!.length === 0 ? (

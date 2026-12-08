@@ -16,7 +16,7 @@ export function UserAvatar({
   return (
     <Avatar className={cn('size-9', className)}>
       {src && <AvatarImage src={src} alt="" />}
-      <AvatarFallback className="text-xs font-bold" style={{ background: p.deep, color: p.light }}>
+      <AvatarFallback className="text-xs font-bold" style={{ background: p.shape, color: p.ink }}>
         {initials(name)}
       </AvatarFallback>
     </Avatar>

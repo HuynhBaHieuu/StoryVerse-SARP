@@ -14,7 +14,7 @@ function PlanCard({ plan }: { plan: Plan }) {
   return (
     <div
       className={cn(
-        'relative flex flex-col rounded-xl border bg-surface p-6',
+        'relative flex flex-col rounded-md border bg-surface p-6',
         plan.highlighted &&
           'border-lantern shadow-[0_0_0_1px_var(--lantern),0_30px_60px_-30px_var(--lantern)] md:-my-4 md:py-10',
       )}
@@ -26,7 +26,7 @@ function PlanCard({ plan }: { plan: Plan }) {
       )}
       <h2 className="text-2xl font-bold">{plan.name}</h2>
       <p className="mt-2 min-h-12 text-sm text-ink-muted">{plan.tagline}</p>
-      <p className="mt-5 font-display text-4xl font-extrabold tabular-nums">
+      <p className="mt-5 font-display text-4xl font-semibold tabular-nums">
         {formatVnd(plan.priceVnd)}
         {plan.period && (
           <span className="text-base font-medium text-ink-muted">
@@ -72,7 +72,7 @@ export default function PricingPage() {
         <div className="mb-4 flex justify-center">
           <MockBadge />
         </div>
-        <h1 className="text-4xl font-extrabold sm:text-5xl">{vi.pricing.title}</h1>
+        <h1 className="text-4xl font-semibold sm:text-5xl">{vi.pricing.title}</h1>
         <p className="mt-4 text-ink-muted">{vi.pricing.subtitle}</p>
         <div
           role="radiogroup"
@@ -102,7 +102,7 @@ export default function PricingPage() {
         <div className="mx-auto mt-14 grid max-w-5xl items-stretch gap-6 md:grid-cols-3">
           {isLoading
             ? Array.from({ length: 3 }, (_, i) => (
-                <div key={i} className="h-96 animate-pulse rounded-xl bg-surface-2" />
+                <div key={i} className="h-96 animate-pulse rounded-md bg-surface-2" />
               ))
             : visible!.map((p) => <PlanCard key={p.id} plan={p} />)}
         </div>
@@ -112,7 +112,7 @@ export default function PricingPage() {
         <h2 id="compare-title" className="text-2xl font-bold">
           {vi.pricing.compare}
         </h2>
-        <div className="mt-5 overflow-x-auto rounded-xl border">
+        <div className="mt-5 overflow-x-auto rounded-md border">
           <table className="w-full min-w-[560px] text-left">
             <thead className="bg-surface-2/60 text-sm">
               <tr>

@@ -39,13 +39,13 @@ function AuthLayout({
 }) {
   return (
     <div className="grid min-h-dvh lg:grid-cols-[1fr_1.1fr]">
-      <aside className="relative hidden overflow-hidden bg-[#121A2B] lg:block" aria-hidden>
+      <aside className="relative hidden overflow-hidden bg-black lg:block" aria-hidden>
         <div className="absolute -left-10 -top-16 grid w-[130%] rotate-[-8deg] grid-cols-3 gap-5">
           {[...ART, ...ART].map((w, i) => (
             <Poster key={i} work={w} className={i % 3 === 1 ? 'translate-y-16' : ''} />
           ))}
         </div>
-        <div className="absolute inset-0 bg-gradient-to-t from-[#121A2B] via-[#121A2B]/70 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-t from-black via-black/75 to-black/20" />
         <p className="absolute inset-x-12 bottom-14 font-display text-4xl font-bold leading-tight text-white text-balance">
           {vi.auth.quote}
         </p>
@@ -53,7 +53,7 @@ function AuthLayout({
       <main className="flex flex-col px-5 py-8 sm:px-10">
         <Logo />
         <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center py-10">
-          <h1 className="text-4xl font-extrabold">{title}</h1>
+          <h1 className="text-4xl font-semibold">{title}</h1>
           <p className="mt-2 text-ink-muted">{subtitle}</p>
           <div className="mt-8">{children}</div>
         </div>

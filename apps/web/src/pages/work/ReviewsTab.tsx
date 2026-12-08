@@ -50,7 +50,7 @@ function Composer({ work, onDone }: { work: WorkDetail; onDone: () => void }) {
     <form
       onSubmit={submit}
       noValidate
-      className="space-y-5 rounded-xl border bg-surface p-5 sm:p-6"
+      className="mb-6 space-y-5 rounded-md border bg-surface p-5 sm:p-6"
       aria-label={vi.reviews.write}
     >
       <div>
@@ -136,14 +136,14 @@ export function ReviewsTab({ work }: { work: WorkDetail }) {
       <div className="min-w-0">
         {writing && user && <Composer work={work} onDone={() => setWriting(false)} />}
         {hiddenCount > 0 && (
-          <p className="mt-2 text-sm text-ink-muted">{vi.reviews.hiddenCount(hiddenCount)}</p>
+          <p className="mb-4 text-sm text-ink-muted">{vi.reviews.hiddenCount(hiddenCount)}</p>
         )}
         {reviews.isError ? (
           <ErrorState error={reviews.error} onRetry={() => reviews.refetch()} />
         ) : reviews.isLoading ? (
-          <div className="divide-y divide-line/60">
+          <div className="space-y-4">
             {Array.from({ length: 3 }, (_, i) => (
-              <div key={i} className="flex gap-4 py-6">
+              <div key={i} className="flex gap-4 rounded-md border p-5">
                 <div className="size-10 animate-pulse rounded-full bg-surface-2" />
                 <div className="flex-1 space-y-2.5">
                   <div className="h-4 w-40 animate-pulse rounded bg-surface-2" />
@@ -160,7 +160,7 @@ export function ReviewsTab({ work }: { work: WorkDetail }) {
             body={vi.reviews.emptyBody}
           />
         ) : (
-          <div className="divide-y divide-line/60">
+          <div className="space-y-4">
             {reviews.data!.items.map((r) => (
               <ReviewCard key={r.id} review={r} />
             ))}
@@ -168,8 +168,8 @@ export function ReviewsTab({ work }: { work: WorkDetail }) {
         )}
       </div>
       <aside className="order-first lg:order-none">
-        <div className="rounded-xl border bg-surface p-5 lg:sticky lg:top-24">
-          <h2 className="text-xl font-bold">{vi.reviews.title}</h2>
+        <div className="rounded-md border bg-surface p-5 lg:sticky lg:top-24">
+          <h2 className="section-title text-xl">{vi.reviews.title}</h2>
           <p className="mt-2 text-sm text-ink-muted">{vi.reviews.milestoneHint}</p>
           {user ? (
             <Button className="mt-4 w-full" onClick={() => setWriting(true)} disabled={writing}>

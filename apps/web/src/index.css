@@ -1,6 +1,6 @@
 @import 'tailwindcss';
 @import 'tw-animate-css';
-@import '@fontsource-variable/bricolage-grotesque';
+@import '@fontsource-variable/oswald';
 @import '@fontsource/be-vietnam-pro/400.css';
 @import '@fontsource/be-vietnam-pro/500.css';
 @import '@fontsource/be-vietnam-pro/600.css';
@@ -9,35 +9,35 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* Tokens: see docs/DESIGN.md. Light = cool paper, dark = night ink. */
+/* Tokens: see docs/DESIGN.md. Dark (default) = screening-room black, light = neutral paper. */
 :root {
-  --bg: #eef1f6;
+  --bg: #f4f4f4;
   --surface: #ffffff;
-  --surface-2: #e3e8f0;
-  --line: #ccd4e1;
-  --ink: #18203a;
-  --ink-muted: #56617a;
-  --lantern: #8f5a00;
-  --lantern-soft: #f0b23e;
+  --surface-2: #e8e8e8;
+  --line: #d4d4d4;
+  --ink: #111111;
+  --ink-muted: #595959;
+  --lantern: #8a5a00;
+  --lantern-soft: #f5b83d;
   --on-lantern: #ffffff;
-  --jade: #0f7259;
-  --cinnabar: #c2334a;
-  --poster-shadow: 0 24px 48px -24px rgb(24 32 58 / 0.45);
+  --jade: #1d7a4c;
+  --cinnabar: #c62f3a;
+  --poster-shadow: 0 10px 24px -12px rgb(0 0 0 / 0.35);
   color-scheme: light;
 }
 .dark {
-  --bg: #121a2b;
-  --surface: #1a2438;
-  --surface-2: #222e46;
-  --line: #2e3b57;
-  --ink: #e8ecf4;
-  --ink-muted: #95a1b8;
-  --lantern: #f0b23e;
-  --lantern-soft: #f0b23e;
-  --on-lantern: #121a2b;
-  --jade: #4cc2a4;
-  --cinnabar: #e2566b;
-  --poster-shadow: 0 24px 48px -20px rgb(4 8 20 / 0.65);
+  --bg: #0a0a0a;
+  --surface: #141414;
+  --surface-2: #1f1f1f;
+  --line: #2a2a2a;
+  --ink: #f2f2f2;
+  --ink-muted: #a3a3a3;
+  --lantern: #f5b83d;
+  --lantern-soft: #f5b83d;
+  --on-lantern: #0a0a0a;
+  --jade: #3dbf7f;
+  --cinnabar: #ef5a5f;
+  --poster-shadow: 0 12px 28px -12px rgb(0 0 0 / 0.9);
   color-scheme: dark;
 }
 
@@ -49,7 +49,7 @@
   --color-popover: var(--surface);
   --color-popover-foreground: var(--ink);
   --color-primary: var(--lantern-soft);
-  --color-primary-foreground: #121a2b;
+  --color-primary-foreground: #0a0a0a;
   --color-secondary: var(--surface-2);
   --color-secondary-foreground: var(--ink);
   --color-muted: var(--surface-2);
@@ -72,14 +72,14 @@
   --color-jade: var(--jade);
   --color-cinnabar: var(--cinnabar);
 
-  --font-display: 'Bricolage Grotesque Variable', 'Be Vietnam Pro', sans-serif;
+  --font-display: 'Oswald Variable', 'Be Vietnam Pro', sans-serif;
   --font-sans: 'Be Vietnam Pro', ui-sans-serif, system-ui, sans-serif;
   --font-serif: 'Literata Variable', Georgia, serif;
 
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 12px;
-  --radius-xl: 16px;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
   --shadow-poster: var(--poster-shadow);
 }
 
@@ -96,11 +96,14 @@
     line-height: 1.6;
   }
   h1,
-  h2,
-  h3 {
+  h2 {
     @apply font-display;
-    line-height: 1.1;
-    letter-spacing: -0.02em;
+    font-weight: 600;
+    line-height: 1.15;
+    letter-spacing: 0;
+    text-wrap: balance;
+  }
+  h3 {
     text-wrap: balance;
   }
   :focus-visible {
@@ -110,6 +113,21 @@
   ::selection {
     background: color-mix(in oklab, var(--lantern) 40%, transparent);
   }
+}
+
+/* Section heading with the gold marker bar used across shelves and charts. */
+.section-title {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+}
+.section-title::before {
+  content: '';
+  width: 4px;
+  height: 1.1em;
+  flex-shrink: 0;
+  border-radius: 2px;
+  background: var(--lantern-soft);
 }
 
 /* Film grain for generated posters and backdrops. */

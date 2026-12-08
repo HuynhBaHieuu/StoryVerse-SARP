@@ -39,7 +39,7 @@ function GoalRing({ done, target }: { done: number; target: number }) {
         x="60"
         y="58"
         textAnchor="middle"
-        className="fill-ink font-display text-[26px] font-extrabold"
+        className="fill-ink font-display text-[26px] font-semibold"
       >
         {done}
       </text>
@@ -115,7 +115,7 @@ export default function ProfilePage() {
       <header className="flex flex-col gap-6 sm:flex-row sm:items-center">
         <UserAvatar name={user.displayName} src={user.avatarUrl} className="size-24 text-2xl" />
         <div className="min-w-0 flex-1">
-          <h1 className="text-4xl font-extrabold">{user.displayName}</h1>
+          <h1 className="text-4xl font-semibold">{user.displayName}</h1>
           <p className="mt-1 text-ink-muted">{user.bio ?? vi.profile.noBio}</p>
           <p className="mt-1 text-sm text-ink-muted">
             {vi.profile.joined(formatDate(user.createdAt))}
@@ -129,7 +129,7 @@ export default function ProfilePage() {
       {stats.isError ? (
         <ErrorState error={stats.error} onRetry={() => stats.refetch()} />
       ) : !s ? (
-        <div className="mt-10 h-48 animate-pulse rounded-xl bg-surface-2" />
+        <div className="mt-10 h-48 animate-pulse rounded-md bg-surface-2" />
       ) : (
         <>
           <div className="mt-10 flex items-center justify-between">
@@ -138,7 +138,7 @@ export default function ProfilePage() {
             </p>
             <MockBadge />
           </div>
-          <dl className="mt-4 grid grid-cols-2 divide-line rounded-xl border bg-surface md:grid-cols-4 md:divide-x [&>div:nth-child(-n+2)]:border-b md:[&>div:nth-child(-n+2)]:border-b-0">
+          <dl className="mt-4 grid grid-cols-2 divide-line rounded-md border bg-surface md:grid-cols-4 md:divide-x [&>div:nth-child(-n+2)]:border-b md:[&>div:nth-child(-n+2)]:border-b-0">
             {(
               [
                 [vi.profile.stats.reviews, s.reviews],
@@ -149,7 +149,7 @@ export default function ProfilePage() {
             ).map(([label, value]) => (
               <div key={label} className="p-5">
                 <dt className="text-sm text-ink-muted">{label}</dt>
-                <dd className="mt-1 font-display text-4xl font-extrabold tabular-nums">
+                <dd className="mt-1 font-display text-4xl font-semibold tabular-nums">
                   {formatNumber(value)}
                 </dd>
               </div>
@@ -158,7 +158,7 @@ export default function ProfilePage() {
 
           <div className="mt-10 grid gap-10 lg:grid-cols-[320px_1fr]">
             <aside className="space-y-6">
-              <section className="flex items-center gap-5 rounded-xl border bg-surface p-5">
+              <section className="flex items-center gap-5 rounded-md border bg-surface p-5">
                 <GoalRing done={s.yearlyGoal.done} target={s.yearlyGoal.target} />
                 <div>
                   <h2 className="text-xl font-bold">{vi.profile.goal(s.yearlyGoal.year)}</h2>
@@ -167,7 +167,7 @@ export default function ProfilePage() {
                   </p>
                 </div>
               </section>
-              <section className="rounded-xl border bg-surface p-5">
+              <section className="rounded-md border bg-surface p-5">
                 <h2 className="text-xl font-bold">{vi.profile.topGenres}</h2>
                 <ul className="mt-4 space-y-3">
                   {s.topGenres.map((g) => (

@@ -96,7 +96,7 @@ export default function BrowsePage() {
   return (
     <Page>
       <header className="max-w-3xl">
-        <h1 className="text-4xl font-extrabold sm:text-5xl">{vi.browse.title}</h1>
+        <h1 className="text-4xl font-semibold sm:text-5xl">{vi.browse.title}</h1>
         <p className="mt-3 text-ink-muted">{vi.browse.subtitle}</p>
       </header>
 

@@ -18,10 +18,10 @@ export function NotFoundPage() {
   return (
     <div className="mx-auto grid max-w-5xl items-center gap-12 px-4 py-20 sm:px-6 md:grid-cols-[1fr_260px]">
       <div>
-        <p className="font-display text-[clamp(5rem,16vw,10rem)] font-extrabold leading-none tracking-tighter text-lantern">
+        <p className="font-display text-[clamp(5rem,16vw,10rem)] font-semibold leading-none text-lantern">
           {vi.system.notFoundCode}
         </p>
-        <h1 className="mt-4 text-3xl font-extrabold sm:text-4xl">{vi.system.notFoundTitle}</h1>
+        <h1 className="mt-4 text-3xl font-semibold sm:text-4xl">{vi.system.notFoundTitle}</h1>
         <p className="mt-3 max-w-[48ch] text-ink-muted">{vi.system.notFoundBody}</p>
         <div className="mt-8 flex flex-wrap gap-3">
           <Button asChild>
@@ -46,7 +46,7 @@ export function ErrorPage() {
   return (
     <Frame>
       <div className="max-w-lg text-center">
-        <h1 className="text-4xl font-extrabold">{vi.system.errorTitle}</h1>
+        <h1 className="text-4xl font-semibold">{vi.system.errorTitle}</h1>
         <p className="mt-3 text-ink-muted">{vi.system.errorBody}</p>
         <div className="mt-8 flex justify-center gap-3">
           <Button onClick={() => location.reload()}>{vi.system.reload}</Button>
@@ -66,7 +66,7 @@ export function MaintenancePage() {
         <span className="mx-auto mb-6 grid size-16 place-items-center rounded-full bg-lantern/15 text-lantern">
           <Wrench className="size-7" aria-hidden />
         </span>
-        <h1 className="text-4xl font-extrabold">{vi.system.maintenanceTitle}</h1>
+        <h1 className="text-4xl font-semibold">{vi.system.maintenanceTitle}</h1>
         <p className="mt-3 text-ink-muted">{vi.system.maintenanceBody}</p>
         <div className="mx-auto mt-8 h-1.5 w-56 overflow-hidden rounded-full bg-surface-2">
           <div className="h-full w-2/3 rounded-full bg-lantern" />

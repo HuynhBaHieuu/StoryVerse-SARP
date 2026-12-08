@@ -61,7 +61,7 @@ export function AssistantTab({ work }: { work: WorkDetail }) {
 
   return (
     <div className="pt-6">
-      <div className="mx-auto flex h-[min(640px,75vh)] max-w-3xl flex-col overflow-hidden rounded-xl border bg-surface">
+      <div className="mx-auto flex h-[min(640px,75vh)] max-w-3xl flex-col overflow-hidden rounded-md border bg-surface">
         <header className="flex flex-wrap items-center justify-between gap-3 border-b px-5 py-4">
           <div className="flex items-center gap-3">
             <span className="grid size-10 place-items-center rounded-full bg-lantern/15 text-lantern">
@@ -86,7 +86,7 @@ export function AssistantTab({ work }: { work: WorkDetail }) {
             <div key={m.id} className={cn('flex', m.role === 'user' && 'justify-end')}>
               <div
                 className={cn(
-                  'max-w-[85%] rounded-2xl px-4 py-2.5 leading-relaxed',
+                  'max-w-[85%] rounded-md px-4 py-2.5 leading-relaxed',
                   m.role === 'user'
                     ? 'rounded-br-sm bg-lantern text-[var(--on-lantern)]'
                     : 'rounded-bl-sm bg-surface-2',
