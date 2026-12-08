@@ -1,0 +1,11 @@
+**/node_modules
+**/dist
+**/.turbo
+**/.env
+**/coverage
+apps/web/screenshots
+apps/web/test-results
+apps/web/playwright-report
+apps/ai-service/.venv
+research
+.git
