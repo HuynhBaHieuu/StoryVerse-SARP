@@ -82,7 +82,10 @@ export function SpoilerBlur({
 
   return (
     <div ref={root} className="relative overflow-hidden rounded-md">
-      <div aria-hidden className="space-y-2.5 py-1 blur-[3px]">
+      <div
+        aria-hidden
+        className="absolute inset-0 space-y-2.5 overflow-hidden px-1 py-2 blur-[3px]"
+      >
         {Array.from({ length: lines }, (_, i) => (
           <div
             key={i}
@@ -91,7 +94,7 @@ export function SpoilerBlur({
           />
         ))}
       </div>
-      <div className="veil absolute inset-0 flex flex-wrap items-center justify-between gap-3 rounded-md px-4 py-3">
+      <div className="veil relative flex min-h-[4.5rem] flex-wrap items-center justify-between gap-3 rounded-md px-4 py-3">
         <p className="flex min-w-0 items-center gap-2 text-sm">
           <Lock className="size-4 shrink-0 text-cinnabar" aria-hidden />
           <span className="min-w-0">

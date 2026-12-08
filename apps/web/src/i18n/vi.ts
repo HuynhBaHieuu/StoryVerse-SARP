@@ -20,6 +20,7 @@ export const vi = {
     premium: 'Premium',
     admin: 'Quản trị',
     profile: 'Hồ sơ của tôi',
+    profileShort: 'Hồ sơ',
     reader: 'Sách của tôi',
     login: 'Đăng nhập',
     register: 'Đăng ký',

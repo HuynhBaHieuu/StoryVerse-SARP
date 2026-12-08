@@ -183,7 +183,7 @@ const TABS = [
   { to: '/kham-pha', label: vi.nav.browse, icon: Compass },
   { to: '/bang-tin', label: vi.nav.feed, icon: Newspaper },
   { to: '/thu-vien', label: vi.nav.library, icon: Library },
-  { to: '/ho-so', label: vi.nav.profile.split(' ')[0]!, icon: User },
+  { to: '/ho-so', label: vi.nav.profileShort, icon: User },
 ];
 
 function MobileTabBar() {

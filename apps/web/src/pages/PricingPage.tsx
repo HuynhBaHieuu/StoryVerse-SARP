@@ -27,7 +27,7 @@ function PlanCard({ plan }: { plan: Plan }) {
       <h2 className="text-2xl font-bold">{plan.name}</h2>
       <p className="mt-2 min-h-12 text-sm text-ink-muted">{plan.tagline}</p>
       <p className="mt-5 font-display text-4xl font-extrabold tabular-nums">
-        {plan.priceVnd ? formatVnd(plan.priceVnd) : vi.pricing.free}
+        {formatVnd(plan.priceVnd)}
         {plan.period && (
           <span className="text-base font-medium text-ink-muted">
             {plan.period === 'month' ? vi.pricing.perMonth : vi.pricing.perYear}

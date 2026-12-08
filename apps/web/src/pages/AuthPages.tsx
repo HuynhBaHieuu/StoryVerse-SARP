@@ -6,7 +6,7 @@ import {
   type RegisterInput,
 } from '@storyverse/shared';
 import { Eye, EyeOff } from 'lucide-react';
-import { useState, type ReactNode } from 'react';
+import { forwardRef, useState, type ReactNode } from 'react';
 import { useForm, type FieldError } from 'react-hook-form';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
@@ -90,22 +90,24 @@ function Field({
   );
 }
 
-function PasswordInput(props: React.ComponentProps<typeof Input>) {
-  const [show, setShow] = useState(false);
-  return (
-    <div className="relative">
-      <Input {...props} type={show ? 'text' : 'password'} className="h-11 pr-11" />
-      <button
-        type="button"
-        onClick={() => setShow((s) => !s)}
-        className="absolute right-1 top-1/2 grid size-9 -translate-y-1/2 place-items-center rounded-md text-ink-muted hover:text-ink"
-        aria-label={show ? vi.auth.hidePassword : vi.auth.showPassword}
-      >
-        {show ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
-      </button>
-    </div>
-  );
-}
+const PasswordInput = forwardRef<HTMLInputElement, React.ComponentProps<typeof Input>>(
+  function PasswordInput(props, ref) {
+    const [show, setShow] = useState(false);
+    return (
+      <div className="relative">
+        <Input {...props} ref={ref} type={show ? 'text' : 'password'} className="h-11 pr-11" />
+        <button
+          type="button"
+          onClick={() => setShow((s) => !s)}
+          className="absolute right-1 top-1/2 grid size-9 -translate-y-1/2 place-items-center rounded-md text-ink-muted hover:text-ink"
+          aria-label={show ? vi.auth.hidePassword : vi.auth.showPassword}
+        >
+          {show ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+        </button>
+      </div>
+    );
+  },
+);
 
 function GoogleButton() {
   const onClick = () => {

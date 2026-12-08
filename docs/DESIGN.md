@@ -32,8 +32,8 @@ Each accent has one meaning. Do not use them decoratively.
 | `--line`      |                | `#2E3B57` | `#CCD4E1` | borders, dividers                                                    |
 | `--ink`       |                | `#E8ECF4` | `#18203A` | primary text                                                         |
 | `--ink-muted` |                | `#95A1B8` | `#56617A` | secondary text                                                       |
-| `--lantern`   | Đèn lồng       | `#F0B23E` | `#B9780A` | primary action, "you are here"                                       |
-| `--jade`      | Ngọc           | `#4CC2A4` | `#16866B` | safe: within your progress, success                                  |
+| `--lantern`   | Đèn lồng       | `#F0B23E` | `#8F5A00` | primary action, "you are here"                                       |
+| `--jade`      | Ngọc           | `#4CC2A4` | `#0F7259` | safe: within your progress, success                                  |
 | `--cinnabar`  | Son            | `#E2566B` | `#C2334A` | spoiler / locked / destructive                                       |
 
 Text on `--lantern` uses `--bg` (dark navy) for contrast ≥ 7:1.
