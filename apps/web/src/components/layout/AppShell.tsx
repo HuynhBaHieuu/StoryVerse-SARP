@@ -8,8 +8,9 @@ import {
   Sun,
   User,
 } from 'lucide-react';
+import { useQueryClient } from '@tanstack/react-query';
 import { Fragment, useEffect, useRef, useState } from 'react';
-import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { Link, NavLink, Outlet, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import { UserAvatar } from '@/components/domain/UserAvatar';
 import { Button } from '@/components/ui/button';
@@ -23,6 +24,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Arrow, RollLink, RollText } from '@/components/ui/roll-text';
 import { vi } from '@/i18n/vi';
+import { api } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import {
   gsap,
@@ -100,8 +102,8 @@ function UserMenu() {
         )}
         <DropdownMenuSeparator />
         <DropdownMenuItem
-          onSelect={async () => {
-            await logout();
+          onSelect={() => {
+            logout();
             toast(vi.auth.loggedOut);
             navigate('/');
           }}
@@ -265,7 +267,7 @@ function Footer() {
       label: vi.footer.community,
       links: [
         [vi.nav.feed, '/bang-tin'],
-        [vi.footer.guidelines, '/kham-pha'],
+        [vi.footer.guidelines, '/quy-tac'],
       ],
     },
     {
@@ -402,10 +404,64 @@ export function AppShell() {
         {vi.nav.skip}
       </a>
       <Header />
+      <EmailVerification />
       <main id="main" ref={main} className="flex-1">
         <Outlet />
       </main>
       <Footer />
+    </div>
+  );
+}
+
+/**
+ * Toasts for the API's redirects (?emailVerified=1|0 from the mailed link, ?error=google from a
+ * failed Google sign-in), and a strip asking signed-in users to confirm their email.
+ */
+function EmailVerification() {
+  const { user } = useAuth();
+  const qc = useQueryClient();
+  const [params, setParams] = useSearchParams();
+  const [sending, setSending] = useState(false);
+
+  useEffect(() => {
+    const verified = params.get('emailVerified');
+    const error = params.get('error');
+    if (verified === null && error !== 'google') return;
+    if (verified === '1') {
+      toast.success(vi.auth.verifyDone);
+      qc.invalidateQueries({ queryKey: ['me'] });
+    } else if (verified === '0') toast.error(vi.auth.verifyFailed);
+    if (error === 'google') toast.error(vi.auth.googleFailed);
+    params.delete('emailVerified');
+    params.delete('error');
+    setParams(params, { replace: true });
+  }, [params, setParams, qc]);
+
+  if (!user || user.emailVerified) return null;
+  const resend = async () => {
+    setSending(true);
+    try {
+      await api.post('/auth/resend-verification');
+      toast.success(vi.auth.verifySent(user.email));
+    } catch {
+      toast.error(vi.auth.verifySendFailed);
+    } finally {
+      setSending(false);
+    }
+  };
+  return (
+    <div role="status" className="border-b border-line">
+      <p className={cn(CONTAINER, 'flex flex-wrap items-center gap-x-3 gap-y-1 py-3 text-sm')}>
+        <span className="text-ink-muted">{vi.auth.verifyBanner(user.email)}</span>
+        <button
+          type="button"
+          onClick={resend}
+          disabled={sending}
+          className="font-medium text-ink underline underline-offset-4 disabled:opacity-50"
+        >
+          {vi.auth.verifyResend}
+        </button>
+      </p>
     </div>
   );
 }

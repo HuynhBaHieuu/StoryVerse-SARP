@@ -7,6 +7,7 @@ import {
   Injectable,
   NotImplementedException,
   Post,
+  Query,
   Req,
   Res,
   UseGuards,
@@ -31,13 +32,18 @@ class GoogleConfiguredGuard implements CanActivate {
   }
 }
 
+/** On the callback, a refused consent or a failed profile check reaches the handler as no user. */
+@Injectable()
+class GoogleCallbackGuard extends AuthGuard('google') {
+  handleRequest<T>(_err: unknown, user: T): T {
+    return (user || null) as T;
+  }
+}
+
 @ApiTags('auth')
 @Controller()
 export class AuthController {
-  constructor(
-    private readonly auth: AuthService,
-    private readonly config: ConfigService,
-  ) {}
+  constructor(private readonly auth: AuthService) {}
 
   @Post('auth/register')
   register(@Body() dto: RegisterDto) {
@@ -63,6 +69,24 @@ export class AuthController {
     return this.auth.logout(dto.refreshToken);
   }
 
+  /** The emailed link. Lands on the web app with ?emailVerified=1 (or 0 when the link is bad). */
+  @Get('auth/verify-email')
+  async verifyEmail(@Query('token') token: string, @Res() res: Response) {
+    const ok = await this.auth.verifyEmail(String(token ?? '')).then(
+      () => 1,
+      () => 0,
+    );
+    res.redirect(`${this.auth.webUrl}/?emailVerified=${ok}`);
+  }
+
+  @Post('auth/resend-verification')
+  @HttpCode(200)
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard)
+  resendVerification(@CurrentUser() user: AuthUser) {
+    return this.auth.resendVerification(user.id);
+  }
+
   @Get('me')
   @ApiBearerAuth()
   @UseGuards(JwtAuthGuard)
@@ -78,10 +102,12 @@ export class AuthController {
 
   /** Redirects to the web app with tokens in the URL fragment (never sent to servers). */
   @Get('auth/google/callback')
-  @UseGuards(GoogleConfiguredGuard, AuthGuard('google'))
+  @UseGuards(GoogleConfiguredGuard, GoogleCallbackGuard)
   async googleCallback(@Req() req: Request, @Res() res: Response) {
+    if (!req.user) return res.redirect(`${this.auth.webUrl}/dang-nhap?error=google`);
     const { tokens } = await this.auth.session(req.user as User);
-    const web = (this.config.get<string>('CORS_ORIGIN') ?? 'http://localhost:5173').split(',')[0];
-    res.redirect(`${web}/dang-nhap#access=${tokens.accessToken}&refresh=${tokens.refreshToken}`);
+    res.redirect(
+      `${this.auth.webUrl}/dang-nhap#access=${tokens.accessToken}&refresh=${tokens.refreshToken}`,
+    );
   }
 }

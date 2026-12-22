@@ -32,7 +32,7 @@ export class UsersController {
           ],
         }
       : {};
-    const [total, users] = await this.prisma.$transaction([
+    const [total, users] = await Promise.all([
       this.prisma.user.count({ where }),
       this.prisma.user.findMany({
         where,

@@ -1,0 +1,226 @@
+[
+  {
+    "rank": 1,
+    "slug": "avengers-doomsday",
+    "title": "Avengers: Ngày Tận Thế",
+    "since": "18/12",
+    "cover": "/moveek/avengers-doomsday.webp",
+    "backdrop": "/moveek/avengers-doomsday-backdrop.webp"
+  },
+  {
+    "rank": 2,
+    "slug": "con-mat-thu-ba",
+    "title": "Con Mắt Thứ Ba",
+    "since": "04/12",
+    "cover": "/moveek/con-mat-thu-ba.webp",
+    "backdrop": "/moveek/con-mat-thu-ba-backdrop.webp"
+  },
+  {
+    "rank": 3,
+    "slug": "me-min",
+    "title": "Mẹ Mìn: Giao Kèo Với Quỷ",
+    "since": "02/12",
+    "cover": "/moveek/me-min.webp",
+    "backdrop": "/moveek/me-min-backdrop.webp"
+  },
+  {
+    "rank": 4,
+    "slug": "trai-giam-hanh-phuc",
+    "title": "Trại Giam Hạnh Phúc",
+    "since": "20/11",
+    "cover": "/moveek/trai-giam-hanh-phuc.webp",
+    "backdrop": "/moveek/trai-giam-hanh-phuc-backdrop.webp"
+  },
+  {
+    "rank": 5,
+    "slug": "dune-part-three",
+    "title": "Dune 3: Hành Tinh Cát",
+    "since": "18/12",
+    "cover": "/moveek/dune-part-three.webp",
+    "backdrop": null
+  },
+  {
+    "rank": 6,
+    "slug": "khoi-nguyen-giang-sinh",
+    "title": "Khởi Nguyên Giáng Sinh",
+    "since": "11/12",
+    "cover": "/moveek/khoi-nguyen-giang-sinh.webp",
+    "backdrop": null
+  },
+  {
+    "rank": 7,
+    "slug": "paket-santet-don-hang-ma-am",
+    "title": "Đơn Hàng Ma Ám",
+    "since": "11/12",
+    "cover": "/moveek/paket-santet-don-hang-ma-am.webp",
+    "backdrop": null
+  },
+  {
+    "rank": 8,
+    "slug": "bat-ca-ba-tay",
+    "title": "Bắt Cá Ba Tay",
+    "since": "04/12",
+    "cover": "/moveek/bat-ca-ba-tay.webp",
+    "backdrop": null
+  },
+  {
+    "rank": 9,
+    "slug": "phi-vu-bong-tuyet-vang",
+    "title": "Phi Vụ Bông Tuyết Vàng",
+    "since": "11/12",
+    "cover": "/moveek/phi-vu-bong-tuyet-vang.webp",
+    "backdrop": null
+  },
+  {
+    "rank": 10,
+    "slug": "pororo-giai-cuu-lau-dai-banh-keo",
+    "title": "Pororo: Giải Cứu Lâu Đài Bánh Kẹo",
+    "since": "11/12",
+    "cover": "/moveek/pororo-giai-cuu-lau-dai-banh-keo.webp",
+    "backdrop": null
+  },
+  {
+    "rank": 11,
+    "slug": "spirited-away",
+    "title": "Vùng Đất Linh Hồn",
+    "since": "03/01",
+    "cover": "/moveek/spirited-away.webp",
+    "backdrop": null
+  },
+  {
+    "rank": 12,
+    "slug": "ma-phap-thieu-nu-madoka-magica-dem-walpurgis-xoay-chuyen",
+    "title": "Ma Pháp Thiếu Nữ Madoka Magica - Đêm Walpurgis Xoay Chuyển",
+    "since": "11/12",
+    "cover": "/moveek/ma-phap-thieu-nu-madoka-magica-dem-walpurgis-xoay-chuyen.webp",
+    "backdrop": null
+  },
+  {
+    "rank": 13,
+    "slug": "nguoi-mot-nha",
+    "title": "Người Một Nhà",
+    "since": "11/12",
+    "cover": "/moveek/nguoi-mot-nha.webp",
+    "backdrop": null
+  },
+  {
+    "rank": 14,
+    "slug": "ba-chua-tuyet",
+    "title": "Bà Chúa Tuyết",
+    "since": null,
+    "cover": "/moveek/ba-chua-tuyet.webp",
+    "backdrop": null
+  },
+  {
+    "rank": 15,
+    "slug": "uranus-2324-phien-ban-dac-biet",
+    "title": "Uranus 2324 (Phiên Bản Đặc Biệt)",
+    "since": "11/12",
+    "cover": "/moveek/uranus-2324-phien-ban-dac-biet.webp",
+    "backdrop": null
+  },
+  {
+    "rank": 16,
+    "slug": "soi-chi-do",
+    "title": "Sợi Chỉ Đỏ",
+    "since": null,
+    "cover": "/moveek/soi-chi-do.webp",
+    "backdrop": null
+  },
+  {
+    "rank": 17,
+    "slug": "look-back-lieu-ta-co-dam-nhin-lai-2026",
+    "title": "Look Back: Liệu Ta Có Dám Nhìn Lại (2026)",
+    "since": "04/12",
+    "cover": "/moveek/look-back-lieu-ta-co-dam-nhin-lai-2026.webp",
+    "backdrop": null
+  },
+  {
+    "rank": 18,
+    "slug": "wildwood-loi-tien-tri-cua-khu-rung",
+    "title": "Wildwood: Lời Tiên Tri Của Khu Rừng",
+    "since": "04/12",
+    "cover": "/moveek/wildwood-loi-tien-tri-cua-khu-rung.webp",
+    "backdrop": null
+  },
+  {
+    "rank": 19,
+    "slug": "nguoi-tua-mot-vi-sao",
+    "title": "Người Tựa Một Vì Sao",
+    "since": "27/11",
+    "cover": "/moveek/nguoi-tua-mot-vi-sao.webp",
+    "backdrop": null
+  },
+  {
+    "rank": 20,
+    "slug": "ngay-con-con-me",
+    "title": "Ngày Con Còn Mẹ",
+    "since": "11/11",
+    "cover": "/moveek/ngay-con-con-me.webp",
+    "backdrop": null
+  },
+  {
+    "rank": 21,
+    "slug": "hexed-the-gioi-phep-thuat",
+    "title": "Hexed Thế Giới Phép Thuật",
+    "since": "27/11",
+    "cover": "/moveek/hexed-the-gioi-phep-thuat.webp",
+    "backdrop": null
+  },
+  {
+    "rank": 22,
+    "slug": "tuy-dao-doc-hanh",
+    "title": "Túy Đao Độc Hành",
+    "since": "04/12",
+    "cover": "/moveek/tuy-dao-doc-hanh.webp",
+    "backdrop": null
+  },
+  {
+    "rank": 23,
+    "slug": "godzilla-tru-khong",
+    "title": "Godzilla Trừ Không",
+    "since": "06/11",
+    "cover": "/moveek/godzilla-tru-khong.webp",
+    "backdrop": null
+  },
+  {
+    "rank": 24,
+    "slug": "dau-truong-sinh-tu-binh-minh-ngay-chieu-quan",
+    "title": "Đấu Trường Sinh Tử: Bình Minh Ngày Chiêu Quân",
+    "since": "20/11",
+    "cover": "/moveek/dau-truong-sinh-tu-binh-minh-ngay-chieu-quan.webp",
+    "backdrop": null
+  },
+  {
+    "rank": 25,
+    "slug": "look-back-lieu-ta-co-dam-nhin-lai",
+    "title": "Look Back: Liệu Ta Có Dám Nhìn Lại?",
+    "since": "20/09",
+    "cover": "/moveek/look-back-lieu-ta-co-dam-nhin-lai.webp",
+    "backdrop": null
+  },
+  {
+    "rank": 26,
+    "slug": "ma-mut-con-vuot-ky-bang-ha",
+    "title": "Ma Mút Con Vượt Kỷ Băng Hà",
+    "since": "20/11",
+    "cover": "/moveek/ma-mut-con-vuot-ky-bang-ha.webp",
+    "backdrop": null
+  },
+  {
+    "rank": 27,
+    "slug": "chi-chi-em-em-3",
+    "title": "Chị Chị Em Em 3",
+    "since": "30/10",
+    "cover": "/moveek/chi-chi-em-em-3.webp",
+    "backdrop": null
+  },
+  {
+    "rank": 28,
+    "slug": "ebenezer-phep-mau-dem-giang-sinh",
+    "title": "Ebenezer Phép Màu Đêm Giáng Sinh",
+    "since": "13/11",
+    "cover": "/moveek/ebenezer-phep-mau-dem-giang-sinh.webp",
+    "backdrop": null
+  }
+]

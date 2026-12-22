@@ -1,505 +1,458 @@
 import type { WorkSummary } from '@storyverse/shared';
-import { ArrowLeftRight, Plus } from 'lucide-react';
-import { useRef, useState } from 'react';
+import { useMemo, useRef, type CSSProperties } from 'react';
 import { Link } from 'react-router-dom';
 import { MilestoneBadge } from '@/components/domain/MilestoneBadge';
-import { CONTAINER } from '@/components/layout/AppShell';
-import { Poster } from '@/components/domain/Poster';
-import { SectionHeading, Shelf } from '@/components/domain/Shelf';
+import { NoteCard, NoteCardSkeleton } from '@/components/domain/NoteCard';
+import { WorkCard, WorkCardSkeleton } from '@/components/domain/WorkCard';
 import { ErrorState, MockBadge } from '@/components/domain/States';
-import { Score, WorkCard, WorkCardSkeleton } from '@/components/domain/WorkCard';
+import { CONTAINER } from '@/components/layout/AppShell';
+import { SECTION, SectionHead, Ticker } from '@/components/layout/Sections';
 import { Button } from '@/components/ui/button';
-import { Arrow, RollLink } from '@/components/ui/roll-text';
+import { Orbit, type OrbitShapes } from '@/components/ui/orbit';
+import { Arrow, RollText } from '@/components/ui/roll-text';
 import { vi } from '@/i18n/vi';
 import { timeAgo } from '@/lib/format';
-import { gsap, MOTION_OK, useGSAP, useScrollReveal } from '@/lib/motion';
-import { posterArt, posterPalette } from '@/lib/poster';
+import { gsap, MOTION_OK, stepRoom, useGSAP, useScrollReveal, useStepScroll } from '@/lib/motion';
+import { posterPalette, seedArt, workArt, workCards } from '@/lib/poster';
 import { useAdaptationPairs, useNewUnits, useWorks } from '@/lib/queries';
 import { cn } from '@/lib/utils';
 
-function Hero({ works }: { works: WorkSummary[] }) {
-  const root = useRef<HTMLElement>(null);
-  const [active, setActive] = useState(0);
-  const loaded = useRef(false);
-  const featured = works[active]!;
-  const p = posterPalette(featured.slug);
+/** Draper's home ring settings (docs/research/…/root-8a5edab2/components/orbit.spec.md). */
+const RING: OrbitShapes = {
+  desktop: { tiltX: -16, tiltZ: -20, bandHeight: 0.35, centerY: 0.44, ringSize: 0.34, inset: 40 },
+  tablet: { bandHeight: 0.36, centerY: 0.42, ringSize: 0.4 },
+  phone: { bandHeight: 0.46, centerY: 0.4, ringSize: 0.46, inset: 20 },
+};
 
-  // Load: art settles, copy rises, the pick list slides in. Picking another work cross-fades.
-  useGSAP(
-    () => {
-      const mm = gsap.matchMedia();
-      mm.add(MOTION_OK, () => {
-        if (!loaded.current) {
-          loaded.current = true;
-          gsap
-            .timeline({ defaults: { ease: 'expo.out' } })
-            .from('[data-hero-art]', { opacity: 0, scale: 1.05, duration: 1.2 })
-            .from('[data-hero-line]', { y: 24, opacity: 0, duration: 0.8, stagger: 0.07 }, 0.15)
-            .from('[data-hero-item]', { x: 16, opacity: 0, duration: 0.6, stagger: 0.06 }, 0.3);
-        } else {
-          gsap
-            .timeline({ defaults: { ease: 'power3.out' } })
-            .fromTo('[data-hero-art]', { opacity: 0.25 }, { opacity: 1, duration: 0.6 })
-            .fromTo(
-              '[data-hero-line]',
-              { y: 12, opacity: 0 },
-              { y: 0, opacity: 1, duration: 0.45, stagger: 0.05 },
-              0.05,
-            );
-        }
-      });
-      return () => mm.revert();
-    },
-    { scope: root, dependencies: [active] },
-  );
+const meta = (w: { type: WorkSummary['type']; releaseYear: number | null }) =>
+  [vi.workTypes[w.type], w.releaseYear].filter(Boolean).join(', ');
 
-  // Scroll: the art drifts slower than the page (parallax) while the copy lifts away and dims.
-  useGSAP(
-    () => {
-      const mm = gsap.matchMedia();
-      mm.add(MOTION_OK, () => {
-        const scrub = () => ({
-          trigger: root.current,
-          start: 'top top',
-          end: 'bottom top',
-          scrub: true,
-        });
-        gsap.to('[data-hero-parallax]', { yPercent: 9, ease: 'none', scrollTrigger: scrub() });
-        gsap.to('[data-hero-copy]', { y: -48, opacity: 0.3, ease: 'none', scrollTrigger: scrub() });
-      });
-      return () => mm.revert();
-    },
-    { scope: root },
-  );
-
-  const href = `/tac-pham/${featured.slug}`;
+/** Outline pill linking onwards, as in Draper's section intros. */
+function MoreLink({ to, label }: { to: string; label: string }) {
   return (
-    <section ref={root} className="dark bg-background text-ink" aria-label={featured.title}>
-      <div
-        className={cn(
-          CONTAINER,
-          'grid gap-10 pb-12 pt-6 desktop:grid-cols-[1fr_360px] desktop:pt-8',
-        )}
-      >
-        <div className="min-w-0">
-          <div
-            data-hero-art
-            aria-hidden
-            className="grain relative aspect-[16/9] overflow-hidden desktop:aspect-[2.39/1]"
-          >
-            <div
-              data-hero-parallax
-              className="absolute inset-x-0 -top-[12%] h-[124%] will-change-transform"
-              style={{ background: posterArt(p, true) }}
-            />
-            <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-background to-transparent" />
-          </div>
-          <div data-hero-copy>
-            <div className="relative -mt-14 flex items-end gap-4 px-1 sm:-mt-28 sm:gap-6 sm:px-6">
-              <Link
-                to={href}
-                tabIndex={-1}
-                aria-hidden
-                data-hero-line
-                className="w-24 shrink-0 sm:w-40"
-              >
-                <Poster work={featured} className="ring-1 ring-white/15" />
-              </Link>
-              <div className="min-w-0 pb-1">
-                <h1 data-hero-line className="type-h2">
-                  <Link to={href} className="hover:underline">
-                    {featured.title}
-                  </Link>
-                </h1>
-                <p
-                  data-hero-line
-                  className="type-body mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-ink-muted"
-                >
-                  <span>{vi.workTypes[featured.type]}</span>
-                  {featured.releaseYear && <span>{featured.releaseYear}</span>}
-                  <span>{vi.unitCount(featured.unitCount, featured.type)}</span>
-                  <Score work={featured} className="text-lg text-ink" />
-                </p>
-              </div>
-            </div>
-            <p
-              data-hero-line
-              className="type-body mt-6 max-w-[560px] px-1 text-ink-muted text-pretty sm:px-6"
-            >
-              {vi.home.heroBlurb(
-                featured.genres.map((g) => g.name).join(', '),
-                featured.reviewCount,
-              )}
-            </p>
-            <div data-hero-line className="mt-6 flex flex-wrap gap-3 px-1 sm:px-6">
-              <Button asChild size="lg">
-                <Link to={href}>
-                  {vi.home.heroCta} <Arrow />
-                </Link>
-              </Button>
-              <Button asChild size="lg" variant="outline">
-                <Link to={href}>
-                  <Plus aria-hidden /> {vi.home.heroTrack}
-                </Link>
-              </Button>
-            </div>
-          </div>
-        </div>
-
-        <div>
-          <h2 className="type-body text-ink-muted">{vi.home.heroEyebrow}</h2>
-          <ul className="mt-4 grid sm:grid-cols-2 sm:gap-x-6 desktop:grid-cols-1">
-            {works.map((w, i) => (
-              <li key={w.id} className="border-t border-line">
-                <button
-                  type="button"
-                  data-hero-item
-                  aria-pressed={i === active}
-                  aria-label={vi.home.heroPick(w.title)}
-                  onClick={() => setActive(i)}
-                  className={cn(
-                    'flex w-full items-center gap-3 py-4 text-left transition-colors duration-500 ease-(--ease-draper)',
-                    i === active ? 'text-ink' : 'text-ink-muted hover:text-ink',
-                  )}
-                >
-                  <span
-                    aria-hidden
-                    className={cn(
-                      'size-3.5 shrink-0 rounded-full transition-transform duration-500 ease-(--ease-draper)',
-                      i === active && 'scale-150',
-                    )}
-                    style={{ background: posterPalette(w.slug).shape }}
-                  />
-                  <span className="min-w-0 flex-1">
-                    <span className="type-body block truncate">{w.title}</span>
-                    <span className="block truncate text-sm text-ink-muted">
-                      {vi.workTypes[w.type]}
-                      {w.releaseYear && `, ${w.releaseYear}`}
-                    </span>
-                  </span>
-                  <Score work={w} />
-                </button>
-              </li>
-            ))}
-          </ul>
-          <RollLink to="/kham-pha" label={vi.common.seeAll} arrow className="mt-4" />
-        </div>
-      </div>
-    </section>
-  );
-}
-
-function HeroSkeleton() {
-  return (
-    <div className="dark bg-background">
-      <div
-        className={cn(
-          CONTAINER,
-          'grid gap-10 pb-12 pt-6 desktop:grid-cols-[1fr_360px] desktop:pt-8',
-        )}
-      >
-        <div className="aspect-[16/9] animate-pulse bg-surface desktop:aspect-[2.39/1]" />
-        <div className="space-y-3">
-          {Array.from({ length: 4 }, (_, i) => (
-            <div key={i} className="h-16 animate-pulse bg-surface" />
-          ))}
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function TopRated() {
-  const top = useWorks({ sort: 'rating', pageSize: 10 });
-  const ref = useRef<HTMLElement>(null);
-  useScrollReveal(ref, [top.data]);
-  if (top.isError) return <ErrorState error={top.error} onRetry={() => top.refetch()} />;
-  return (
-    <section ref={ref} aria-labelledby="top-title" className="space-y-5">
-      <SectionHeading
-        id="top-title"
-        title={vi.home.topRated}
-        hint={vi.home.topRatedHint}
-        action={<RollLink to="/kham-pha?sort=rating" label={vi.common.seeAll} arrow />}
-      />
-      <ol className="grid gap-x-10 md:grid-flow-col md:grid-rows-5">
-        {top.isLoading
-          ? Array.from({ length: 10 }, (_, i) => (
-              <li key={i} className="h-[92px] border-b border-line py-3">
-                <div className="h-full animate-pulse rounded bg-surface-2" />
-              </li>
-            ))
-          : top.data!.items.map((w, i) => (
-              <li key={w.id} data-reveal="rank" className="border-b border-line">
-                <Link
-                  to={`/tac-pham/${w.slug}`}
-                  className="group grid grid-cols-[2.25rem_44px_1fr_auto] items-center gap-4 py-3"
-                >
-                  <span className="text-right font-display text-3xl font-semibold tabular-nums text-ink-muted group-hover:text-lantern">
-                    {i + 1}
-                  </span>
-                  <Poster work={w} showTitle={false} className="shadow-none" />
-                  <span className="min-w-0">
-                    <span className="block truncate font-semibold group-hover:underline">
-                      {w.title}
-                    </span>
-                    <span className="block truncate text-sm text-ink-muted">
-                      {vi.workTypes[w.type]}
-                      {w.releaseYear && `, ${w.releaseYear}`}
-                    </span>
-                  </span>
-                  <Score work={w} />
-                </Link>
-              </li>
-            ))}
-      </ol>
-    </section>
-  );
-}
-
-function NewUnitTickets() {
-  const { data, isLoading, isError, refetch } = useNewUnits();
-  const ref = useRef<HTMLDivElement>(null);
-  useScrollReveal(ref, [data]);
-  if (isError) return <ErrorState error={null} onRetry={() => refetch()} />;
-  return (
-    <div ref={ref}>
-      <Shelf title={vi.home.newUnits} hint={vi.home.newUnitsHint} action={<MockBadge />}>
-        {isLoading
-          ? Array.from({ length: 4 }, (_, i) => (
-              <div
-                key={i}
-                className="h-36 w-[300px] shrink-0 animate-pulse rounded-md bg-surface-2"
-              />
-            ))
-          : data!.map((item) => (
-              <Link
-                key={item.id}
-                data-reveal="deal"
-                to={`/tac-pham/${item.work.slug}`}
-                className="group grid w-[300px] shrink-0 grid-cols-[84px_1fr] overflow-hidden rounded-md border bg-surface transition-colors hover:border-lantern-soft/70"
-              >
-                <Poster
-                  work={{ ...item.work, coverUrl: null }}
-                  showTitle={false}
-                  className="h-full rounded-none shadow-none"
-                />
-                <div className="relative border-l border-dashed p-4">
-                  <span
-                    aria-hidden
-                    className="absolute -left-2 -top-2 size-4 rounded-full bg-background"
-                  />
-                  <span
-                    aria-hidden
-                    className="absolute -bottom-2 -left-2 size-4 rounded-full bg-background"
-                  />
-                  <p className="truncate text-sm text-ink-muted">{item.work.title}</p>
-                  <p className="mt-1 font-display text-3xl font-semibold group-hover:text-lantern">
-                    {item.unitLabel}
-                  </p>
-                  <p className="mt-1 text-sm">{item.note}</p>
-                  <p className="mt-2 text-xs text-ink-muted">{timeAgo(item.releasedAt)}</p>
-                </div>
-              </Link>
-            ))}
-      </Shelf>
-    </div>
-  );
-}
-
-function AdaptationPairs() {
-  const { data, isLoading } = useAdaptationPairs();
-  const ref = useRef<HTMLElement>(null);
-  useScrollReveal(ref, [data]);
-  return (
-    <section ref={ref} className="space-y-5" aria-labelledby="pairs-title">
-      <SectionHeading
-        id="pairs-title"
-        title={vi.home.adaptations}
-        hint={vi.home.adaptationsHint}
-        action={<MockBadge />}
-      />
-      <div className="grid gap-4 md:grid-cols-3">
-        {isLoading
-          ? Array.from({ length: 3 }, (_, i) => (
-              <div key={i} className="h-56 animate-pulse rounded-md bg-surface-2" />
-            ))
-          : data!.map((pair) => (
-              <Link
-                key={pair.id}
-                data-reveal
-                to={`/tac-pham/${pair.source.slug}?tab=chuyen-the`}
-                className="group rounded-md border bg-surface p-4 transition-colors hover:border-lantern-soft/70"
-              >
-                <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3">
-                  <Poster work={{ ...pair.source, coverUrl: null }} />
-                  <ArrowLeftRight
-                    className="size-5 text-ink-muted group-hover:text-lantern"
-                    aria-hidden
-                  />
-                  <Poster work={{ ...pair.adaptation, coverUrl: null }} />
-                </div>
-                <p className="mt-4 font-semibold">
-                  {vi.workTypes[pair.source.type]} → {vi.workTypes[pair.adaptation.type]}
-                </p>
-                <p className="text-sm text-ink-muted">{pair.coverage}</p>
-                <div className="mt-3 flex items-center gap-3">
-                  <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-surface-2">
-                    <div
-                      data-fill
-                      className="h-full rounded-full bg-jade"
-                      style={{ width: `${pair.fidelity}%` }}
-                    />
-                  </div>
-                  <span className="text-xs text-ink-muted">{vi.home.fidelity(pair.fidelity)}</span>
-                </div>
-              </Link>
-            ))}
-      </div>
-    </section>
+    <Button asChild variant="outline" size="lg">
+      <Link to={to}>
+        <RollText>{label}</RollText>
+        <Arrow />
+      </Link>
+    </Button>
   );
 }
 
 /**
- * Scroll-driven demo: you "watch" S2E3 → S2E5 and the veil over a S2E5 review lifts.
- * Desktop pins the section while it plays; mobile scrubs it in place; reduced motion shows the end.
+ * Full-viewport hero: the giant word inside the Orbit ring of popular works, with the tagline
+ * and the call to explore along the bottom. It slides under the header, as Draper's does.
  */
-function VeilDemo() {
+function Hero({ works }: { works: WorkSummary[] | null }) {
   const root = useRef<HTMLElement>(null);
-  const label = useRef<HTMLSpanElement>(null);
-
+  const cards = useMemo(() => workCards(works ?? []), [works]);
   useGSAP(
     () => {
-      const css = getComputedStyle(root.current!);
-      const jade = css.getPropertyValue('--jade').trim();
-      const gold = css.getPropertyValue('--lantern-soft').trim();
-      const [e3, e4, e5] = gsap.utils.toArray<HTMLElement>('[data-demo-seg]');
-      const at = (unit: string) => {
-        if (label.current) label.current.textContent = vi.home.veilDemoAt(unit);
-      };
-
-      const play = (pin: boolean) => {
-        const tl = gsap.timeline({
-          defaults: { ease: 'none' },
-          scrollTrigger: pin
-            ? {
-                trigger: root.current,
-                start: 'center center',
-                end: '+=130%',
-                scrub: 0.6,
-                pin: true,
-              }
-            : { trigger: '[data-demo]', start: 'top 85%', end: 'bottom 35%', scrub: 0.6 },
-        });
-        tl.to(e3!, { backgroundColor: jade, duration: 0.2 }, 0)
-          .to(e4!, { backgroundColor: gold, duration: 0.2 }, 0)
-          .to(e4!, { backgroundColor: jade, duration: 0.2 }, 0.2)
-          .to(e5!, { backgroundColor: gold, duration: 0.2 }, 0.2)
-          .to('[data-demo-badge-locked]', { opacity: 0, duration: 0.1 }, 0.4)
-          .to('[data-demo-badge-safe]', { opacity: 1, duration: 0.1 }, 0.4)
-          .to('[data-demo-veil]', { xPercent: 101, opacity: 0, duration: 0.5 }, 0.4)
-          .fromTo(
-            '[data-demo-text]',
-            { filter: 'blur(8px)' },
-            { filter: 'blur(0px)', duration: 0.5 },
-            0.4,
-          );
-        // The label follows the playhead, so it is right while scrubbing in both directions.
-        tl.eventCallback('onUpdate', () => {
-          const t = tl.time();
-          at(t < 0.2 ? 'S2E3' : t < 0.4 ? 'S2E4' : 'S2E5');
-        });
-      };
-
       const mm = gsap.matchMedia();
-      mm.add('(min-width: 768px) and (prefers-reduced-motion: no-preference)', () => play(true));
-      mm.add('(max-width: 767px) and (prefers-reduced-motion: no-preference)', () => play(false));
-      mm.add('(prefers-reduced-motion: reduce)', () => {
-        gsap.set([e3!, e4!], { backgroundColor: jade });
-        gsap.set(e5!, { backgroundColor: gold });
-        gsap.set('[data-demo-veil]', { display: 'none' });
-        gsap.set('[data-demo-badge-locked]', { opacity: 0 });
-        gsap.set('[data-demo-badge-safe]', { opacity: 1 });
-        at('S2E5');
-        return () => at('S2E3');
+      mm.add(MOTION_OK, () => {
+        gsap.from('[data-hero-line]', { y: 32, opacity: 0, stagger: 0.35, delay: 0.36 });
       });
       return () => mm.revert();
     },
     { scope: root },
   );
-
   return (
     <section
       ref={root}
-      className="grid items-center gap-10 md:grid-cols-2"
-      aria-labelledby="veil-title"
+      className="dark relative -mt-16 flex h-svh min-h-[560px] flex-col justify-end overflow-clip bg-background px-5 pb-[30px] text-ink tablet:-mt-[72px] tablet:px-10"
     >
-      <div>
-        <h2 id="veil-title" className="type-h2">
-          {vi.home.veilTitle}
-        </h2>
-        <p className="type-body mt-6 max-w-[560px] text-ink-muted text-pretty">
-          {vi.home.veilBody}
+      {/* Wait for the works so the word and the ring play their intro once, together. */}
+      {works && <Orbit word={vi.brand.name} cards={cards} shapes={RING} />}
+      <div className="relative z-[1] flex flex-col gap-5 desktop:flex-row desktop:items-end desktop:justify-between">
+        <h1 data-hero-line className="type-title max-w-[520px]">
+          {vi.home.tagline}
+        </h1>
+        <p data-hero-line className="type-title desktop:text-right">
+          {vi.home.question}
+          <br />
+          <Link to="/kham-pha" className="inline-flex items-center gap-2.5 rounded-sm">
+            <RollText>{vi.home.explore}</RollText>
+            <Arrow className="size-5!" />
+          </Link>
         </p>
-        <ol className="mt-6 space-y-3">
-          {vi.home.veilSteps.map((s, i) => (
-            <li key={s} className="flex gap-3">
-              <span className="grid size-7 shrink-0 place-items-center rounded-full bg-ink text-sm font-bold text-background">
-                {i + 1}
-              </span>
-              <span className="pt-0.5">{s}</span>
-            </li>
-          ))}
-        </ol>
       </div>
-      <div data-demo className="rounded-md border bg-surface p-5 sm:p-6">
-        <div className="flex items-center justify-between text-sm">
-          <span ref={label} className="font-medium">
-            {vi.home.veilDemoAt('S2E3')}
-          </span>
-          <span className="text-ink-muted">Bến Đò Cuối</span>
+    </section>
+  );
+}
+
+/** Films now in cinemas, with their real posters, as a poster grid. */
+function NowShowing({ works }: { works: ReturnType<typeof useWorks> }) {
+  const ref = useRef<HTMLElement>(null);
+  useScrollReveal(ref, [works.data]);
+  return (
+    <section ref={ref} aria-labelledby="showing-title" className={cn(CONTAINER, SECTION)}>
+      <SectionHead
+        id="showing-title"
+        title={vi.home.showing}
+        lead={vi.home.showingHint}
+        action={
+          <MoreLink to="/kham-pha?type=MOVIE&sort=newest&view=grid" label={vi.common.seeAll} />
+        }
+      />
+      {works.isError ? (
+        <ErrorState error={works.error} onRetry={() => works.refetch()} />
+      ) : (
+        <div className="mt-10 grid grid-cols-2 gap-x-4 gap-y-10 sm:grid-cols-3 tablet:mt-20 tablet:grid-cols-4 desktop:grid-cols-6">
+          {works.isLoading
+            ? Array.from({ length: 12 }, (_, i) => <WorkCardSkeleton key={i} />)
+            : works.data!.items.map((w) => <WorkCard key={w.id} work={w} reveal="up" />)}
         </div>
-        <div className="mt-3 flex h-2.5 gap-[3px]" aria-hidden>
+      )}
+    </section>
+  );
+}
+
+/** Journal grid: the most discussed works as notes. */
+function Trending({ works }: { works: ReturnType<typeof useWorks> }) {
+  const ref = useRef<HTMLElement>(null);
+  useScrollReveal(ref, [works.data]);
+  return (
+    <section ref={ref} aria-labelledby="trending-title" className="border-t border-line">
+      <div className={cn(CONTAINER, SECTION)}>
+        <SectionHead
+          id="trending-title"
+          title={vi.home.trending}
+          lead={vi.home.trendingHint}
+          action={<MoreLink to="/kham-pha" label={vi.common.seeAll} />}
+        />
+        {works.isError ? (
+          <ErrorState error={works.error} onRetry={() => works.refetch()} />
+        ) : (
+          <div className="mt-10 grid gap-x-6 gap-y-12 tablet:mt-20 tablet:grid-cols-2 desktop:grid-cols-3 desktop:gap-y-[72px]">
+            {works.isLoading
+              ? Array.from({ length: 6 }, (_, i) => <NoteCardSkeleton key={i} />)
+              : works
+                  .data!.items.slice(0, 6)
+                  .map((w) => (
+                    <NoteCard
+                      key={w.id}
+                      to={`/tac-pham/${w.slug}`}
+                      art={workArt(w, true)}
+                      meta={meta(w)}
+                      title={w.title}
+                      excerpt={vi.browse.rowBlurb(vi.unitCount(w.unitCount, w.type), w.reviewCount)}
+                    />
+                  ))}
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}
+
+/** Numbered list in two columns, like Draper's service index: muted numbers, ink titles. */
+function TopRated() {
+  const top = useWorks({ sort: 'rating', pageSize: 10 });
+  const ref = useRef<HTMLElement>(null);
+  useScrollReveal(ref, [top.data]);
+  return (
+    <section ref={ref} aria-labelledby="top-title" className="border-t border-line">
+      <div className={cn(CONTAINER, SECTION)}>
+        <SectionHead
+          id="top-title"
+          title={vi.home.topRated}
+          lead={vi.home.topRatedHint}
+          action={<MoreLink to="/kham-pha?sort=rating" label={vi.common.seeAll} />}
+        />
+        {top.isError ? (
+          <ErrorState error={top.error} onRetry={() => top.refetch()} />
+        ) : (
+          <ol className="mt-10 grid gap-x-6 tablet:mt-20 desktop:grid-flow-col desktop:grid-cols-2 desktop:grid-rows-5">
+            {top.isLoading
+              ? Array.from({ length: 10 }, (_, i) => (
+                  <li key={i} className="border-t border-line py-6">
+                    <div className="h-8 w-2/3 animate-pulse rounded-full bg-surface-2" />
+                  </li>
+                ))
+              : top.data!.items.map((w, i) => (
+                  <li key={w.id} data-reveal="title" className="border-t border-line">
+                    <Link
+                      to={`/tac-pham/${w.slug}`}
+                      className="group grid grid-cols-[2.5rem_1fr_auto] items-baseline gap-4 py-6 tablet:grid-cols-[4rem_1fr_auto]"
+                    >
+                      <span className="type-body tabular-nums text-ink-muted">
+                        {String(i + 1).padStart(2, '0')}
+                      </span>
+                      <span className="min-w-0">
+                        <span className="type-title flex items-center gap-3">
+                          <span
+                            aria-hidden
+                            className="size-3 shrink-0 rounded-full transition-transform duration-500 ease-(--ease-draper) group-hover:scale-150 group-focus-visible:scale-150"
+                            style={{ background: posterPalette(w.slug).shape }}
+                          />
+                          <span className="truncate">{w.title}</span>
+                        </span>
+                        <span className="type-body mt-1.5 block text-ink-muted">{meta(w)}</span>
+                      </span>
+                      <span className="type-title tabular-nums">
+                        {w.ratingAvg?.toFixed(1) ?? '–'}
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+          </ol>
+        )}
+      </div>
+    </section>
+  );
+}
+
+/** New episodes and chapters as Draper's marquee, running edge to edge. */
+function NewUnits() {
+  const { data, isLoading, isError, refetch } = useNewUnits();
+  const ref = useRef<HTMLElement>(null);
+  useScrollReveal(ref, [data]);
+  return (
+    <section ref={ref} aria-labelledby="units-title" className="border-t border-line">
+      <div className={cn(CONTAINER, SECTION)}>
+        <SectionHead
+          id="units-title"
+          title={vi.home.newUnits}
+          lead={vi.home.newUnitsHint}
+          action={<MockBadge />}
+        />
+        {isError ? (
+          <ErrorState error={null} onRetry={() => refetch()} />
+        ) : isLoading ? (
+          <div className="mt-10 h-9 w-full animate-pulse rounded-full bg-surface-2 tablet:mt-20" />
+        ) : (
+          <Ticker
+            label={vi.home.newUnits}
+            className="-mx-5 mt-10 tablet:-mx-10 tablet:mt-20"
+            seconds={8 * data!.length}
+          >
+            {data!.map((item) => (
+              <Link
+                key={item.id}
+                to={`/tac-pham/${item.work.slug}`}
+                className="group flex shrink-0 items-baseline gap-3 whitespace-nowrap"
+              >
+                <span
+                  aria-hidden
+                  className="size-3 self-center rounded-full transition-transform duration-500 ease-(--ease-draper) group-hover:scale-150"
+                  style={{ background: posterPalette(item.work.slug).shape }}
+                />
+                <span className="type-title">
+                  {item.work.title}{' '}
+                  <span className="text-ink-muted transition-colors duration-500 group-hover:text-ink">
+                    {item.unitLabel}
+                  </span>
+                </span>
+                <span className="type-body text-ink-muted">{timeAgo(item.releasedAt)}</span>
+              </Link>
+            ))}
+          </Ticker>
+        )}
+      </div>
+    </section>
+  );
+}
+
+/** Draper's image pairs: source and adaptation side by side, captioned, with fidelity. */
+function Adaptations() {
+  const { data, isLoading } = useAdaptationPairs();
+  const ref = useRef<HTMLElement>(null);
+  useScrollReveal(ref, [data]);
+  return (
+    <section ref={ref} aria-labelledby="pairs-title" className="border-t border-line">
+      <div className={cn(CONTAINER, SECTION)}>
+        <SectionHead
+          id="pairs-title"
+          title={vi.home.adaptations}
+          lead={vi.home.adaptationsHint}
+          action={<MockBadge />}
+        />
+        <div className="mt-10 grid gap-x-6 gap-y-12 tablet:mt-20 tablet:grid-cols-2 desktop:grid-cols-3">
+          {isLoading
+            ? Array.from({ length: 3 }, (_, i) => <NoteCardSkeleton key={i} />)
+            : data?.map((pair) => (
+                <Link
+                  key={pair.id}
+                  data-reveal="media"
+                  to={`/tac-pham/${pair.source.slug}?tab=chuyen-the`}
+                  className="group flex flex-col gap-5"
+                >
+                  <div className="grid grid-cols-2 gap-3">
+                    {[pair.source, pair.adaptation].map((w) => (
+                      <div
+                        key={w.slug}
+                        className="dark relative aspect-[4/5] overflow-hidden bg-line text-ink"
+                      >
+                        <div
+                          aria-hidden
+                          className="grain absolute inset-0 transition-transform duration-700 ease-(--ease-draper) group-hover:scale-[1.03]"
+                          style={{
+                            background: `linear-gradient(0deg, rgb(0 0 0 / 0.6), transparent 45%), ${workArt(w)}`,
+                          }}
+                        />
+                        <span className="type-body absolute inset-x-4 bottom-4">
+                          {vi.workTypes[w.type]}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                  <div className="flex flex-col gap-2.5">
+                    <p className="type-body text-ink-muted">
+                      {vi.workTypes[pair.source.type]} → {vi.workTypes[pair.adaptation.type]}
+                    </p>
+                    <h3 className="type-title">{pair.source.title}</h3>
+                    <p className="type-body text-ink-muted">{pair.coverage}</p>
+                    <div className="mt-2 flex items-center gap-4">
+                      <div className="h-[1.5px] flex-1 bg-line">
+                        <div
+                          data-fill
+                          className="h-full bg-ink"
+                          style={{ width: `${pair.fidelity}%` }}
+                        />
+                      </div>
+                      <span className="type-body">{vi.home.fidelity(pair.fidelity)}</span>
+                    </div>
+                  </div>
+                </Link>
+              ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/** The spoiler veil, demonstrated: S2E3 → S2E5 and the veil over a S2E5 review lifts. */
+function VeilDemo({ step }: { step: number }) {
+  const at = ['S2E3', 'S2E4', 'S2E5'][step]!;
+  const open = step === 2;
+  const ease = 'duration-700 ease-(--ease-draper)';
+  return (
+    <div
+      data-step-scrub
+      className="dark relative flex aspect-[4/5] w-full items-end overflow-hidden p-4 text-ink tablet:aspect-[816/740] tablet:p-8 desktop:max-w-[816px] desktop:flex-1"
+    >
+      <div
+        aria-hidden
+        className="grain absolute inset-0"
+        style={{ background: workArt(seedArt('ben-do-cuoi'), true) }}
+      />
+      <div className="relative w-full max-w-[480px] bg-background p-5 tablet:p-6">
+        <div className="type-body flex items-center justify-between gap-4">
+          <span>{vi.home.veilDemoAt(at)}</span>
+          <span className="text-ink-muted">{vi.home.demoWork}</span>
+        </div>
+        <div className="mt-4 flex h-2 gap-[3px]" aria-hidden>
           {Array.from({ length: 16 }, (_, i) => (
             <span
               key={i}
-              {...(i >= 10 && i < 13 ? { 'data-demo-seg': true } : {})}
-              className={
-                i < 10
-                  ? 'flex-1 rounded-[2px] bg-jade'
-                  : i === 10
-                    ? 'flex-1 rounded-[2px] bg-lantern-soft'
-                    : 'flex-1 rounded-[2px] bg-surface-2'
-              }
+              className={cn(
+                'flex-1 transition-colors',
+                ease,
+                i < 10 + step ? 'bg-jade' : i === 10 + step ? 'bg-ink' : 'bg-line',
+              )}
             />
           ))}
         </div>
         <div className="mt-6 flex items-center gap-3">
-          <span className="grid size-10 place-items-center rounded-full bg-surface-2 text-xs font-bold">
+          <span className="type-body grid size-11 place-items-center rounded-full border-[1.5px] border-line">
             MC
           </span>
           <div>
-            <p className="font-semibold">Minh Cày Phim</p>
-            <div className="relative h-6">
-              <span data-demo-badge-locked className="absolute">
+            <p className="type-body">Minh Cày Phim</p>
+            <div className="relative mt-1 h-6">
+              <span className={cn('absolute transition-opacity', ease, open && 'opacity-0')}>
                 <MilestoneBadge tone="locked">S2E5</MilestoneBadge>
               </span>
-              <span data-demo-badge-safe className="absolute opacity-0">
+              <span className={cn('absolute transition-opacity', ease, !open && 'opacity-0')}>
                 <MilestoneBadge tone="safe">S2E5</MilestoneBadge>
               </span>
             </div>
           </div>
         </div>
-        <div className="relative mt-4 overflow-hidden rounded-md">
-          <p data-demo-text className="leading-relaxed">
+        <div className="relative mt-4 overflow-hidden">
+          <p className={cn('type-body transition-[filter]', ease, !open && 'blur-[8px]')}>
             {vi.home.veilDemoReview}
           </p>
           <div
-            data-demo-veil
-            className="veil absolute inset-0 flex items-center px-4 text-sm font-semibold"
+            aria-hidden={open}
+            className={cn(
+              'veil type-body absolute inset-0 flex items-center px-4 transition-[transform,opacity]',
+              ease,
+              open && 'translate-x-[101%] opacity-0',
+            )}
           >
             {vi.spoiler.upTo('S2E5')}
           </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Draper's Studio process: on desktop the stage pins while each step takes 810px of scroll, the
+ * active step opens and its divider fills; the demo on the right follows. Smaller screens step
+ * the demo as it crosses the viewport; reduced motion shows every step and the end state.
+ */
+function VeilProcess() {
+  const root = useRef<HTMLElement>(null);
+  const stage = useRef<HTMLDivElement>(null);
+  const steps = vi.home.veilSteps;
+  const step = useStepScroll(stage, steps.length);
+  useScrollReveal(root);
+  return (
+    <section ref={root} aria-labelledby="veil-title" className="border-t border-line">
+      <div className={cn(CONTAINER, 'pt-[60px] tablet:pt-20 desktop:pt-[150px]')}>
+        <SectionHead id="veil-title" title={vi.home.veilTitle} lead={vi.home.veilBody} />
+      </div>
+      <div
+        ref={stage}
+        className="motion-safe:desktop:h-[calc(100svh+var(--room))]"
+        style={{ '--room': `${stepRoom(steps.length)}px` } as CSSProperties}
+      >
+        {/* Pinned (sticky) only where useStepScroll steps it: desktop with motion allowed. */}
+        <div
+          className={cn(
+            CONTAINER,
+            'flex flex-col gap-10 pb-[60px] pt-10 tablet:pb-20 tablet:pt-20 desktop:flex-row desktop:items-center desktop:justify-between desktop:py-[150px] motion-safe:desktop:sticky motion-safe:desktop:top-0 motion-safe:desktop:h-svh motion-safe:desktop:py-20',
+          )}
+        >
+          <ol className="desktop:w-[476px] desktop:shrink-0">
+            {steps.map((s, i) => {
+              const open = step < 0 || i === step;
+              return (
+                <li key={s.title}>
+                  <div className="relative h-px overflow-hidden bg-line">
+                    <div data-step-bar className="absolute inset-0 origin-left scale-x-0 bg-ink" />
+                  </div>
+                  <div className="py-7">
+                    <h3
+                      className={cn(
+                        'type-title transition-colors duration-500 ease-(--ease-draper)',
+                        !open && 'text-ink-muted',
+                      )}
+                    >
+                      <span className="mr-3 tabular-nums text-ink-muted">
+                        {String(i + 1).padStart(2, '0')}
+                      </span>
+                      {s.title}
+                    </h3>
+                    <div
+                      className={cn(
+                        'grid transition-[grid-template-rows] duration-500 ease-(--ease-draper)',
+                        open ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]',
+                      )}
+                    >
+                      <p className="type-body overflow-hidden text-ink-muted">
+                        <span className="block max-w-[420px] pt-4">{s.body}</span>
+                      </p>
+                    </div>
+                  </div>
+                </li>
+              );
+            })}
+          </ol>
+          <VeilDemo step={step < 0 ? steps.length - 1 : step} />
         </div>
       </div>
     </section>
@@ -508,48 +461,16 @@ function VeilDemo() {
 
 export default function HomePage() {
   const works = useWorks({ sort: 'popular', pageSize: 12 });
-  const trending = useRef<HTMLDivElement>(null);
-  useScrollReveal(trending, [works.data]);
-
+  const showing = useWorks({ type: 'MOVIE', sort: 'newest', pageSize: 12 });
   return (
     <div>
-      {works.isLoading ? (
-        <HeroSkeleton />
-      ) : works.data?.items.length ? (
-        <Hero works={works.data.items.slice(0, 4)} />
-      ) : null}
-      <div className={cn(CONTAINER, 'space-y-20 pt-12')}>
-        {works.isError ? (
-          <ErrorState error={works.error} onRetry={() => works.refetch()} />
-        ) : (
-          <div ref={trending}>
-            <Shelf
-              title={vi.home.trending}
-              hint={vi.home.trendingHint}
-              action={<RollLink to="/kham-pha" label={vi.common.seeAll} arrow />}
-            >
-              {works.isLoading
-                ? Array.from({ length: 6 }, (_, i) => (
-                    <div key={i} className="w-[150px] shrink-0 sm:w-[180px]">
-                      <WorkCardSkeleton />
-                    </div>
-                  ))
-                : works.data!.items.map((w) => (
-                    <WorkCard
-                      key={w.id}
-                      work={w}
-                      reveal="strip"
-                      className="w-[150px] shrink-0 sm:w-[180px]"
-                    />
-                  ))}
-            </Shelf>
-          </div>
-        )}
-        <TopRated />
-        <NewUnitTickets />
-        <AdaptationPairs />
-        <VeilDemo />
-      </div>
+      <Hero works={showing.isLoading ? null : (showing.data?.items ?? [])} />
+      <NowShowing works={showing} />
+      <Trending works={works} />
+      <TopRated />
+      <NewUnits />
+      <Adaptations />
+      <VeilProcess />
     </div>
   );
 }

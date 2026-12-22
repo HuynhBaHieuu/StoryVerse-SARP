@@ -20,6 +20,7 @@ import { Type } from 'class-transformer';
 import { IsInt, IsOptional, IsString, Max, MaxLength, Min, MinLength } from 'class-validator';
 import { AuthUser, CurrentUser, JwtAuthGuard, OptionalJwtAuthGuard } from '../common/auth';
 import { PrismaService } from '../prisma/prisma.service';
+import { notBlockedWith } from '../social/social.module';
 import { isReviewHidden, ViewerProgress } from './visibility';
 
 class CreateReviewDto implements CreateReviewInput {
@@ -44,10 +45,12 @@ export class ReviewsService {
     viewer: AuthUser | null,
     { page, pageSize }: PageQuery,
   ): Promise<Paginated<ReviewDto>> {
+    // Reviews between users who blocked each other are hidden both ways.
+    const where = viewer ? { workId, user: notBlockedWith(viewer.id) } : { workId };
     const [total, reviews, labels, progress] = await Promise.all([
-      this.prisma.review.count({ where: { workId } }),
+      this.prisma.review.count({ where }),
       this.prisma.review.findMany({
-        where: { workId },
+        where,
         include: { user: true },
         orderBy: { createdAt: 'desc' },
         skip: (page - 1) * pageSize,

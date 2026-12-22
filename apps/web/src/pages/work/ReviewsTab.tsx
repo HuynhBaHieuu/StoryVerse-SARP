@@ -51,7 +51,7 @@ function Composer({ work, onDone }: { work: WorkDetail; onDone: () => void }) {
     <form
       onSubmit={submit}
       noValidate
-      className="mb-6 space-y-5 rounded-md border bg-surface p-5 sm:p-6"
+      className="mb-10 space-y-6 border-t border-line pt-7"
       aria-label={vi.reviews.write}
     >
       <div>
@@ -135,18 +135,18 @@ export function ReviewsTab({ work }: { work: WorkDetail }) {
   const hiddenCount = reviews.data?.items.filter((r) => r.isHidden).length ?? 0;
 
   return (
-    <div className="grid gap-10 pt-6 lg:grid-cols-[1fr_300px]">
-      <div className="min-w-0">
+    <div className="flex flex-col gap-10">
+      <div className="order-last min-w-0">
         {writing && user && <Composer work={work} onDone={() => setWriting(false)} />}
         {hiddenCount > 0 && (
-          <p className="mb-4 text-sm text-ink-muted">{vi.reviews.hiddenCount(hiddenCount)}</p>
+          <p className="type-body mb-6 text-ink-muted">{vi.reviews.hiddenCount(hiddenCount)}</p>
         )}
         {reviews.isError ? (
           <ErrorState error={reviews.error} onRetry={() => reviews.refetch()} />
         ) : reviews.isLoading ? (
-          <div className="space-y-4">
+          <div>
             {Array.from({ length: 3 }, (_, i) => (
-              <div key={i} className="flex gap-4 rounded-md border p-5">
+              <div key={i} className="flex gap-4 border-t border-line py-7">
                 <div className="size-10 animate-pulse rounded-full bg-surface-2" />
                 <div className="flex-1 space-y-2.5">
                   <div className="h-4 w-40 animate-pulse rounded bg-surface-2" />
@@ -163,7 +163,7 @@ export function ReviewsTab({ work }: { work: WorkDetail }) {
             body={vi.reviews.emptyBody}
           />
         ) : (
-          <div ref={list} className="space-y-4">
+          <div ref={list} className="border-b border-line">
             {reviews.data!.items.map((r) => (
               <div key={r.id} data-reveal>
                 <ReviewCard review={r} />
@@ -172,22 +172,33 @@ export function ReviewsTab({ work }: { work: WorkDetail }) {
           </div>
         )}
       </div>
-      <aside className="order-first lg:order-none">
-        <div className="rounded-md border bg-surface p-5 lg:sticky lg:top-24">
-          <h2 className="text-xl">{vi.reviews.title}</h2>
-          <p className="mt-2 text-sm text-ink-muted">{vi.reviews.milestoneHint}</p>
-          {user ? (
-            <Button className="mt-4 w-full" onClick={() => setWriting(true)} disabled={writing}>
-              <PenLine aria-hidden /> {vi.reviews.write}
-            </Button>
-          ) : (
-            <Button asChild variant="outline" className="mt-4 w-full">
-              <Link to="/dang-nhap" state={{ from: location.pathname }}>
-                {vi.reviews.loginToWrite}
-              </Link>
-            </Button>
-          )}
+      {/* Draper section heading: title and muted note side by side, the action after. */}
+      <aside className="flex flex-col gap-5 tablet:flex-row tablet:items-end tablet:justify-between">
+        <div className="flex flex-col gap-3 tablet:flex-row tablet:items-baseline tablet:gap-6">
+          <h2 className="type-title shrink-0">{vi.reviews.title}</h2>
+          <p className="type-body max-w-[420px] text-ink-muted">{vi.reviews.milestoneHint}</p>
         </div>
+        {user ? (
+          <Button
+            size="lg"
+            onClick={() => setWriting(true)}
+            disabled={writing}
+            className="shrink-0 self-start tablet:self-auto"
+          >
+            <PenLine aria-hidden /> {vi.reviews.write}
+          </Button>
+        ) : (
+          <Button
+            asChild
+            size="lg"
+            variant="outline"
+            className="shrink-0 self-start tablet:self-auto"
+          >
+            <Link to="/dang-nhap" state={{ from: location.pathname }}>
+              {vi.reviews.loginToWrite}
+            </Link>
+          </Button>
+        )}
       </aside>
     </div>
   );

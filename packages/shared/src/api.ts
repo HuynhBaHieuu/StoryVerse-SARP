@@ -28,6 +28,7 @@ export interface UserDto {
   avatarUrl: string | null;
   bio: string | null;
   role: Role;
+  emailVerified: boolean;
   createdAt: string;
 }
 export interface AuthTokens {
@@ -60,6 +61,7 @@ export interface WorkSummary {
   originalTitle: string | null;
   type: WorkType;
   coverUrl: string | null;
+  backdropUrl: string | null;
   releaseYear: number | null;
   genres: GenreDto[];
   ratingAvg: number | null;
@@ -68,7 +70,6 @@ export interface WorkSummary {
 }
 export interface WorkDetail extends WorkSummary {
   description: string;
-  backdropUrl: string | null;
   units: WorkUnitDto[];
   myProgress: ProgressDto | null;
 }
@@ -90,6 +91,17 @@ export interface ReviewAuthor {
   id: string;
   displayName: string;
   avatarUrl: string | null;
+}
+/** GET /users/:id/relation; also returned by follow/unfollow/block/unblock. */
+export interface UserRelationDto {
+  userId: string;
+  followers: number;
+  following: number;
+  /** The four flags below are false for guests and for your own profile. */
+  isFollowing: boolean;
+  isFollowedBy: boolean;
+  isBlocked: boolean;
+  hasBlockedMe: boolean;
 }
 export interface ReviewDto {
   id: string;

@@ -61,7 +61,7 @@ export class WorksService {
       ...(genre && { genres: { some: { genre: { slug: genre } } } }),
       ...(year && { releaseYear: year }),
     };
-    const [total, works] = await this.prisma.$transaction([
+    const [total, works] = await Promise.all([
       this.prisma.work.count({ where }),
       this.prisma.work.findMany({
         where,
@@ -79,17 +79,25 @@ export class WorksService {
 
   /** Accepts an id or a slug. */
   async detail(idOrSlug: string, viewer: AuthUser | null): Promise<WorkDetail> {
-    const work = await this.prisma.work.findFirst({
-      where: { OR: [{ id: idOrSlug }, { slug: idOrSlug }] },
-      include: { ...workInclude, units: { orderBy: { orderIndex: 'asc' } } },
-    });
+    const where = { OR: [{ id: idOrSlug }, { slug: idOrSlug }] };
+    // The viewer's progress is read alongside the work, and its label comes from the units loaded
+    // here: one round trip instead of three more after the work.
+    const [work, progress] = await Promise.all([
+      this.prisma.work.findFirst({
+        where,
+        include: { ...workInclude, units: { orderBy: { orderIndex: 'asc' } } },
+      }),
+      viewer
+        ? this.prisma.userProgress.findFirst({ where: { userId: viewer.id, work: where } })
+        : null,
+    ]);
     if (!work) throw new NotFoundException('Work not found');
+    const label = work.units.find((u) => u.orderIndex === progress?.currentOrderIndex)?.label;
     return {
       ...toWorkSummary(work),
       description: work.description,
-      backdropUrl: work.backdropUrl,
       units: work.units.map(toUnitDto),
-      myProgress: viewer ? await this.progress.get(viewer.id, work.id) : null,
+      myProgress: progress && this.progress.toDto(progress, work.units.length, label ?? null),
     };
   }
 

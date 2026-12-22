@@ -1,9 +1,13 @@
+import type { WorkType } from '@storyverse/shared';
+import type { OrbitCard } from '@/components/ui/orbit';
+import { vi } from '@/i18n/vi';
+
 /**
  * Generated key art for works without a cover: a flat, film-like base colour plus one bold
  * shape, picked deterministically per slug. Adaptations of the same story share a palette
  * (the slug prefix before the medium suffix).
  */
-const PALETTES = [
+export const PALETTES = [
   { base: '#3b0f12', shape: '#8c2a22', ink: '#f7e6d8' }, // oxblood
   { base: '#0f2a1e', shape: '#2f6b4b', ink: '#e4f2e8' }, // forest
   { base: '#3a2508', shape: '#b07a1e', ink: '#fbefd6' }, // ochre
@@ -49,3 +53,36 @@ export function posterArt({ base, shape, motif }: PosterPalette, wide = false) {
     ${shapes[motif]},
     ${base}`;
 }
+
+type ArtWork = { slug: string; coverUrl?: string | null; backdropUrl?: string | null };
+
+/** A seed work's photos, named by its slug under /covers (credits in public/covers/CREDITS.md). */
+export const seedArt = (slug: string) => ({
+  slug,
+  coverUrl: `/covers/${slug}.webp`,
+  backdropUrl: `/covers/${slug}-backdrop.webp`,
+});
+
+/** CSS background for a work: its backdrop (wide) or cover photo, else the generated art. */
+export function workArt(work: ArtWork, wide = false) {
+  const photo = (wide && work.backdropUrl) || work.coverUrl;
+  return photo
+    ? `center / cover no-repeat url("${photo}")`
+    : posterArt(posterPalette(work.slug), wide);
+}
+
+/**
+ * Cards for the Orbit ring: wide art, with the work's type and title only on generated art
+ * (a real poster or banner already carries its title).
+ */
+export const workCards = (works: (ArtWork & { title: string; type: WorkType })[]): OrbitCard[] =>
+  works.map((w) => {
+    const photo = w.backdropUrl || w.coverUrl;
+    return {
+      art: workArt(w, true),
+      ink: posterPalette(w.slug).ink,
+      kicker: photo ? '' : vi.workTypes[w.type],
+      title: photo ? '' : w.title,
+      href: `/tac-pham/${w.slug}`,
+    };
+  });

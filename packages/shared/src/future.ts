@@ -9,6 +9,8 @@ export interface WorkRef {
   slug: string;
   title: string;
   type: WorkType;
+  coverUrl?: string | null;
+  backdropUrl?: string | null;
 }
 
 /** GET /home/new-units */
@@ -166,6 +168,7 @@ export interface ReaderBook {
   id: string;
   title: string;
   author: string;
+  backdropUrl?: string | null;
   chapters: { id: string; title: string; paragraphs: string[] }[];
   bookmarks: { id: string; chapterId: string; excerpt: string; createdAt: string }[];
 }

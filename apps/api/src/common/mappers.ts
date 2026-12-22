@@ -8,6 +8,7 @@ export const toUserDto = (u: User): UserDto => ({
   avatarUrl: u.avatarUrl,
   bio: u.bio,
   role: u.role,
+  emailVerified: !!u.emailVerifiedAt,
   createdAt: u.createdAt.toISOString(),
 });
 
@@ -28,6 +29,7 @@ export const toWorkSummary = (w: WorkWithGenres): WorkSummary => ({
   originalTitle: w.originalTitle,
   type: w.type as WorkType,
   coverUrl: w.coverUrl,
+  backdropUrl: w.backdropUrl,
   releaseYear: w.releaseYear,
   genres: w.genres.map(({ genre }) => ({ id: genre.id, slug: genre.slug, name: genre.name })),
   ratingAvg: w.ratingAvg === null ? null : Math.round(w.ratingAvg * 10) / 10,

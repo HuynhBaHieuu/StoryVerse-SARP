@@ -34,19 +34,48 @@ enum ProgressStatus {
 }
 
 model User {
-  id            String         @id @default(uuid())
-  email         String         @unique
-  passwordHash  String?
-  displayName   String
-  avatarUrl     String?
-  bio           String?
-  role          Role           @default(USER)
-  googleId      String?        @unique
-  createdAt     DateTime       @default(now())
-  updatedAt     DateTime       @updatedAt
-  refreshTokens RefreshToken[]
-  progress      UserProgress[]
-  reviews       Review[]
+  id              String         @id @default(uuid())
+  email           String         @unique
+  passwordHash    String?
+  displayName     String
+  avatarUrl       String?
+  bio             String?
+  role            Role           @default(USER)
+  googleId        String?        @unique
+  /// Null until the address is confirmed by the emailed link or by Google.
+  emailVerifiedAt DateTime?
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+  refreshTokens   RefreshToken[]
+  progress        UserProgress[]
+  reviews         Review[]
+  following       Follow[]       @relation("follower")
+  followers       Follow[]       @relation("following")
+  blocking        Block[]        @relation("blocker")
+  blockedBy       Block[]        @relation("blocked")
+}
+
+model Follow {
+  followerId  String
+  followingId String
+  createdAt   DateTime @default(now())
+  follower    User     @relation("follower", fields: [followerId], references: [id], onDelete: Cascade)
+  following   User     @relation("following", fields: [followingId], references: [id], onDelete: Cascade)
+
+  @@id([followerId, followingId])
+  @@index([followingId])
+}
+
+/// A block also removes follows both ways and hides each side's reviews from the other.
+model Block {
+  blockerId String
+  blockedId String
+  createdAt DateTime @default(now())
+  blocker   User     @relation("blocker", fields: [blockerId], references: [id], onDelete: Cascade)
+  blocked   User     @relation("blocked", fields: [blockedId], references: [id], onDelete: Cascade)
+
+  @@id([blockerId, blockedId])
+  @@index([blockedId])
 }
 
 model RefreshToken {

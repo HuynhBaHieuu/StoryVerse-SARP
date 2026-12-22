@@ -13,26 +13,43 @@ import type {
   WikiEntry,
   WorkRef,
 } from '@storyverse/shared';
+import { seedArt } from '@/lib/poster';
 
 const ago = (hours: number) => new Date(Date.now() - hours * 3_600_000).toISOString();
 
 const W = {
-  tpknLn: { slug: 'thanh-pho-khong-ngu-ln', title: 'Thành Phố Không Ngủ', type: 'LIGHT_NOVEL' },
-  tpknAnime: { slug: 'thanh-pho-khong-ngu-anime', title: 'Thành Phố Không Ngủ', type: 'ANIME' },
-  tpknManga: { slug: 'thanh-pho-khong-ngu-manga', title: 'Thành Phố Không Ngủ', type: 'MANGA' },
+  tpknLn: {
+    ...seedArt('thanh-pho-khong-ngu-ln'),
+    title: 'Thành Phố Không Ngủ',
+    type: 'LIGHT_NOVEL',
+  },
+  tpknAnime: {
+    ...seedArt('thanh-pho-khong-ngu-anime'),
+    title: 'Thành Phố Không Ngủ',
+    type: 'ANIME',
+  },
+  tpknManga: {
+    ...seedArt('thanh-pho-khong-ngu-manga'),
+    title: 'Thành Phố Không Ngủ',
+    type: 'MANGA',
+  },
   tpknFilm: {
-    slug: 'thanh-pho-khong-ngu-film',
+    ...seedArt('thanh-pho-khong-ngu-film'),
     title: 'Thành Phố Không Ngủ: Bình Minh',
     type: 'MOVIE',
   },
-  benDo: { slug: 'ben-do-cuoi', title: 'Bến Đò Cuối', type: 'SERIES' },
-  kyUc: { slug: 'ky-uc-lam', title: 'Ký Ức Lam', type: 'ANIME' },
-  hem9: { slug: 'hem-so-9', title: 'Hẻm Số 9', type: 'SERIES' },
-  kiem: { slug: 'kiem-khach-song-huong', title: 'Kiếm Khách Sông Hương', type: 'MANGA' },
-  troTan: { slug: 'bien-nien-su-tro-tan', title: 'Biên Niên Sử Tro Tàn', type: 'LIGHT_NOVEL' },
-  muaHa: { slug: 'mua-ha-o-doi-thong', title: 'Mùa Hạ Ở Đồi Thông', type: 'MOVIE' },
-  haiDang: { slug: 'nguoi-gac-hai-dang', title: 'Người Gác Hải Đăng', type: 'BOOK' },
-  suong: { slug: 'suong-tren-pho-co', title: 'Sương Trên Phố Cổ', type: 'BOOK' },
+  benDo: { ...seedArt('ben-do-cuoi'), title: 'Bến Đò Cuối', type: 'SERIES' },
+  kyUc: { ...seedArt('ky-uc-lam'), title: 'Ký Ức Lam', type: 'ANIME' },
+  hem9: { ...seedArt('hem-so-9'), title: 'Hẻm Số 9', type: 'SERIES' },
+  kiem: { ...seedArt('kiem-khach-song-huong'), title: 'Kiếm Khách Sông Hương', type: 'MANGA' },
+  troTan: {
+    ...seedArt('bien-nien-su-tro-tan'),
+    title: 'Biên Niên Sử Tro Tàn',
+    type: 'LIGHT_NOVEL',
+  },
+  muaHa: { ...seedArt('mua-ha-o-doi-thong'), title: 'Mùa Hạ Ở Đồi Thông', type: 'MOVIE' },
+  haiDang: { ...seedArt('nguoi-gac-hai-dang'), title: 'Người Gác Hải Đăng', type: 'BOOK' },
+  suong: { ...seedArt('suong-tren-pho-co'), title: 'Sương Trên Phố Cổ', type: 'BOOK' },
 } satisfies Record<string, WorkRef>;
 
 const people = {
@@ -590,7 +607,7 @@ export const plans: Plan[] = [
       'Thống kê và nhật ký nâng cao',
       'Không quảng cáo',
     ],
-    highlighted: true,
+    highlighted: false, // all four plans show side by side: one "popular" badge, on the monthly plan
   },
 ];
 
@@ -659,6 +676,7 @@ export const readerBook: ReaderBook = {
   id: 'nguoi-gac-hai-dang',
   title: 'Người Gác Hải Đăng',
   author: 'Trần Minh Khuê',
+  backdropUrl: seedArt('nguoi-gac-hai-dang').backdropUrl,
   chapters: [
     {
       id: 'c1',

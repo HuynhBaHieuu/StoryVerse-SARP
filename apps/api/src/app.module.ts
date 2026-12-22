@@ -5,6 +5,7 @@ import { HealthController } from './health/health.controller';
 import { PrismaModule } from './prisma/prisma.module';
 import { ProgressModule } from './progress/progress.module';
 import { ReviewsModule } from './reviews/reviews.module';
+import { SocialModule } from './social/social.module';
 import { UsersController } from './users/users.controller';
 import { WorksModule } from './works/works.module';
 
@@ -16,6 +17,7 @@ import { WorksModule } from './works/works.module';
     WorksModule,
     ProgressModule,
     ReviewsModule,
+    SocialModule,
   ],
   controllers: [HealthController, UsersController],
 })

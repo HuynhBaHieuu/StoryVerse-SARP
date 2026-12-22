@@ -35,10 +35,7 @@ export class LocalStrategy extends PassportStrategy(LocalStrategyBase) {
   }
 }
 
-/**
- * Phase 1 stub: wired end-to-end but only usable once GOOGLE_CLIENT_ID/SECRET are set.
- * GoogleAuthGuard answers 501 while they are empty.
- */
+/** Usable once GOOGLE_CLIENT_ID/SECRET are set; GoogleConfiguredGuard answers 501 until then. */
 @Injectable()
 export class GoogleStrategy extends PassportStrategy(GoogleStrategyBase, 'google') {
   constructor(
@@ -55,8 +52,9 @@ export class GoogleStrategy extends PassportStrategy(GoogleStrategyBase, 'google
   }
 
   async validate(_at: string, _rt: string, profile: Profile) {
-    const email = profile.emails?.[0]?.value;
-    if (!email) throw new UnauthorizedException('Google account has no email');
+    const email = profile.emails?.find((e) => e.verified)?.value;
+    // Unverified Google emails must not be linked to an existing account with that address.
+    if (!email) throw new UnauthorizedException('Google account has no verified email');
     return this.auth.upsertGoogleUser(
       profile.id,
       email,

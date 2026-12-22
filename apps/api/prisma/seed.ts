@@ -370,7 +370,7 @@ async function main() {
     const u = await prisma.user.upsert({
       where: { email },
       update: {},
-      create: { email, displayName, role, bio, passwordHash },
+      create: { email, displayName, role, bio, passwordHash, emailVerifiedAt: new Date() },
     });
     userIds.set(email, u.id);
   }
@@ -397,6 +397,9 @@ async function main() {
         searchText: normalizeVi(`${w.title} ${w.originalTitle ?? ''}`),
         type: w.type,
         description: w.description,
+        // Photos from Wikimedia Commons, in apps/web/public/covers (credits there).
+        coverUrl: `/covers/${w.slug}.webp`,
+        backdropUrl: `/covers/${w.slug}-backdrop.webp`,
         releaseYear: w.year,
         genres: { create: w.genres.map((g) => ({ genreId: genreIds.get(g)! })) },
         units: { create: w.units.map((u, i) => ({ ...u, orderIndex: i + 1 })) },

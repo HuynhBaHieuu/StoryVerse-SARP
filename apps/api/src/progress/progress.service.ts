@@ -109,7 +109,7 @@ export class ProgressService {
     return unit?.label ?? null;
   }
 
-  private toDto(p: UserProgress, totalUnits: number, currentLabel: string | null): ProgressDto {
+  toDto(p: UserProgress, totalUnits: number, currentLabel: string | null): ProgressDto {
     return {
       workId: p.workId,
       currentOrderIndex: p.currentOrderIndex,

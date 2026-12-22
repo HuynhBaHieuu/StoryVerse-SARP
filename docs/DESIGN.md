@@ -9,8 +9,8 @@ you are in the story.**
 
 ## Concept: Draper-style monochrome
 
-The interface follows the Draper Framer template (https://draper.framer.website/work), studied in
-`docs/research/draper-framer-website-6170c6fc/`: near-black page, off-white bold Inter, huge
+The interface follows the Draper Framer template (https://draper.framer.website), every page of it,
+studied in `docs/research/draper-framer-website-6170c6fc/`: near-black page, off-white bold Inter, huge
 headings, pill controls with 1.5px hairlines, image-led rows. The chrome is monochrome; colour comes
 from the generated art and a few semantic accents. Two StoryVerse objects carry the identity:
 
@@ -40,12 +40,14 @@ Light swaps the dark pair. The home hero and the title band keep the `dark` clas
 Inter Variable with optical sizes (Fontsource, Vietnamese subset); Literata for the reader.
 Body is 600, everything Draper-like is 700 with tight tracking. Utilities in `index.css`:
 
-| Utility      | Phone / ≥810 / ≥1200 | Use                                    |
-| ------------ | -------------------- | -------------------------------------- |
-| `type-h1`    | 64 / 104 / 150px     | page titles ("Khám phá")               |
-| `type-h2`    | 36 / 48 / 64px       | hero title, footer and demo headings   |
-| `type-title` | 24 / 28 / 30px       | section titles, row names, intro lines |
-| `type-body`  | 18px                 | nav, pills, chips, row facts           |
+| Utility        | Phone / ≥810 / ≥1200 | Use                                    |
+| -------------- | -------------------- | -------------------------------------- |
+| `type-h1`      | 64 / 104 / 150px     | page titles ("Khám phá")               |
+| `type-metric`  | 56 / 80 / 104px      | bento numbers (tabular)                |
+| `type-display` | 40 / 64 / 88px       | step titles in pinned stages           |
+| `type-h2`      | 36 / 48 / 64px       | hero title, footer and demo headings   |
+| `type-title`   | 24 / 28 / 30px       | section titles, row names, intro lines |
+| `type-body`    | 18px                 | nav, pills, chips, row facts           |
 
 Multi-line sizes get slightly more leading than Draper so stacked diacritics never touch.
 Breakpoints `tablet` (810px) and `desktop` (1200px) match the reference.
@@ -58,11 +60,29 @@ Breakpoints `tablet` (810px) and `desktop` (1200px) match the reference.
 
 ## Imagery
 
-No copyrighted posters. Works without a `coverUrl` get a **generated one-sheet** (`lib/poster.ts`):
+The films now in cinemas carry their real posters and banners, taken from Moveek for this class
+project (`apps/web/public/moveek`, seeded by `prisma/seed-moveek.ts`). `workArt` uses the banner
+for wide frames when there is one; **WorkBackdrop** otherwise stands the poster, never larger than
+its own pixels, on a blurred copy of itself.
+
+The seed works are fictional, so they carry photos that fit each story instead: Saigon at night,
+a Mekong ferry at sunset, a lighthouse in a storm… They come from Wikimedia Commons, cropped to a
+2:3 cover and a 16:9 backdrop (`apps/web/public/covers`, credits in `CREDITS.md` there; `seedArt`
+gives a seed work's paths). The Premium plan cards and feature stages use the same photos. Real
+posters and banners already carry their title, so the hero ring prints no title on a photo.
+
+Works without any image still get a **generated one-sheet** (`lib/poster.ts`):
 a flat, film-like base colour, one bold shape (sun on a horizon, diagonal split, ring, rising moon),
 vignette, grain and the title. Adaptations share the palette, each edition gets its own shape. Wide
 key art (hero, title band, browse rows) adds two ridgelines. The palette's shape colour is also the
 work's dot in rows and the hero picker.
+
+Draper's photos and 3D icons are not copied. Their places are taken by:
+
+- **PosterWall** (`Poster.tsx`): a tilted grid of posters, the hero art on Premium and the
+  profile.
+- **IconTile** (`layout/Sections.tsx`): a rounded square lit with a palette gradient, holding a
+  Lucide icon. It is used in bento tiles, Premium stages and the auth steps.
 
 ## Layout
 
@@ -86,9 +106,41 @@ work's dot in rows and the hero picker.
 └──────────────────────────────────────────────────────────────────────────────────────┘
 ```
 
-Home keeps its sections (hero + picker, trending shelf, top rated, new units, adaptations,
-spoiler demo) under hairline section titles. Title page: dark title band, progress ribbon, tabs,
+Home keeps its sections (hero ring of the films now showing, a now-showing poster grid, trending
+shelf, top rated, new units, adaptations, spoiler demo) under hairline section titles. Title page: dark title band, progress ribbon, tabs,
 review cards.
+
+Each Draper page template is the model for one or more StoryVerse routes:
+
+| Draper            | StoryVerse                             |
+| ----------------- | -------------------------------------- |
+| `/`               | `/` Home                               |
+| `/work`           | `/kham-pha` Browse                     |
+| `/work/rune`      | `/tac-pham/:slug` title page           |
+| `/journal`        | `/bang-tin` Feed, `/thu-vien` Library  |
+| `/journal/<post>` | `/doc/:bookId` Reader                  |
+| `/studio`         | `/premium`, plus the bento on `/ho-so` |
+| `/contact`        | `/dang-nhap`, `/dang-ky`               |
+| `/privacy`        | `/quy-tac` Guidelines                  |
+| 404               | `*`, the error page and `/bao-tri`     |
+
+Section patterns:
+
+- **Studio hero** (Premium, Profile). The h1 sits above two columns: on the left a two-tone line
+  and a ticker, on the right the art. Below 1200px the column dissolves (`contents`), so the art
+  comes before the ticker.
+- **Pinned stage** (Premium "Premium mở khoá gì"). From 1200px with motion allowed, the section
+  pins and changes step every 810px of scroll (`useStepScroll`). The step title slides through a
+  clipped slot and the art crossfades. The numbered index on the left jumps to a step with
+  `scrollToY`. Smaller screens show the steps stacked.
+- **Bento** (`Bento`, `Metric`). One tall tile holds a visual and the lead number; three wide
+  tiles each hold a number and an IconTile.
+- **Contact form** (auth). Line inputs at 24/28/30px with a bottom hairline, and radio pills for
+  the favourite type. A sticky "what happens next" aside lists steps with IconTiles.
+- **Privacy index** (Guidelines). The numbered contents column is sticky. Each entry's hairline
+  fills while its rule is read, and the current rule turns ink.
+- **Journal post** (Reader). Meta, h1, a one-tone subtitle and the cover. Below them sit two
+  columns: a sticky contents list that follows the chapter, and the text.
 
 ## Motion
 
@@ -100,6 +152,10 @@ Timings sampled from the reference (see `BEHAVIORS.md` there):
 - Scroll: Lenis smooth wheel scrolling on GSAP's ticker; rows and cards rise 32px as they enter
   (`useScrollReveal`); the footer heading, copy and columns stagger in and the wordmark letters
   rise out of their mask. Hero parallax and the pinned spoiler demo stay as before.
+- Numbers count up as they enter (`[data-count]`). Icon tiles pop from 0.8 scale
+  (`data-reveal="pop"`). The reading goal ring draws its arc.
+- Tables of contents follow the page through `useScrollSpy`, which reports the section under a
+  reading line 40% down the viewport. `scrollToY` scrolls through Lenis when it runs.
 - Page transitions: 250ms fade on route change, scroll reset without smoothing.
 - Everything goes through `gsap.matchMedia()`; with `prefers-reduced-motion: reduce` there is no
   Lenis, no entrances, and CSS transitions are cut to zero.

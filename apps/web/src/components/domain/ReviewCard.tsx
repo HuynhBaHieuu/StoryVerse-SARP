@@ -14,16 +14,16 @@ export function ReviewCard({ review }: { review: ReviewDto }) {
   const content = revealed ?? review.content;
 
   return (
-    <article className="rounded-md border bg-surface p-5" data-testid="review-card">
+    <article className="border-t border-line py-7" data-testid="review-card">
       <header className="flex flex-wrap items-center gap-x-3 gap-y-2">
         <span
-          className="inline-flex items-center gap-1.5 font-semibold tabular-nums"
+          className="type-title inline-flex items-center gap-2 tabular-nums"
           aria-label={`${vi.reviews.ratingLabel}: ${vi.common.rating(review.rating)}`}
         >
-          <Star className="size-4 fill-lantern-soft text-lantern-soft" aria-hidden />
+          <Star className="size-5 fill-ink text-ink" aria-hidden />
           <span>
             {review.rating}
-            <span className="font-normal text-ink-muted">/10</span>
+            <span className="text-ink-muted">/10</span>
           </span>
         </span>
         {review.milestoneOrderIndex === 0 ? (
@@ -35,24 +35,24 @@ export function ReviewCard({ review }: { review: ReviewDto }) {
         )}
         {review.isOwn && <MilestoneBadge tone="current">{vi.reviews.mine}</MilestoneBadge>}
       </header>
-      <div className="mt-3">
+      <div className="mt-4">
         <SpoilerBlur
           hidden={hidden}
           milestoneLabel={review.milestoneLabel}
           onReveal={async () => setRevealed((await revealReview(review.id)).content ?? '')}
         >
-          <p className="max-w-[72ch] leading-relaxed text-pretty" data-testid="review-content">
+          <p className="type-body max-w-[640px] text-pretty" data-testid="review-content">
             {content}
           </p>
         </SpoilerBlur>
       </div>
-      <footer className="mt-4 flex items-center gap-2.5 text-sm">
+      <footer className="type-body mt-5 flex items-center gap-2.5">
         <UserAvatar
           name={review.author.displayName}
           src={review.author.avatarUrl}
           className="size-7"
         />
-        <span className="font-semibold">{review.author.displayName}</span>
+        <span>{review.author.displayName}</span>
         <time className="text-ink-muted" dateTime={review.createdAt}>
           {timeAgo(review.createdAt)}
         </time>

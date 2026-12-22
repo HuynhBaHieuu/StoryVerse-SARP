@@ -15,11 +15,11 @@ export function WikiTab({ work }: { work: WorkDetail }) {
   const active = data?.find((e) => e.id === activeId) ?? data?.[0];
 
   return (
-    <div className="space-y-6 pt-6">
+    <div className="space-y-8">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 className="text-2xl font-bold">{vi.wiki.title}</h2>
-          <p className="mt-1 text-sm text-ink-muted">{vi.wiki.subtitle}</p>
+          <h2 className="type-title">{vi.wiki.title}</h2>
+          <p className="type-body mt-2 max-w-[420px] text-ink-muted">{vi.wiki.subtitle}</p>
         </div>
         <div className="flex items-center gap-2">
           <MilestoneBadge tone="current">
@@ -33,7 +33,7 @@ export function WikiTab({ work }: { work: WorkDetail }) {
       {isError ? (
         <ErrorState error={error} onRetry={() => refetch()} />
       ) : isLoading ? (
-        <div className="h-72 animate-pulse rounded-md bg-surface-2" />
+        <div className="h-72 animate-pulse bg-surface-2" />
       ) : !data?.length || !active ? (
         <EmptyState icon={BookMarked} title={vi.wiki.emptyTitle} body={vi.wiki.emptyBody} />
       ) : (
@@ -51,12 +51,14 @@ export function WikiTab({ work }: { work: WorkDetail }) {
                   onClick={() => setActiveId(e.id)}
                   aria-current={active.id === e.id}
                   className={cn(
-                    'shrink-0 rounded-lg border px-4 py-3 text-left transition-colors hover:border-lantern/50',
-                    active.id === e.id ? 'border-lantern bg-lantern/8' : 'bg-surface',
+                    'shrink-0 rounded-full border-[1.5px] px-5 py-2.5 text-left transition-colors duration-500 ease-(--ease-draper) hover:border-ink md:rounded-none md:border-0 md:border-t md:border-line md:px-0 md:py-4',
+                    active.id === e.id
+                      ? 'border-ink md:text-ink'
+                      : 'border-line md:text-ink-muted md:hover:text-ink',
                   )}
                 >
-                  <span className="block font-semibold">{e.name}</span>
-                  <span className="block text-xs text-ink-muted">
+                  <span className="type-body block">{e.name}</span>
+                  <span className="block text-sm text-ink-muted">
                     {vi.wiki.kinds[e.kind]}
                     {locked > 0 && `, ${vi.wiki.lockedCount(locked)}`}
                   </span>
@@ -64,10 +66,10 @@ export function WikiTab({ work }: { work: WorkDetail }) {
               );
             })}
           </nav>
-          <article className="rounded-md border bg-surface p-5 sm:p-7">
-            <p className="text-sm text-ink-muted">{vi.wiki.kinds[active.kind]}</p>
-            <h3 className="mt-1 text-3xl font-semibold">{active.name}</h3>
-            <p className="mt-3 max-w-[60ch] leading-relaxed">{active.summary}</p>
+          <article className="border-t border-line pt-6">
+            <p className="type-body text-ink-muted">{vi.wiki.kinds[active.kind]}</p>
+            <h3 className="type-title mt-2">{active.name}</h3>
+            <p className="type-body mt-4 max-w-[640px]">{active.summary}</p>
             <ol className="mt-6 space-y-3 border-l-2 border-line pl-5">
               {active.facts.map((f) => {
                 const locked = f.revealAt > reached;
@@ -84,7 +86,7 @@ export function WikiTab({ work }: { work: WorkDetail }) {
                       {f.revealLabel}
                     </span>
                     {locked ? (
-                      <p className="veil flex items-center gap-2 rounded-md px-3 py-2 text-sm">
+                      <p className="veil flex items-center gap-2 px-3 py-2 text-sm">
                         <Lock className="size-4 shrink-0 text-cinnabar" aria-hidden />
                         {vi.wiki.locked(f.revealLabel)}
                       </p>

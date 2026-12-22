@@ -60,18 +60,16 @@ export function AssistantTab({ work }: { work: WorkDetail }) {
   };
 
   return (
-    <div className="pt-6">
-      <div className="mx-auto flex h-[min(640px,75vh)] max-w-3xl flex-col overflow-hidden rounded-md border bg-surface">
-        <header className="flex flex-wrap items-center justify-between gap-3 border-b px-5 py-4">
+    <div>
+      <div className="flex h-[min(640px,75vh)] flex-col overflow-hidden border-y border-line">
+        <header className="flex flex-wrap items-center justify-between gap-3 border-b border-line py-5">
           <div className="flex items-center gap-3">
-            <span className="grid size-10 place-items-center rounded-full bg-lantern/15 text-lantern">
+            <span className="grid size-11 place-items-center rounded-full border-[1.5px] border-line">
               <Bot className="size-5" aria-hidden />
             </span>
             <div>
-              <h2 className="font-sans text-base font-semibold tracking-normal">
-                {vi.assistant.title}
-              </h2>
-              <p className="text-xs text-ink-muted">{vi.assistant.subtitle}</p>
+              <h2 className="type-title">{vi.assistant.title}</h2>
+              <p className="type-body text-ink-muted">{vi.assistant.subtitle}</p>
             </div>
           </div>
           <div className="flex items-center gap-2">
@@ -81,15 +79,15 @@ export function AssistantTab({ work }: { work: WorkDetail }) {
             <MockBadge />
           </div>
         </header>
-        <div ref={log} className="flex-1 space-y-4 overflow-y-auto px-5 py-5" aria-live="polite">
+        <div ref={log} className="flex-1 space-y-4 overflow-y-auto py-6" aria-live="polite">
           {messages.map((m) => (
             <div key={m.id} className={cn('flex', m.role === 'user' && 'justify-end')}>
               <div
                 className={cn(
-                  'max-w-[85%] rounded-md px-4 py-2.5 leading-relaxed',
+                  'type-body max-w-[85%] rounded-[22px] px-5 py-3',
                   m.role === 'user'
-                    ? 'rounded-br-sm bg-lantern text-[var(--on-lantern)]'
-                    : 'rounded-bl-sm bg-surface-2',
+                    ? 'rounded-br-md bg-ink text-background'
+                    : 'rounded-bl-md bg-surface-2',
                 )}
               >
                 {m.withheld && (
@@ -105,14 +103,14 @@ export function AssistantTab({ work }: { work: WorkDetail }) {
             <p className="text-sm text-ink-muted animate-pulse">{vi.assistant.thinking}</p>
           )}
         </div>
-        <div className="border-t p-4">
+        <div className="border-t border-line py-5">
           <div className="scrollbar-none mb-3 flex gap-2 overflow-x-auto">
             {vi.assistant.suggestions.map((s) => (
               <button
                 key={s}
                 type="button"
                 onClick={() => send(s)}
-                className="shrink-0 rounded-full border px-3 py-1.5 text-sm hover:border-lantern hover:text-lantern"
+                className="type-body flex h-9 shrink-0 items-center rounded-full border-[1.5px] border-line px-3.5 transition-colors duration-500 ease-(--ease-draper) hover:border-ink"
               >
                 {s}
               </button>

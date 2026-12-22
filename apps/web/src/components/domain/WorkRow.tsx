@@ -3,7 +3,8 @@ import { useId } from 'react';
 import { Link } from 'react-router-dom';
 import { Arrow } from '@/components/ui/roll-text';
 import { vi } from '@/i18n/vi';
-import { posterArt, posterPalette } from '@/lib/poster';
+import { posterPalette } from '@/lib/poster';
+import { WorkBackdrop } from './Poster';
 
 const ease = 'duration-500 ease-(--ease-draper)';
 
@@ -61,20 +62,7 @@ export function WorkRow({ work }: { work: WorkSummary }) {
         </div>
       </div>
       <div className="relative order-first flex aspect-[3/2] items-end justify-end overflow-hidden p-5 tablet:order-none tablet:flex-[2]">
-        {work.coverUrl ? (
-          <img
-            src={work.coverUrl}
-            alt=""
-            loading="lazy"
-            className="absolute inset-0 size-full object-cover"
-          />
-        ) : (
-          <div
-            aria-hidden
-            className="grain absolute inset-0"
-            style={{ background: posterArt(p, true) }}
-          />
-        )}
+        <WorkBackdrop work={work} />
         <span
           className={`type-body relative flex h-13 translate-y-2.5 items-center gap-2.5 rounded-full bg-ink px-[26px] text-background opacity-0 transition ${ease} group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100`}
         >

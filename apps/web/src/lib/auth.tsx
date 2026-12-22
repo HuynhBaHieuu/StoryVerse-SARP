@@ -8,7 +8,7 @@ interface AuthState {
   isLoading: boolean;
   login: (input: LoginInput) => Promise<UserDto>;
   register: (input: RegisterInput) => Promise<UserDto>;
-  logout: () => Promise<void>;
+  logout: () => void;
 }
 
 const AuthContext = createContext<AuthState | null>(null);
@@ -59,10 +59,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       isLoading: !!tokens.access && me.isLoading,
       login: async (input) => start(await api.post<AuthResponse>('/auth/login', input)),
       register: async (input) => start(await api.post<AuthResponse>('/auth/register', input)),
-      logout: async () => {
+      // Sign out here first, then tell the API: waiting on it let a reload (or a slow network)
+      // keep the viewer signed in.
+      logout: () => {
         const refreshToken = tokens.refresh;
-        if (refreshToken) await api.post('/auth/logout', { refreshToken }).catch(() => undefined);
         reset();
+        if (refreshToken) api.post('/auth/logout', { refreshToken }).catch(() => undefined);
       },
     }),
     [me.data, me.isLoading, start, reset],

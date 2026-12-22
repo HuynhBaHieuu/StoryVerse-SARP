@@ -20,6 +20,7 @@ const LibraryPage = lazy(() => import('@/pages/LibraryPage'));
 const ProfilePage = lazy(() => import('@/pages/ProfilePage'));
 const FeedPage = lazy(() => import('@/pages/FeedPage'));
 const PricingPage = lazy(() => import('@/pages/PricingPage'));
+const GuidelinesPage = lazy(() => import('@/pages/GuidelinesPage'));
 const ReaderPage = lazy(() => import('@/pages/ReaderPage'));
 const MaintenancePage = lazy(() =>
   import('@/pages/SystemPages').then((m) => ({ default: m.MaintenancePage })),
@@ -91,12 +92,13 @@ const router = createBrowserRouter([
       },
       { path: 'bang-tin', element: lazyPage(<FeedPage />) },
       { path: 'premium', element: lazyPage(<PricingPage />) },
+      { path: 'quy-tac', element: lazyPage(<GuidelinesPage />) },
+      { path: 'dang-nhap', element: lazyPage(<LoginPage />) },
+      { path: 'dang-ky', element: lazyPage(<RegisterPage />) },
       { path: 'loi', element: <Crash /> },
       { path: '*', element: <NotFoundPage /> },
     ],
   },
-  { path: 'dang-nhap', element: lazyPage(<LoginPage />), errorElement: <ErrorPage /> },
-  { path: 'dang-ky', element: lazyPage(<RegisterPage />), errorElement: <ErrorPage /> },
   {
     path: 'doc/:bookId',
     element: lazyPage(

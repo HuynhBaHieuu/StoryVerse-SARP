@@ -1,0 +1,20 @@
+# Photo credits
+
+Photos of the seed works, from Wikimedia Commons. Each file here (`<slug>.webp` and
+`<slug>-backdrop.webp`) is a crop of the original, resized; it keeps the original's licence.
+
+| Work                      | Original                                                                                                                                                                 | Author                                  | Licence      |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------- | ------------ |
+| thanh-pho-khong-ngu-ln    | [Night in Saigon (11340613506).jpg](<https://commons.wikimedia.org/wiki/File:Night_in_Saigon_(11340613506).jpg>)                                                         | Bem photography                         | CC BY 2.0    |
+| thanh-pho-khong-ngu-anime | [Saigon skyline night view.jpg](https://commons.wikimedia.org/wiki/File:Saigon_skyline_night_view.jpg)                                                                   | Gurval Le Bouter                        | CC BY 2.0    |
+| thanh-pho-khong-ngu-manga | [Palm Alley under the night sun 26-02-2026.jpg](https://commons.wikimedia.org/wiki/File:Palm_Alley_under_the_night_sun_26-02-2026.jpg)                                   | Bohdan Phúc Đan                         | CC BY-SA 4.0 |
+| thanh-pho-khong-ngu-film  | [HCMC skyline awesome sunrise.jpg](https://commons.wikimedia.org/wiki/File:HCMC_skyline_awesome_sunrise.jpg)                                                             | Dragfyre                                | CC BY-SA 3.0 |
+| ben-do-cuoi               | [Sunset at Mekong River.jpg](https://commons.wikimedia.org/wiki/File:Sunset_at_Mekong_River.jpg)                                                                         | ZAC                                     | CC BY 2.0    |
+| mua-ha-o-doi-thong        | [Pine forest in Don Duong, Lam Dong, Vietnam.jpg](https://commons.wikimedia.org/wiki/File:Pine_forest_in_Don_Duong,_Lam_Dong,_Vietnam.jpg)                               | FreemanKi                               | CC BY-SA 4.0 |
+| kiem-khach-song-huong     | [Dragon boat, Perfume River, Hue, Vietnam (6927374462).jpg](<https://commons.wikimedia.org/wiki/File:Dragon_boat,_Perfume_River,_Hue,_Vietnam_(6927374462).jpg>)         | David McKelvey from Brisbane, Australia | CC BY 2.0    |
+| nguoi-gac-hai-dang        | [Storm Surge at Newhaven Lighthouse, East Sussex, UK.jpg](https://commons.wikimedia.org/wiki/File:Storm_Surge_at_Newhaven_Lighthouse,_East_Sussex,_UK.jpg)               | B.Hawkins.Cornwall                      | CC BY-SA 4.0 |
+| ky-uc-lam                 | [Pedestrian tunnel with blue light.jpg](https://commons.wikimedia.org/wiki/File:Pedestrian_tunnel_with_blue_light.jpg)                                                   | Tiia Monto                              | CC BY-SA 3.0 |
+| suong-tren-pho-co         | [Hoi An by night (92644).jpg](<https://commons.wikimedia.org/wiki/File:Hoi_An_by_night_(92644).jpg>)                                                                     | Andre Hospers                           | CC BY 4.0    |
+| bien-nien-su-tro-tan      | [Hand-made Kris.jpg](https://commons.wikimedia.org/wiki/File:Hand-made_Kris.jpg)                                                                                         | Sandhi Irawan                           | CC BY-SA 4.0 |
+| hem-so-9                  | [Alley in District 3, HCMC (38447694045).jpg](<https://commons.wikimedia.org/wiki/File:Alley_in_District_3,_HCMC_(38447694045).jpg>)                                     | Vinnie Cartabiano                       | CC BY 2.0    |
+| chuyen-tau-dem-thong-nhat | [2013-07-16 North–South Railway (Vietnam)SE20 DSCF9488.jpg](<https://commons.wikimedia.org/wiki/File:2013-07-16_North%E2%80%93South_Railway_(Vietnam)SE20_DSCF9488.jpg>) | 松岡明芳                                | CC BY-SA 4.0 |

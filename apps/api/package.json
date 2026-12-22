@@ -14,10 +14,11 @@
     "db:migrate": "pnpm prisma migrate deploy",
     "db:migrate:dev": "pnpm prisma migrate dev",
     "db:seed": "pnpm prisma db seed",
-    "db:reset": "pnpm prisma migrate reset --force"
+    "db:reset": "pnpm prisma migrate reset --force",
+    "db:seed:moveek": "dotenv -e ../../.env -- tsx prisma/seed-moveek.ts"
   },
   "prisma": {
-    "seed": "tsx prisma/seed.ts"
+    "seed": "tsx prisma/seed.ts && tsx prisma/seed-moveek.ts"
   },
   "dependencies": {
     "@nestjs/common": "^11.0.0",
@@ -32,6 +33,7 @@
     "bcrypt": "^6.0.0",
     "class-transformer": "^0.5.1",
     "class-validator": "^0.14.1",
+    "nodemailer": "^11.0.1",
     "passport": "^0.7.0",
     "passport-google-oauth20": "^2.0.0",
     "passport-jwt": "^4.0.1",
@@ -49,6 +51,7 @@
     "@types/express": "^5.0.0",
     "@types/jest": "^29.5.14",
     "@types/node": "^20.17.0",
+    "@types/nodemailer": "^8.0.2",
     "@types/passport-google-oauth20": "^2.0.16",
     "@types/passport-jwt": "^4.0.1",
     "@types/passport-local": "^1.0.38",

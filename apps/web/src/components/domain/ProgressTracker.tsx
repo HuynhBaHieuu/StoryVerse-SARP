@@ -18,7 +18,7 @@ import { gsap, MOTION_OK, useGSAP } from '@/lib/motion';
 import { useIncrementProgress, useSetProgress } from '@/lib/queries';
 import { cn } from '@/lib/utils';
 
-/** The ribbon: every unit is a segment; passed = jade, current = lantern, ahead = fog. */
+/** The ribbon: every unit is a segment; passed = jade, current = ink, ahead = hairline. */
 export function ProgressTracker({ work }: { work: WorkDetail }) {
   const { user } = useAuth();
   const location = useLocation();
@@ -78,32 +78,22 @@ export function ProgressTracker({ work }: { work: WorkDetail }) {
     setProgress.mutate({ currentOrderIndex: orderIndex }, { onSuccess: done, onError: fail });
 
   return (
-    <section
-      ref={root}
-      aria-labelledby="progress-title"
-      className="rounded-md border bg-surface p-5 sm:p-6"
-    >
+    <section ref={root} aria-labelledby="progress-title" className="border-t border-line pt-7">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h2 id="progress-title" className="font-sans text-sm font-medium text-ink-muted">
+          <h2 id="progress-title" className="type-body text-ink-muted">
             {vi.progress.title}
           </h2>
-          <p
-            className="mt-1 font-display text-2xl font-semibold sm:text-3xl"
-            aria-live="polite"
-            data-testid="progress-label"
-          >
+          <p className="type-title mt-1.5" aria-live="polite" data-testid="progress-label">
             {current
               ? vi.progress.at(progress?.currentLabel ?? String(current))
               : vi.progress.notStarted}
           </p>
         </div>
-        <p className="font-display text-lg tabular-nums text-ink-muted">
-          {vi.progress.of(current, total)}
-        </p>
+        <p className="type-title tabular-nums text-ink-muted">{vi.progress.of(current, total)}</p>
       </div>
 
-      <div className="mt-5 flex h-3 items-stretch gap-[3px]" aria-hidden>
+      <div className="mt-6 flex h-3 items-stretch gap-[3px]" aria-hidden>
         {work.units.map((u) => (
           <button
             key={u.id}
@@ -116,15 +106,15 @@ export function ProgressTracker({ work }: { work: WorkDetail }) {
             className={cn(
               'min-w-0 flex-1 origin-bottom rounded-[2px] transition-colors enabled:cursor-pointer enabled:hover:opacity-80',
               u.orderIndex < current && 'bg-jade',
-              u.orderIndex === current && 'bg-lantern-soft shadow-[0_0_12px_var(--lantern-soft)]',
-              u.orderIndex > current && 'bg-surface-2',
+              u.orderIndex === current && 'bg-ink',
+              u.orderIndex > current && 'bg-line',
             )}
           />
         ))}
       </div>
 
       {user ? (
-        <div className="mt-5 flex flex-wrap items-center gap-3">
+        <div className="mt-6 flex flex-wrap items-center gap-3">
           <Button
             onClick={() => increment.mutate(undefined, { onSuccess: done, onError: fail })}
             disabled={busy || current >= total}
@@ -171,15 +161,15 @@ export function ProgressTracker({ work }: { work: WorkDetail }) {
               ))}
             </SelectContent>
           </Select>
-          {completed && <p className="basis-full text-sm text-jade">{vi.progress.completed}</p>}
+          {completed && <p className="type-body basis-full text-jade">{vi.progress.completed}</p>}
         </div>
       ) : (
-        <p className="mt-5 text-sm text-ink-muted">
+        <p className="type-body mt-6 text-ink-muted">
           {vi.progress.loginHint}{' '}
           <Link
             to="/dang-nhap"
             state={{ from: location.pathname }}
-            className="font-semibold text-lantern underline-offset-4 hover:underline"
+            className="text-ink underline-offset-4 hover:underline"
           >
             {vi.nav.login}
           </Link>

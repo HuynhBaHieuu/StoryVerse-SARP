@@ -63,23 +63,23 @@ function MapView({ map }: { map: AdaptationMap }) {
   return (
     <div ref={root} className="space-y-8">
       <div className="scrollbar-none overflow-x-auto pb-2">
-        <div className="relative min-w-[720px] space-y-3 rounded-md border bg-surface p-5 [--label:150px] sm:[--label:200px]">
+        <div className="relative min-w-[720px] space-y-3 border-y border-line py-6 [--label:150px] sm:[--label:200px]">
           {cont && (
             <div
               aria-hidden
-              className="pointer-events-none absolute bottom-3 top-3 z-10 w-0.5 bg-lantern shadow-[0_0_14px_var(--lantern)]"
+              className="pointer-events-none absolute bottom-3 top-3 z-10 w-0.5 bg-ink"
               style={{
                 left: `calc(36px + var(--label) + (100% - 56px - var(--label)) * ${cont.sourceOrderIndex / n})`,
               }}
             />
           )}
-          <Row label={<p className="text-sm font-semibold">{vi.adaptation.source}</p>}>
+          <Row label={<p className="type-body">{vi.adaptation.source}</p>}>
             <div className="absolute inset-0 flex gap-[2px]">
               {volumes.map((v) => (
                 <div
                   key={v.label}
                   data-seg
-                  className="flex items-center justify-center rounded-sm bg-surface-2 text-xs font-semibold"
+                  className="flex items-center justify-center bg-surface-2 text-xs font-bold"
                   style={{ flex: v.to - v.from + 1 }}
                 >
                   {v.label}
@@ -92,13 +92,9 @@ function MapView({ map }: { map: AdaptationMap }) {
               key={t.work.slug}
               label={
                 <Link to={`/tac-pham/${t.work.slug}`} className="group flex items-center gap-2.5">
-                  <Poster
-                    work={{ ...t.work, coverUrl: null }}
-                    showTitle={false}
-                    className="w-8 shrink-0"
-                  />
+                  <Poster work={t.work} showTitle={false} className="w-8 shrink-0" />
                   <span className="min-w-0">
-                    <span className="block truncate text-sm font-semibold group-hover:text-lantern">
+                    <span className="type-body block truncate group-hover:underline">
                       {vi.workTypes[t.work.type]}
                     </span>
                     <span className="block text-xs text-ink-muted">{t.year}</span>
@@ -112,7 +108,7 @@ function MapView({ map }: { map: AdaptationMap }) {
                   data-seg
                   title={`${s.unitFrom} – ${s.unitTo} ↔ ${map.source.unitLabels[s.sourceFrom - 1]} – ${map.source.unitLabels[s.sourceTo - 1]}`}
                   className={cn(
-                    'absolute inset-y-1 flex items-center overflow-hidden rounded-md border-2 border-surface px-2 text-xs font-semibold',
+                    'absolute inset-y-1 flex items-center overflow-hidden border-2 border-background px-2 text-xs font-bold',
                     TRACK_COLORS[t.work.type] ?? 'bg-surface-2',
                   )}
                   style={pos(s.sourceFrom, s.sourceTo)}
@@ -128,30 +124,28 @@ function MapView({ map }: { map: AdaptationMap }) {
       {cont && (
         <section
           data-continue
-          className="rounded-md border border-lantern/40 bg-lantern/8 p-5 sm:p-6"
+          className="border-t border-line pt-7"
           aria-labelledby="continue-title"
         >
-          <h3 id="continue-title" className="text-2xl font-bold text-lantern">
+          <h3 id="continue-title" className="type-title">
             {vi.adaptation.continue}
           </h3>
-          <p className="mt-2 text-ink-muted">{vi.adaptation.continueBody(cont.afterLabel)}</p>
-          <ul className="mt-4 grid gap-3 sm:grid-cols-3">
+          <p className="type-body mt-2 max-w-[640px] text-ink-muted">
+            {vi.adaptation.continueBody(cont.afterLabel)}
+          </p>
+          <ul className="mt-6 grid gap-6 sm:grid-cols-3">
             {cont.suggestions.map((s) => (
               <li key={s.work.slug}>
                 <Link
                   to={`/tac-pham/${s.work.slug}`}
-                  className="flex items-center gap-3 rounded-lg border bg-surface p-3 hover:border-lantern"
+                  className="group flex items-center gap-3 border-t border-line pt-4"
                 >
-                  <Poster
-                    work={{ ...s.work, coverUrl: null }}
-                    showTitle={false}
-                    className="w-10 shrink-0"
-                  />
+                  <Poster work={s.work} showTitle={false} className="w-10 shrink-0" />
                   <span>
                     <span className="block text-sm text-ink-muted">
                       {vi.workTypes[s.work.type]}
                     </span>
-                    <span className="block font-display text-lg font-bold">{s.startLabel}</span>
+                    <span className="type-title block group-hover:underline">{s.startLabel}</span>
                   </span>
                 </Link>
               </li>
@@ -166,18 +160,18 @@ function MapView({ map }: { map: AdaptationMap }) {
 export function AdaptationTab({ slug }: { slug: string }) {
   const { data, isLoading, isError, error, refetch } = useAdaptationMap(slug);
   return (
-    <div className="space-y-6 pt-6">
+    <div className="space-y-8">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 className="text-2xl font-bold">{vi.adaptation.title}</h2>
-          <p className="mt-1 text-sm text-ink-muted">{vi.adaptation.subtitle}</p>
+          <h2 className="type-title">{vi.adaptation.title}</h2>
+          <p className="type-body mt-2 max-w-[420px] text-ink-muted">{vi.adaptation.subtitle}</p>
         </div>
         <MockBadge />
       </div>
       {isError ? (
         <ErrorState error={error} onRetry={() => refetch()} />
       ) : isLoading ? (
-        <div className="h-72 animate-pulse rounded-md bg-surface-2" />
+        <div className="h-72 animate-pulse bg-surface-2" />
       ) : data ? (
         <MapView map={data} />
       ) : (

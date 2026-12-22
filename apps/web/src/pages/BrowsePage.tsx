@@ -3,6 +3,7 @@ import { LayoutGrid, Rows3, Search, SearchX } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { CONTAINER } from '@/components/layout/AppShell';
+import { PILL } from '@/components/layout/Sections';
 import { EmptyState, ErrorState } from '@/components/domain/States';
 import { WorkCard, WorkCardSkeleton } from '@/components/domain/WorkCard';
 import { WorkRow, WorkRowSkeleton } from '@/components/domain/WorkRow';
@@ -53,8 +54,7 @@ function FilterSelect({
 }
 
 /** Pill used by the type filter and the view switch (Draper's filter bar). */
-const pill =
-  'type-body inline-flex h-11 shrink-0 items-center gap-2 rounded-full border-[1.5px] border-line px-5 transition-colors duration-500 ease-(--ease-draper) hover:border-ink aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-background';
+const pill = PILL;
 
 export default function BrowsePage() {
   const [params, setParams] = useSearchParams();

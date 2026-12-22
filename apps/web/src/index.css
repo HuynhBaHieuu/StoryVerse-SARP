@@ -165,6 +165,129 @@
   }
 }
 
+/* Studio step titles and metrics. */
+@utility type-display {
+  font-size: 40px;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.055em;
+  @media (width >= 50.625rem) {
+    font-size: 64px;
+  }
+  @media (width >= 75rem) {
+    font-size: 88px;
+  }
+}
+@utility type-metric {
+  font-size: 56px;
+  font-weight: 700;
+  line-height: 0.9;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  @media (width >= 50.625rem) {
+    font-size: 80px;
+  }
+  @media (width >= 75rem) {
+    font-size: 104px;
+  }
+}
+
+/* Orbit (components/ui/orbit.tsx): a ring of cards around a giant word, built as CSS 3D slices. */
+.orbit-scene {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 0;
+  height: 0;
+  perspective-origin: 0 0;
+}
+.orbit-word {
+  position: absolute;
+  z-index: 0;
+  display: flex;
+  white-space: nowrap;
+  pointer-events: none;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.045em;
+}
+.orbit-word > span {
+  display: inline-block;
+  overflow: hidden;
+  padding: 0.08em 0 0.16em;
+  margin: -0.08em 0 -0.16em;
+}
+.orbit-word i {
+  display: inline-block;
+  font-style: normal;
+}
+.orbit-slice {
+  position: absolute;
+  transform-style: preserve-3d;
+  pointer-events: auto;
+  cursor: pointer;
+}
+.orbit-slice > b {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  backface-visibility: hidden;
+  opacity: 0;
+  transition:
+    filter 0.5s ease,
+    opacity 0.4s ease;
+}
+.orbit-slice.on > b {
+  opacity: 1;
+}
+.orbit-slice > b + b {
+  transform: rotateY(180deg);
+  filter: grayscale(1) brightness(0.5);
+}
+.orbit-slice.g > b:first-child {
+  filter: grayscale(1) brightness(0.45);
+}
+.orbit-card {
+  position: absolute;
+  top: 0;
+  font-weight: 700;
+}
+.orbit-card > i {
+  position: absolute;
+  inset: 0;
+}
+.orbit-card > span {
+  position: absolute;
+  left: 7%;
+  right: 7%;
+  letter-spacing: -0.04em;
+}
+.orbit-card > span:first-of-type {
+  top: 9%;
+  opacity: 0.8;
+}
+.orbit-card > span:last-of-type {
+  bottom: 9%;
+  font-size: 2.2em;
+  line-height: 1;
+  text-wrap: balance;
+}
+
+/* Marquee (Ticker): the track holds the items twice and slides one copy to the left, forever. */
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+.marquee {
+  display: flex;
+  width: max-content;
+  animation: marquee var(--marquee-duration, 40s) linear infinite;
+}
+.marquee:hover {
+  animation-play-state: paused;
+}
+
 /* Letter roll (see RollText): each letter slides up to reveal its copy when the link is hovered. */
 .roll {
   display: inline-flex;
