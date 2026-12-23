@@ -1,8 +1,10 @@
 import {
+  BadGatewayException,
   BadRequestException,
   ConflictException,
   Injectable,
   Logger,
+  NotImplementedException,
   UnauthorizedException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
@@ -11,6 +13,7 @@ import type { User } from '@prisma/client';
 import type { AuthResponse, AuthTokens } from '@storyverse/shared';
 import * as bcrypt from 'bcrypt';
 import { createHash, randomBytes } from 'node:crypto';
+import { parseCloudinaryUrl, uploadImage } from '../common/cloudinary';
 import { toUserDto } from '../common/mappers';
 import { PrismaService } from '../prisma/prisma.service';
 import type { RegisterDto } from './dto';
@@ -143,6 +146,28 @@ export class AuthService {
       data: { emailVerifiedAt: new Date() },
     });
     if (!count) throw new BadRequestException('Invalid or expired verification link');
+  }
+
+  /** Stores the image on Cloudinary as a 400×400 WebP (one per user, replaced on re-upload). */
+  async updateAvatar(userId: string, file: { buffer: Buffer; mimetype: string }) {
+    const cfg = parseCloudinaryUrl(this.config.get<string>('CLOUDINARY_URL'));
+    if (!cfg) throw new NotImplementedException('Image upload is not configured (CLOUDINARY_URL)');
+    if (!/^image\/(jpeg|png|webp|gif)$/.test(file.mimetype)) {
+      throw new BadRequestException('Avatar must be a JPEG, PNG, WebP or GIF image');
+    }
+    const url = await uploadImage(
+      cfg,
+      new Blob([new Uint8Array(file.buffer)], { type: file.mimetype }),
+      `storyverse/avatars/${userId}`,
+      { transformation: 'c_fill,g_face,w_400,h_400', format: 'webp' },
+    ).catch((e: Error & { status?: number }) => {
+      // 400: Cloudinary could not read it as an image. Anything else is on our side or theirs.
+      if (e.status === 400) throw new BadRequestException(`Invalid image: ${e.message}`);
+      this.log.error(`Cloudinary upload failed: ${e.message}`);
+      throw new BadGatewayException('Image upload failed');
+    });
+    const user = await this.prisma.user.update({ where: { id: userId }, data: { avatarUrl: url } });
+    return toUserDto(user);
   }
 
   /** Google profile (email verified by Google) → existing or new user, marked verified. */

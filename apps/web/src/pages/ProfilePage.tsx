@@ -1,7 +1,9 @@
 import type { DiaryEntry, UserDto, UserStats } from '@storyverse/shared';
-import { BookOpen, Clapperboard, Flame, MessageSquareText } from 'lucide-react';
-import { useRef } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
+import { BookOpen, Camera, Clapperboard, Flame, MessageSquareText } from 'lucide-react';
+import { useRef, useState, type ChangeEvent } from 'react';
 import { Link } from 'react-router-dom';
+import { toast } from 'sonner';
 import { CONTAINER } from '@/components/layout/AppShell';
 import { Bento, IconTile, SECTION, SectionHead, Words } from '@/components/layout/Sections';
 import { Poster, PosterWall } from '@/components/domain/Poster';
@@ -10,6 +12,7 @@ import { ErrorState, MockBadge } from '@/components/domain/States';
 import { UserAvatar } from '@/components/domain/UserAvatar';
 import { Button } from '@/components/ui/button';
 import { vi } from '@/i18n/vi';
+import { api } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { formatDate } from '@/lib/format';
 import { gsap, MOTION_OK, useAppear, useGSAP, useScrollReveal } from '@/lib/motion';
@@ -78,6 +81,62 @@ function GoalRing({
 }
 
 /** Draper's Studio hero: the member's name, a two-tone line about them, their recent works. */
+const MAX_AVATAR = 5 * 1024 * 1024;
+
+/** The avatar doubles as the upload button; the API stores the image on Cloudinary. */
+function AvatarUpload({ user }: { user: UserDto }) {
+  const qc = useQueryClient();
+  const [busy, setBusy] = useState(false);
+
+  const pick = async (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    if (file.size > MAX_AVATAR) return void toast.error(vi.profile.avatarTooBig);
+    setBusy(true);
+    try {
+      const form = new FormData();
+      form.append('file', file);
+      qc.setQueryData(['me'], await api.post<UserDto>('/me/avatar', form));
+      toast.success(vi.profile.avatarDone);
+    } catch {
+      toast.error(vi.profile.avatarFailed);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <label
+      title={vi.profile.avatarChange}
+      className={cn(
+        'group absolute bottom-5 left-5 cursor-pointer rounded-full focus-within:ring-2 focus-within:ring-ink',
+        busy && 'pointer-events-none',
+      )}
+    >
+      <input
+        type="file"
+        accept="image/jpeg,image/png,image/webp,image/gif"
+        className="sr-only"
+        onChange={pick}
+        disabled={busy}
+        aria-label={vi.profile.avatarChange}
+      />
+      <UserAvatar
+        name={user.displayName}
+        src={user.avatarUrl}
+        className={cn(
+          'size-20 text-2xl ring-4 ring-black transition-opacity tablet:size-28 tablet:text-3xl',
+          busy ? 'animate-pulse opacity-60' : 'group-hover:opacity-80',
+        )}
+      />
+      <span className="absolute -bottom-1 -right-1 grid size-8 place-items-center rounded-full bg-ink text-background ring-4 ring-black">
+        <Camera className="size-4" aria-hidden />
+      </span>
+    </label>
+  );
+}
+
 function Hero({ user, stats }: { user: UserDto; stats?: UserStats }) {
   const root = useRef<HTMLElement>(null);
   useAppear(root);
@@ -124,11 +183,7 @@ function Hero({ user, stats }: { user: UserDto; stats?: UserStats }) {
           className="relative aspect-[3/2] overflow-hidden bg-black desktop:w-[816px] desktop:shrink-0"
         >
           {works.length > 0 && <PosterWall works={works} />}
-          <UserAvatar
-            name={user.displayName}
-            src={user.avatarUrl}
-            className="absolute bottom-5 left-5 size-20 text-2xl ring-4 ring-black tablet:size-28 tablet:text-3xl"
-          />
+          <AvatarUpload user={user} />
         </div>
       </div>
     </section>

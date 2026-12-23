@@ -15,7 +15,8 @@
     "db:migrate:dev": "pnpm prisma migrate dev",
     "db:seed": "pnpm prisma db seed",
     "db:reset": "pnpm prisma migrate reset --force",
-    "db:seed:moveek": "dotenv -e ../../.env -- tsx prisma/seed-moveek.ts"
+    "db:seed:moveek": "dotenv -e ../../.env -- tsx prisma/seed-moveek.ts",
+    "db:images": "dotenv -e ../../.env -- tsx prisma/upload-images.ts"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts && tsx prisma/seed-moveek.ts"

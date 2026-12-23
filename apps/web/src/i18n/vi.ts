@@ -300,6 +300,10 @@ export const vi = {
   },
   profile: {
     title: 'Hồ sơ',
+    avatarChange: 'Đổi ảnh đại diện',
+    avatarDone: 'Đã cập nhật ảnh đại diện.',
+    avatarFailed: 'Không tải được ảnh lên. Hãy thử ảnh khác.',
+    avatarTooBig: 'Ảnh tối đa 5 MB.',
     joined: (d: string) => `Tham gia ${d}`,
     stats: {
       reviews: 'Review đã viết',
