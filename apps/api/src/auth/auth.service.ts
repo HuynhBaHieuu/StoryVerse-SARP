@@ -175,10 +175,19 @@ export class AuthService {
     email = email.trim().toLowerCase();
     const existing = await this.prisma.user.findFirst({ where: { OR: [{ googleId }, { email }] } });
     if (existing) {
-      return this.prisma.user.update({
+      // An unverified password account may have been registered by someone else with this
+      // address: Google proves who owns the email, so their password and sessions must go.
+      const squatted = !existing.emailVerifiedAt && !!existing.passwordHash;
+      const user = await this.prisma.user.update({
         where: { id: existing.id },
-        data: { googleId, emailVerifiedAt: existing.emailVerifiedAt ?? new Date() },
+        data: {
+          googleId,
+          emailVerifiedAt: existing.emailVerifiedAt ?? new Date(),
+          ...(squatted && { passwordHash: null, displayName }),
+        },
       });
+      if (squatted) await this.revokeAll(existing.id);
+      return user;
     }
     return this.prisma.user.create({
       data: { googleId, email, displayName, avatarUrl, emailVerifiedAt: new Date() },

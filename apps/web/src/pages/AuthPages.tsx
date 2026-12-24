@@ -202,11 +202,14 @@ export function LoginPage() {
       const u = await login(values);
       toast.success(vi.auth.welcome(u.displayName)); // <Navigate> above redirects once `user` is set
     } catch (e) {
+      const status = e instanceof ApiError ? e.status : 0;
       form.setError('root', {
         message:
-          e instanceof ApiError && e.status === 401
+          status === 401
             ? vi.errors.invalidCredentials
-            : vi.errors.network,
+            : status === 429
+              ? vi.errors.tooManyAttempts
+              : vi.errors.network,
       });
     }
   });
@@ -286,7 +289,13 @@ export function RegisterPage() {
     } catch (e) {
       if (e instanceof ApiError && e.status === 409)
         form.setError('email', { message: 'emailTaken' });
-      else form.setError('root', { message: vi.errors.network });
+      else
+        form.setError('root', {
+          message:
+            e instanceof ApiError && e.status === 429
+              ? vi.errors.tooManyAttempts
+              : vi.errors.network,
+        });
     }
   });
 

@@ -87,6 +87,7 @@ export const vi = {
     progress_empty: 'Chọn một mốc tiến độ',
     invalidCredentials: 'Email hoặc mật khẩu chưa đúng',
     emailTaken: 'Email này đã có tài khoản. Hãy đăng nhập.',
+    tooManyAttempts: 'Bạn thử quá nhiều lần. Đợi vài phút rồi thử lại.',
   } as Record<string, string>,
   home: {
     tagline: 'Theo dõi, chấm điểm và bàn luận phim, anime, sách mà không sợ bị spoil.',
