@@ -12,6 +12,7 @@ import {
   WideCard,
   workHref,
 } from '@/components/media/Cards';
+import { Poster } from '@/components/domain/Poster';
 import { Hero, HeroSkeleton } from '@/components/media/Hero';
 import { LandscapeCard, PreviewProvider } from '@/components/media/Preview';
 import { Button } from '@/components/ui/button';
@@ -58,6 +59,56 @@ function ContinueRail({ mode }: { mode: Mode }) {
       <section className="gutter space-y-4">
         <SectionHeader title={t.home.continue[mode]} />
         <p className="panel t-meta p-5">{t.home.continueEmpty[mode]}</p>
+      </section>
+    );
+  }
+  if (mode === 'book') {
+    return (
+      <section className="gutter space-y-4">
+        <SectionHeader title={t.home.continue.book} to="/thu-vien" />
+        <ul className="grid gap-4 [grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr))]">
+          {items.slice(0, 3).map(({ work, progress }) => {
+            const ratio = progress.totalUnits
+              ? Math.min(1, progress.currentOrderIndex / progress.totalUnits)
+              : 0;
+            return (
+              <li key={work.id}>
+                <Link
+                  to={`/tac-pham/${work.slug}`}
+                  className="group/card panel card-lift flex items-center gap-5 p-4 sm:p-5"
+                >
+                  <Poster
+                    work={work}
+                    className="w-[92px] shrink-0 rounded-md shadow-[0_18px_30px_-14px_rgb(0_0_0/0.9)] sm:w-[108px]"
+                  />
+                  <div className="min-w-0 flex-1">
+                    <p className="text-xs font-semibold text-lantern-soft">
+                      {progress.currentLabel
+                        ? vi.progress.at(progress.currentLabel)
+                        : vi.progress.notStarted}
+                    </p>
+                    <h3 className="t-section mt-1 line-clamp-2">{work.title}</h3>
+                    <p className="t-meta mt-1">
+                      {t.card.progress(progress.currentOrderIndex, progress.totalUnits)}{' '}
+                      {vi.unitWord[work.type]} · {timeAgo(progress.updatedAt)}
+                    </p>
+                    <div className="mt-4 flex items-center gap-4">
+                      <div className="h-1.5 max-w-[420px] flex-1 overflow-hidden rounded-full bg-white/12">
+                        <div
+                          className="h-full rounded-full bg-linear-to-r from-lantern-soft to-mode"
+                          style={{ width: `${Math.round(ratio * 100)}%` }}
+                        />
+                      </div>
+                      <span className="shrink-0 rounded-full bg-white px-4 py-1.5 text-sm font-semibold text-[#120e20] transition-transform group-hover/card:scale-[1.04]">
+                        {t.card.continue.book}
+                      </span>
+                    </div>
+                  </div>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
       </section>
     );
   }
@@ -237,18 +288,20 @@ function ShelfEntry() {
   );
 }
 
-const TYPE_RAILS: Record<Mode, [WorkType, string][]> = {
+const TYPE_RAILS: Record<Mode, [WorkType[], string][]> = {
   movie: [
-    ['MOVIE', t.home.movies],
-    ['SERIES', t.home.series],
-    ['ANIME', t.home.anime],
+    [['MOVIE'], t.home.movies],
+    [['SERIES'], t.home.series],
+    [['ANIME'], t.home.anime],
   ],
+  // Prose is one shelf: light novels and books together fill a row, apart they leave it half empty.
   book: [
-    ['MANGA', t.home.manga],
-    ['LIGHT_NOVEL', t.home.lightNovel],
-    ['BOOK', t.home.books],
+    [['MANGA'], t.home.manga],
+    [['BOOK', 'LIGHT_NOVEL'], t.home.prose],
   ],
 };
+
+const isPublished = (w: WorkSummary) => !!w.coverUrl && !w.coverUrl.startsWith('/covers/');
 
 /** The application home ("Trang chủ"): one page, two characters, driven by the active space. */
 export default function AppHomePage() {
@@ -263,6 +316,10 @@ export default function AppHomePage() {
     .filter((w) => w.backdropUrl)
     .sort((a, b) => Number(!!trailerOf(b)) - Number(!!trailerOf(a)))
     .slice(0, 5);
+  // Featured stories: published covers first, then the rest, enough to fill the fan.
+  const bookFeature = [...works]
+    .sort((a, b) => Number(isPublished(b)) - Number(isPublished(a)))
+    .slice(0, 8);
   // Films are landscape cards that open a trailer preview; stories stay as covers.
   const card = (w: WorkSummary, rank?: number) =>
     mode === 'movie' ? (
@@ -272,13 +329,13 @@ export default function AppHomePage() {
     );
 
   // One rail per medium. Films that have a trailer come first, so the preview has something to play.
-  const typeRail = ([type, title]: [WorkType, string]) => {
+  const typeRail = ([types, title]: [WorkType[], string]) => {
     const list = works
-      .filter((w) => w.type === type)
+      .filter((w) => types.includes(w.type))
       .sort((a, b) => Number(!!trailerOf(b)) - Number(!!trailerOf(a)));
     if (!popular.isLoading && !list.length) return null;
     return (
-      <Rail key={type} title={title}>
+      <Rail key={title} title={title}>
         {popular.isLoading ? skeletons() : list.slice(0, 14).map((w) => card(w))}
       </Rail>
     );
@@ -293,7 +350,10 @@ export default function AppHomePage() {
         {popular.isLoading ? (
           <HeroSkeleton />
         ) : (
-          <Hero works={heroWorks.length ? heroWorks : works.slice(0, 5)} mode={mode} />
+          <Hero
+            works={mode === 'book' ? bookFeature : heroWorks.length ? heroWorks : works.slice(0, 5)}
+            mode={mode}
+          />
         )}
         <ContinueRail mode={mode} />
         {mode === 'movie' && typeRail(TYPE_RAILS.movie[0]!)}

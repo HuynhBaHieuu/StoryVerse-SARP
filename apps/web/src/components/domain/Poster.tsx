@@ -12,6 +12,7 @@ interface PosterProps {
 /** Cover image, or a generated one-sheet when the work has none. */
 export function Poster({ work, className, showTitle = true }: PosterProps) {
   const base = 'relative aspect-[2/3] overflow-hidden';
+  if (work.coverUrl && isPlainPhoto(work)) return <BookCover work={work} className={className} />;
   if (work.coverUrl) {
     return (
       <img
@@ -40,6 +41,104 @@ export function Poster({ work, className, showTitle = true }: PosterProps) {
           </span>
         </>
       )}
+    </div>
+  );
+}
+
+const BOOKISH: WorkType[] = ['MANGA', 'LIGHT_NOVEL', 'BOOK'];
+/** The sample stories ship a bare photo as their cover; real covers carry their own lettering. */
+const isPlainPhoto = (work: PosterProps['work']) =>
+  BOOKISH.includes(work.type) && !!work.coverUrl?.startsWith('/covers/');
+
+/**
+ * A designed cover for a story whose only art is a photo: the photo becomes the illustration and
+ * the title is set over it, in a layout that follows the medium (a framed plate for a book, a
+ * full-bleed jacket for a light novel, a loud banner for manga). A spine shadow and a sheen make
+ * it sit like a printed object rather than a thumbnail.
+ */
+function BookCover({ work, className }: Pick<PosterProps, 'work' | 'className'>) {
+  const p = posterPalette(work.slug);
+  const label = vi.workTypes[work.type];
+  const finish = (
+    <>
+      <span className="pointer-events-none absolute inset-y-0 left-0 w-[7%] bg-linear-to-r from-black/55 via-black/10 to-transparent" />
+      <span className="pointer-events-none absolute inset-y-0 left-[3.5%] w-px bg-white/20" />
+      <span className="pointer-events-none absolute inset-0 bg-[linear-gradient(115deg,rgb(255_255_255/0.14),transparent_28%,transparent_72%,rgb(0_0_0/0.22))]" />
+    </>
+  );
+  const root = cn('relative aspect-[2/3] overflow-hidden @container select-none', className);
+  const img = (cls: string) => (
+    <img src={work.coverUrl!} alt="" loading="lazy" decoding="async" className={cls} />
+  );
+
+  if (work.type === 'BOOK')
+    return (
+      <div role="img" aria-label={work.title} className={root} style={{ background: p.ink }}>
+        <div className="absolute inset-x-[9%] top-[8%] h-[52%] overflow-hidden">
+          {img('size-full object-cover saturate-[0.85]')}
+          <span className="absolute inset-0" style={{ background: p.base, opacity: 0.18 }} />
+        </div>
+        <span
+          className="absolute inset-x-[9%] top-[64%] h-px"
+          style={{ background: p.base, opacity: 0.5 }}
+        />
+        <span
+          className="absolute inset-x-[9%] top-[67%] font-serif text-[12.5cqw] font-semibold leading-[1.08] tracking-[-0.02em] text-balance"
+          style={{ color: p.base }}
+        >
+          {work.title}
+        </span>
+        <span
+          className="absolute bottom-[5.5%] left-[9%] text-[5cqw] font-semibold uppercase tracking-[0.18em]"
+          style={{ color: p.shape }}
+        >
+          {label}
+        </span>
+        {finish}
+      </div>
+    );
+
+  if (work.type === 'MANGA')
+    return (
+      <div role="img" aria-label={work.title} className={root} style={{ background: p.base }}>
+        {img('absolute inset-0 size-full object-cover contrast-[1.15] saturate-[1.25]')}
+        <span className="absolute inset-0 bg-linear-to-t from-black/85 via-black/10 to-black/35" />
+        <span
+          className="absolute left-0 top-[6%] px-[7%] py-[1.6%] text-[6cqw] font-extrabold uppercase tracking-[0.14em] text-white"
+          style={{ background: p.shape }}
+        >
+          {label}
+        </span>
+        <span className="absolute inset-x-[8%] bottom-[7%] font-display text-[15.5cqw] font-black uppercase leading-[0.98] tracking-[-0.03em] text-white text-balance [text-shadow:0.5cqw_0.5cqw_0_rgb(0_0_0/0.85)]">
+          {work.title}
+        </span>
+        <span
+          className="absolute inset-x-[8%] bottom-[4%] h-[0.9cqw]"
+          style={{ background: p.shape }}
+        />
+        {finish}
+      </div>
+    );
+
+  return (
+    <div role="img" aria-label={work.title} className={root} style={{ background: p.base }}>
+      {img('absolute inset-0 size-full object-cover')}
+      <span
+        className="absolute inset-0 mix-blend-multiply"
+        style={{ background: `linear-gradient(180deg, transparent 20%, ${p.base})` }}
+      />
+      <span className="absolute inset-0 bg-linear-to-t from-black/80 via-transparent to-black/30" />
+      <span className="absolute right-[7%] top-[5%] rounded-full border border-white/60 px-[4%] py-[1%] text-[4.8cqw] font-semibold uppercase tracking-[0.14em] text-white">
+        {label}
+      </span>
+      <span className="absolute inset-x-[9%] bottom-[8%] font-display text-[13cqw] font-bold leading-[1.06] tracking-[-0.03em] text-white text-balance">
+        {work.title}
+      </span>
+      <span
+        className="absolute bottom-[4.5%] left-[9%] h-[0.8cqw] w-[22%]"
+        style={{ background: p.ink }}
+      />
+      {finish}
     </div>
   );
 }

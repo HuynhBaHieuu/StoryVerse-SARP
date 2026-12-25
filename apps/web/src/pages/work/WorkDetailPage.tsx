@@ -290,7 +290,16 @@ function Hero({
       >
         <div className="absolute inset-0 bg-[#090811]" />
         <div className="absolute inset-0 mask-hero opacity-90">
-          <WorkBackdrop work={work} className="animate-[kenburns_14s_ease-out_both]" />
+          {work.backdropUrl || !work.coverUrl ? (
+            <WorkBackdrop work={work} className="animate-[kenburns_14s_ease-out_both]" />
+          ) : (
+            // Cover only: a wash of its colours, since the cover itself already stands beside the title.
+            <img
+              src={work.coverUrl}
+              alt=""
+              className="absolute inset-0 size-full scale-125 object-cover opacity-70 blur-3xl saturate-150"
+            />
+          )}
         </div>
         <div className="absolute inset-0 bg-linear-to-r from-[#090811]/90 via-[#090811]/55 to-[#090811]/10" />
       </div>

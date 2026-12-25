@@ -209,6 +209,7 @@ export const home = {
   manga: 'Manga nổi bật',
   lightNovel: 'Light novel nổi bật',
   books: 'Sách nổi bật',
+  prose: 'Truyện chữ nổi bật',
   newUnits: 'Mới cập nhật',
   newUnitsHint: {
     movie: 'Tập mới ra trong tuần',
