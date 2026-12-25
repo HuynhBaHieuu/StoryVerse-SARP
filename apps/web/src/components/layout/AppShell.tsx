@@ -1,31 +1,15 @@
-import {
-  BookMarked,
-  LayoutDashboard,
-  Library,
-  LogOut,
-  Moon,
-  Search,
-  Sun,
-  User,
-} from 'lucide-react';
+import { Compass, Home, Library, MessageCircle, Search, Users } from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
-import { Fragment, useEffect, useRef, useState } from 'react';
-import { Link, NavLink, Outlet, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+import { Fragment, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { Link, NavLink, Outlet, useLocation, useSearchParams } from 'react-router-dom';
 import { toast } from 'sonner';
-import { UserAvatar } from '@/components/domain/UserAvatar';
 import { Button } from '@/components/ui/button';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
 import { Arrow, RollLink, RollText } from '@/components/ui/roll-text';
+import * as t from '@/i18n/app';
 import { vi } from '@/i18n/vi';
 import { api } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
+import { useMode } from '@/lib/mode';
 import {
   gsap,
   MOTION_OK,
@@ -34,192 +18,240 @@ import {
   useGSAP,
   useSmoothScroll,
 } from '@/lib/motion';
-import { useTheme } from '@/lib/theme';
 import { cn } from '@/lib/utils';
+import { Cosmos, type CosmosLook } from './Cosmos';
 import { Logo } from './Logo';
+import { MessagesPanel } from './MessagesPanel';
+import { ModeSwitcher } from './ModeSwitcher';
 import { NotificationsMenu } from './NotificationsMenu';
+import { SearchOverlay } from './SearchOverlay';
+import { UserMenu } from './UserMenu';
 
-/** Page gutter of the Draper layout: 20px on phones, 40px from tablet up, 1440px wide at most. */
+/** Gutter of the introduction page (Draper layout): 20px phones, 40px from tablet, 1440px at most. */
 export const CONTAINER = 'mx-auto w-full max-w-[1440px] px-5 tablet:px-10';
 
 const NAV = [
-  { to: '/kham-pha', label: vi.nav.browse },
-  { to: '/bang-tin', label: vi.nav.feed },
-  { to: '/thu-vien', label: vi.nav.library },
-  { to: '/premium', label: vi.nav.premium },
+  { to: '/trang-chu', label: t.nav.home, icon: Home },
+  { to: '/kham-pha', label: t.nav.discover, icon: Compass },
+  { to: '/thu-vien', label: t.nav.library, icon: Library },
+  { to: '/cong-dong', label: t.nav.community, icon: Users },
 ];
 
-function ThemeToggle({ className }: { className?: string }) {
-  const { theme, toggle } = useTheme();
-  return (
-    <Button
-      variant="ghost"
-      size="icon"
-      onClick={toggle}
-      className={className}
-      aria-label={theme === 'dark' ? vi.nav.toLight : vi.nav.toDark}
-    >
-      {theme === 'dark' ? <Sun /> : <Moon />}
-    </Button>
-  );
+/** Which nebula a route sits on. Detail and discovery follow the active space. */
+function lookFor(pathname: string, mode: CosmosLook): CosmosLook {
+  if (pathname === '/') return 'intro';
+  if (/^\/(trang-chu|kham-pha|tac-pham)/.test(pathname)) return mode;
+  if (pathname.startsWith('/tu-sach')) return 'book';
+  return 'app';
 }
 
-function UserMenu() {
-  const { user, logout } = useAuth();
-  const navigate = useNavigate();
-  if (!user) return null;
-  return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <button
-          type="button"
-          className="rounded-full"
-          aria-label={vi.nav.account}
-          data-testid="user-menu"
-        >
-          <UserAvatar name={user.displayName} src={user.avatarUrl} />
-        </button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-56">
-        <DropdownMenuLabel className="font-normal">
-          <span className="block font-semibold">{user.displayName}</span>
-          <span className="block truncate text-xs text-ink-muted">{user.email}</span>
-        </DropdownMenuLabel>
-        <DropdownMenuSeparator />
-        <DropdownMenuItem onSelect={() => navigate('/ho-so')}>
-          <User /> {vi.nav.profile}
-        </DropdownMenuItem>
-        <DropdownMenuItem onSelect={() => navigate('/thu-vien')}>
-          <Library /> {vi.nav.library}
-        </DropdownMenuItem>
-        <DropdownMenuItem onSelect={() => navigate('/doc/nguoi-gac-hai-dang')}>
-          <BookMarked /> {vi.nav.reader}
-        </DropdownMenuItem>
-        {user.role === 'ADMIN' && (
-          <DropdownMenuItem onSelect={() => navigate('/admin')}>
-            <LayoutDashboard /> {vi.nav.admin}
-          </DropdownMenuItem>
-        )}
-        <DropdownMenuSeparator />
-        <DropdownMenuItem
-          onSelect={() => {
-            logout();
-            toast(vi.auth.loggedOut);
-            navigate('/');
-          }}
-        >
-          <LogOut /> {vi.nav.logout}
-        </DropdownMenuItem>
-      </DropdownMenuContent>
-    </DropdownMenu>
-  );
-}
-
-const navLink =
-  'type-body relative rounded-sm after:absolute after:inset-x-0 after:-bottom-0.5 after:h-[1.5px] after:origin-left after:scale-x-0 after:bg-current after:transition-transform after:duration-500 after:ease-(--ease-draper) aria-[current=page]:after:scale-x-100';
-
-function Header() {
-  const { user } = useAuth();
+function DesktopNav() {
   const { pathname } = useLocation();
-  const [open, setOpen] = useState(false);
+  const list = useRef<HTMLUListElement>(null);
+  const [bar, setBar] = useState<{ x: number; w: number } | null>(null);
 
-  useEffect(() => setOpen(false), [pathname]);
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [open]);
+  // The indicator slides to the active link; it is measured, so it follows any label width.
+  useLayoutEffect(() => {
+    const measure = () => {
+      const el = list.current?.querySelector<HTMLElement>('[aria-current="page"]');
+      setBar(el ? { x: el.offsetLeft, w: el.offsetWidth } : null);
+    };
+    measure();
+    window.addEventListener('resize', measure);
+    void document.fonts?.ready.then(measure);
+    return () => window.removeEventListener('resize', measure);
+  }, [pathname]);
 
   return (
-    <header className="relative z-40 bg-background">
-      <div
-        className={cn(
-          CONTAINER,
-          'grid h-16 grid-cols-[1fr_auto] items-center gap-4 tablet:h-[72px] tablet:grid-cols-[1fr_auto_1fr]',
-        )}
-      >
-        <Logo />
-        <nav aria-label={vi.nav.mainLabel} className="hidden tablet:block">
-          <ul className="flex items-center gap-1.5">
-            {NAV.map((n, i) => (
-              <li key={n.to} className="flex">
-                <NavLink to={n.to} className={navLink}>
-                  <RollText>{n.label}</RollText>
-                </NavLink>
-                {i < NAV.length - 1 && (
-                  <span aria-hidden className="type-body">
-                    ,
-                  </span>
-                )}
-              </li>
-            ))}
-          </ul>
-        </nav>
-        <div className="flex items-center justify-self-end gap-1">
-          <Button variant="ghost" size="icon" asChild className="hidden tablet:inline-flex">
-            <Link to="/kham-pha" aria-label={vi.nav.search}>
-              <Search />
-            </Link>
+    <nav aria-label={vi.nav.mainLabel} className="hidden min-w-0 tablet:block">
+      <ul ref={list} className="relative flex items-center">
+        {NAV.map((n) => (
+          <li key={n.to}>
+            <NavLink
+              to={n.to}
+              className="block whitespace-nowrap rounded-lg px-3 py-2 text-sm font-medium text-ink-muted transition-colors duration-200 hover:text-ink aria-[current=page]:text-ink desktop:px-3.5"
+            >
+              {n.label}
+            </NavLink>
+          </li>
+        ))}
+        <span
+          aria-hidden
+          className={cn(
+            'pointer-events-none absolute -bottom-[13px] left-0 h-0.5 rounded-full bg-linear-to-r from-lantern-soft to-mode transition-[transform,width,opacity] duration-[350ms] ease-(--ease-out)',
+            bar ? 'opacity-100' : 'opacity-0',
+          )}
+          style={bar ? { width: bar.w - 24, transform: `translateX(${bar.x + 12}px)` } : undefined}
+        />
+      </ul>
+    </nav>
+  );
+}
+
+function MobileNav() {
+  return (
+    <nav
+      aria-label={vi.nav.mainLabel}
+      className="glass fixed inset-x-0 bottom-0 z-40 rounded-none border-x-0 border-b-0 pb-[env(safe-area-inset-bottom)] tablet:hidden"
+    >
+      <ul className="grid grid-cols-4">
+        {NAV.map(({ to, label, icon: Icon }) => (
+          <li key={to}>
+            <NavLink
+              to={to}
+              className="group/tab flex h-[58px] flex-col items-center justify-center gap-1 text-[11px] font-medium text-ink-muted transition-colors aria-[current=page]:text-ink"
+            >
+              <span className="relative grid h-7 w-12 place-items-center rounded-full transition-colors duration-300 group-aria-[current=page]/tab:bg-mode-soft">
+                <Icon className="size-[18px] group-aria-[current=page]/tab:text-mode" aria-hidden />
+              </span>
+              <span className="max-w-full truncate px-1">
+                {to === '/thu-vien' ? vi.nav.library : label}
+              </span>
+            </NavLink>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
+}
+
+function Header({ onSearch, onMessages }: { onSearch: () => void; onMessages: () => void }) {
+  const { user } = useAuth();
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const on = () => setScrolled(window.scrollY > 12);
+    on();
+    window.addEventListener('scroll', on, { passive: true });
+    return () => window.removeEventListener('scroll', on);
+  }, []);
+
+  return (
+    <header
+      data-scrolled={scrolled}
+      className="sticky top-0 z-40 border-b border-transparent transition-[background-color,border-color,backdrop-filter] duration-300 data-[scrolled=true]:border-line data-[scrolled=true]:bg-[#0c0a17]/72 data-[scrolled=true]:backdrop-blur-xl data-[scrolled=true]:backdrop-saturate-150"
+    >
+      <div className="gutter flex h-16 items-center gap-2 desktop:gap-6">
+        <Logo className="mr-1 desktop:mr-2" />
+        <DesktopNav />
+        <div className="ml-auto flex items-center gap-0.5 sm:gap-1">
+          <Button
+            variant="ghost"
+            size="icon"
+            className="rounded-full"
+            onClick={onSearch}
+            aria-label={t.nav.search}
+            aria-keyshortcuts="Control+K"
+            data-testid="open-search"
+          >
+            <Search className="size-[18px]!" />
           </Button>
-          <ThemeToggle className="hidden tablet:inline-flex" />
+          {user && (
+            <Button
+              variant="ghost"
+              size="icon"
+              className="hidden rounded-full tablet:inline-flex"
+              onClick={onMessages}
+              aria-label={t.nav.messages}
+              data-testid="open-messages"
+            >
+              <MessageCircle className="size-[18px]!" />
+            </Button>
+          )}
           {user && <NotificationsMenu />}
+          <ModeSwitcher className="ml-1.5" />
           {user ? (
-            <span className="ml-1">
-              <UserMenu />
+            <span className="ml-1.5 flex">
+              <UserMenu onMessages={onMessages} />
             </span>
           ) : (
-            <span className="ml-3 hidden items-center gap-5 tablet:flex">
-              <RollLink to="/dang-nhap" label={vi.nav.login} />
-              <RollLink to="/dang-ky" label={vi.nav.register} arrow />
+            <span className="ml-1.5 flex items-center gap-1.5">
+              <Button asChild variant="ghost" className="hidden sm:inline-flex">
+                <Link to="/dang-nhap">{t.nav.login}</Link>
+              </Button>
+              <Button asChild className="max-sm:px-3">
+                <Link to="/dang-ky">{t.nav.register}</Link>
+              </Button>
             </span>
           )}
-          <button
-            type="button"
-            aria-expanded={open}
-            aria-controls="mobile-menu"
-            onClick={() => setOpen((o) => !o)}
-            className="type-body ml-3 h-11 rounded-sm tablet:hidden"
-          >
-            {open ? vi.common.close : vi.nav.menu}
-          </button>
         </div>
       </div>
-      {open && (
-        <div
-          id="mobile-menu"
-          className="absolute inset-x-0 top-full bg-background pb-6 animate-in fade-in slide-in-from-top-2 duration-300 tablet:hidden"
-        >
-          <nav aria-label={vi.nav.mainLabel} className={CONTAINER}>
-            <ul className="flex flex-col gap-2.5">
-              {NAV.map((n) => (
-                <li key={n.to}>
-                  <NavLink to={n.to} className={navLink}>
-                    <RollText>{n.label}</RollText>
-                  </NavLink>
-                </li>
-              ))}
-            </ul>
-            <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2">
-              {!user && <RollLink to="/dang-nhap" label={vi.nav.login} />}
-              {!user && <RollLink to="/dang-ky" label={vi.nav.register} arrow />}
-              <span className="-ml-3 flex">
-                <Button variant="ghost" size="icon" asChild>
-                  <Link to="/kham-pha" aria-label={vi.nav.search}>
-                    <Search />
-                  </Link>
-                </Button>
-                <ThemeToggle />
-              </span>
-            </div>
-          </nav>
-        </div>
-      )}
     </header>
   );
 }
 
-function Footer() {
+/** Compact footer of the application pages. */
+function AppFooter() {
+  const { user } = useAuth();
+  const groups: { label: string; links: [string, string][] }[] = [
+    {
+      label: t.nav.footer.explore,
+      links: [
+        [t.nav.home, '/trang-chu'],
+        [t.nav.discover, '/kham-pha'],
+        [t.nav.community, '/cong-dong'],
+      ],
+    },
+    {
+      label: t.nav.footer.account,
+      links: user
+        ? [
+            [t.nav.library, '/thu-vien'],
+            [t.nav.profile, '/ho-so'],
+            [t.nav.settings, '/cai-dat'],
+          ]
+        : [
+            [t.nav.login, '/dang-nhap'],
+            [t.nav.register, '/dang-ky'],
+          ],
+    },
+    {
+      label: t.nav.footer.more,
+      links: [
+        [t.nav.footer.introPage, '/'],
+        [t.nav.premium, '/premium'],
+        [t.nav.footer.guidelines, '/quy-tac'],
+      ],
+    },
+  ];
+  return (
+    <footer className="mt-20 border-t border-line bg-[#07060d]/55 backdrop-blur-sm tablet:mt-28">
+      <div className="gutter grid gap-10 py-10 tablet:grid-cols-[1.4fr_2fr] tablet:py-12">
+        <div className="max-w-sm space-y-3">
+          <Logo />
+          <p className="text-sm text-ink-muted">{t.nav.footer.about}</p>
+        </div>
+        <nav aria-label={vi.footer.nav} className="grid grid-cols-2 gap-8 sm:grid-cols-3">
+          {groups.map((g) => (
+            <div key={g.label}>
+              <h2 className="text-xs font-semibold uppercase tracking-[0.08em] text-ink-faint">
+                {g.label}
+              </h2>
+              <ul className="mt-3 space-y-2">
+                {g.links.map(([label, to]) => (
+                  <li key={to}>
+                    <Link
+                      to={to}
+                      className="rounded text-sm text-ink-muted transition-colors hover:text-ink"
+                    >
+                      {label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </nav>
+      </div>
+      <div className="gutter flex flex-col gap-1 border-t border-line py-5 text-xs text-ink-faint sm:flex-row sm:justify-between max-tablet:pb-[calc(1.25rem+58px+env(safe-area-inset-bottom))]">
+        <span>{t.nav.footer.rights(new Date().getFullYear())}</span>
+        <span>{vi.footer.imagery}</span>
+      </div>
+    </footer>
+  );
+}
+
+/** The introduction page's large editorial footer (the teammate's Draper design). */
+function IntroFooter() {
   const { user } = useAuth();
   const root = useRef<HTMLElement>(null);
 
@@ -258,6 +290,7 @@ function Footer() {
     {
       label: vi.footer.product,
       links: [
+        [t.nav.home, '/trang-chu'],
         [vi.nav.browse, '/kham-pha'],
         [vi.nav.premium, '/premium'],
         [vi.footer.status, '/bao-tri'],
@@ -266,7 +299,7 @@ function Footer() {
     {
       label: vi.footer.community,
       links: [
-        [vi.nav.feed, '/bang-tin'],
+        [t.nav.community, '/cong-dong'],
         [vi.footer.guidelines, '/quy-tac'],
       ],
     },
@@ -361,10 +394,29 @@ function Footer() {
 
 export function AppShell() {
   const { pathname } = useLocation();
+  const { mode } = useMode();
   const main = useRef<HTMLElement>(null);
+  const [searching, setSearching] = useState(false);
+  const [messaging, setMessaging] = useState(false);
+  const intro = pathname === '/';
   useSmoothScroll();
 
-  // Page transition: a short fade/rise on every route change.
+  // Ctrl/⌘+K and "/" open the search from anywhere outside a text field.
+  useEffect(() => {
+    const on = (e: KeyboardEvent) => {
+      const typing = (e.target as HTMLElement | null)?.closest(
+        'input, textarea, select, [contenteditable]',
+      );
+      if ((e.key === 'k' && (e.ctrlKey || e.metaKey)) || (e.key === '/' && !typing)) {
+        e.preventDefault();
+        setSearching(true);
+      }
+    };
+    window.addEventListener('keydown', on);
+    return () => window.removeEventListener('keydown', on);
+  }, []);
+
+  // Page transition: the old page is already gone, the new one fades and rises in.
   useGSAP(
     () => {
       scrollToTop();
@@ -372,13 +424,34 @@ export function AppShell() {
       mm.add(MOTION_OK, () => {
         gsap.fromTo(
           main.current,
-          { opacity: 0, y: 8 },
-          { opacity: 1, y: 0, duration: 0.25, ease: 'power2.out', clearProps: 'transform' },
+          { opacity: 0, y: 10 },
+          { opacity: 1, y: 0, duration: 0.32, ease: 'power2.out', clearProps: 'transform,opacity' },
         );
       });
       return () => mm.revert();
     },
     { dependencies: [pathname] },
+  );
+
+  // Switching space: content dips out and back while the nebula crossfades underneath.
+  const firstMode = useRef(true);
+  useGSAP(
+    () => {
+      if (firstMode.current) {
+        firstMode.current = false;
+        return;
+      }
+      const mm = gsap.matchMedia();
+      mm.add(MOTION_OK, () => {
+        gsap.fromTo(
+          main.current,
+          { opacity: 0, y: 6 },
+          { opacity: 1, y: 0, duration: 0.36, ease: 'power2.out', clearProps: 'transform,opacity' },
+        );
+      });
+      return () => mm.revert();
+    },
+    { dependencies: [mode] },
   );
 
   // Data arrives after scroll triggers are created and shifts the page; keep their positions current.
@@ -397,18 +470,28 @@ export function AppShell() {
 
   return (
     <div className="flex min-h-dvh flex-col">
+      <Cosmos look={lookFor(pathname, mode)} />
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-ink focus:px-5 focus:py-2.5 focus:text-background"
       >
         {vi.nav.skip}
       </a>
-      <Header />
+      <Header onSearch={() => setSearching(true)} onMessages={() => setMessaging(true)} />
       <EmailVerification />
       <main id="main" ref={main} className="flex-1">
         <Outlet />
       </main>
-      <Footer />
+      {intro ? (
+        <div className="draper max-tablet:pb-[58px]">
+          <IntroFooter />
+        </div>
+      ) : (
+        <AppFooter />
+      )}
+      <MobileNav />
+      <SearchOverlay open={searching} onOpenChange={setSearching} />
+      <MessagesPanel open={messaging} onOpenChange={setMessaging} />
     </div>
   );
 }
@@ -450,8 +533,11 @@ function EmailVerification() {
     }
   };
   return (
-    <div role="status" className="border-b border-line">
-      <p className={cn(CONTAINER, 'flex flex-wrap items-center gap-x-3 gap-y-1 py-3 text-sm')}>
+    <div
+      role="status"
+      className="relative z-30 border-b border-line bg-lantern/[0.07] backdrop-blur-md"
+    >
+      <p className={'gutter flex flex-wrap items-center gap-x-3 gap-y-1 py-2.5 text-sm'}>
         <span className="text-ink-muted">{vi.auth.verifyBanner(user.email)}</span>
         <button
           type="button"
@@ -466,7 +552,7 @@ function EmailVerification() {
   );
 }
 
-/** Standard page container. */
+/** Standard page container for application pages. */
 export function Page({ children, className }: { children: React.ReactNode; className?: string }) {
-  return <div className={cn(CONTAINER, 'pt-8 sm:pt-12', className)}>{children}</div>;
+  return <div className={cn('gutter pt-6 tablet:pt-10', className)}>{children}</div>;
 }

@@ -1,14 +1,39 @@
 import { Link } from 'react-router-dom';
 import { vi } from '@/i18n/vi';
+import * as t from '@/i18n/app';
+import { cn } from '@/lib/utils';
 
-/** Text wordmark, like the Draper reference: no mark, just the name. */
-export function Logo() {
+/** The StoryVerse mark: a small orbit beside the wordmark. Leads to the introduction page. */
+export function Logo({ className, to = '/' }: { className?: string; to?: string }) {
   return (
     <Link
-      to="/"
-      className="type-body shrink-0 justify-self-start rounded-sm transition-colors duration-200 ease-[cubic-bezier(0.44,0,0.56,1)] hover:text-ink-muted"
-      aria-label={vi.nav.home}
+      to={to}
+      aria-label={t.nav.intro}
+      className={cn(
+        'group/logo inline-flex shrink-0 items-center gap-2 rounded-md font-display text-[17px] font-bold tracking-[-0.03em] text-ink',
+        className,
+      )}
     >
+      <svg viewBox="0 0 24 24" className="size-6" aria-hidden>
+        <defs>
+          <linearGradient id="sv-logo" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stopColor="#d6c8ff" />
+            <stop offset="1" stopColor="#8b5cf6" />
+          </linearGradient>
+        </defs>
+        <ellipse
+          cx="12"
+          cy="12"
+          rx="10.2"
+          ry="4.4"
+          transform="rotate(-28 12 12)"
+          fill="none"
+          stroke="url(#sv-logo)"
+          strokeWidth="1.6"
+          className="origin-center transition-transform duration-700 ease-(--ease-out) group-hover/logo:rotate-[24deg]"
+        />
+        <circle cx="12" cy="12" r="4.1" fill="url(#sv-logo)" />
+      </svg>
       {vi.brand.name}
     </Link>
   );

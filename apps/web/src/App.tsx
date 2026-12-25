@@ -6,10 +6,12 @@ import { Toaster } from '@/components/ui/sonner';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { ApiError } from '@/lib/api';
 import { AuthProvider, useAuth } from '@/lib/auth';
+import { ModeProvider } from '@/lib/mode';
 import { ThemeProvider } from '@/lib/theme';
 import { ErrorPage, NotFoundPage } from '@/pages/SystemPages';
 
 const HomePage = lazy(() => import('@/pages/HomePage'));
+const AppHomePage = lazy(() => import('@/pages/AppHomePage'));
 const BrowsePage = lazy(() => import('@/pages/BrowsePage'));
 const WorkDetailPage = lazy(() => import('@/pages/work/WorkDetailPage'));
 const LoginPage = lazy(() => import('@/pages/AuthPages').then((m) => ({ default: m.LoginPage })));
@@ -18,7 +20,8 @@ const RegisterPage = lazy(() =>
 );
 const LibraryPage = lazy(() => import('@/pages/LibraryPage'));
 const ProfilePage = lazy(() => import('@/pages/ProfilePage'));
-const FeedPage = lazy(() => import('@/pages/FeedPage'));
+const CommunityPage = lazy(() => import('@/pages/CommunityPage'));
+const NotificationsPage = lazy(() => import('@/pages/NotificationsPage'));
 const PricingPage = lazy(() => import('@/pages/PricingPage'));
 const GuidelinesPage = lazy(() => import('@/pages/GuidelinesPage'));
 const ReaderPage = lazy(() => import('@/pages/ReaderPage'));
@@ -72,6 +75,7 @@ const router = createBrowserRouter([
     errorElement: <ErrorPage />,
     children: [
       { index: true, element: lazyPage(<HomePage />) },
+      { path: 'trang-chu', element: lazyPage(<AppHomePage />) },
       { path: 'kham-pha', element: lazyPage(<BrowsePage />) },
       { path: 'tac-pham/:slug', element: lazyPage(<WorkDetailPage />) },
       {
@@ -90,7 +94,17 @@ const router = createBrowserRouter([
           </RequireAuth>,
         ),
       },
-      { path: 'bang-tin', element: lazyPage(<FeedPage />) },
+      { path: 'cong-dong', element: lazyPage(<CommunityPage />) },
+      // The feed moved into Community; old links keep working.
+      { path: 'bang-tin', element: <Navigate to="/cong-dong" replace /> },
+      {
+        path: 'thong-bao',
+        element: lazyPage(
+          <RequireAuth>
+            <NotificationsPage />
+          </RequireAuth>,
+        ),
+      },
       { path: 'premium', element: lazyPage(<PricingPage />) },
       { path: 'quy-tac', element: lazyPage(<GuidelinesPage />) },
       { path: 'dang-nhap', element: lazyPage(<LoginPage />) },
@@ -131,10 +145,12 @@ export function App() {
     <ThemeProvider>
       <QueryClientProvider client={queryClient}>
         <AuthProvider>
-          <TooltipProvider delayDuration={300}>
-            <RouterProvider router={router} future={{ v7_startTransition: true }} />
-            <Toaster />
-          </TooltipProvider>
+          <ModeProvider>
+            <TooltipProvider delayDuration={300}>
+              <RouterProvider router={router} future={{ v7_startTransition: true }} />
+              <Toaster />
+            </TooltipProvider>
+          </ModeProvider>
         </AuthProvider>
       </QueryClientProvider>
     </ThemeProvider>

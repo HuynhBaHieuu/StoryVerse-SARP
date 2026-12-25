@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { createReviewSchema, type CreateReviewInput, type WorkDetail } from '@storyverse/shared';
-import { MessageSquareText, PenLine } from 'lucide-react';
+import { Lock, MessageSquareText, PenLine } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { Link, useLocation } from 'react-router-dom';
@@ -51,7 +51,7 @@ function Composer({ work, onDone }: { work: WorkDetail; onDone: () => void }) {
     <form
       onSubmit={submit}
       noValidate
-      className="mb-10 space-y-6 border-t border-line pt-7"
+      className="panel mb-6 space-y-6 p-5 animate-[rise_.3s_var(--ease-out)] sm:p-6"
       aria-label={vi.reviews.write}
     >
       <div>
@@ -135,23 +135,26 @@ export function ReviewsTab({ work }: { work: WorkDetail }) {
   const hiddenCount = reviews.data?.items.filter((r) => r.isHidden).length ?? 0;
 
   return (
-    <div className="flex flex-col gap-10">
+    <div className="flex flex-col gap-6">
       <div className="order-last min-w-0">
         {writing && user && <Composer work={work} onDone={() => setWriting(false)} />}
         {hiddenCount > 0 && (
-          <p className="type-body mb-6 text-ink-muted">{vi.reviews.hiddenCount(hiddenCount)}</p>
+          <p className="veil mb-5 flex items-center gap-2.5 rounded-xl px-4 py-3 text-sm">
+            <Lock className="size-4 shrink-0 text-cinnabar" aria-hidden />
+            {vi.reviews.hiddenCount(hiddenCount)}
+          </p>
         )}
         {reviews.isError ? (
           <ErrorState error={reviews.error} onRetry={() => reviews.refetch()} />
         ) : reviews.isLoading ? (
-          <div>
+          <div className="space-y-4">
             {Array.from({ length: 3 }, (_, i) => (
-              <div key={i} className="flex gap-4 border-t border-line py-7">
-                <div className="size-10 animate-pulse rounded-full bg-surface-2" />
+              <div key={i} className="panel flex gap-4 p-6">
+                <div className="skeleton size-10 rounded-full" />
                 <div className="flex-1 space-y-2.5">
-                  <div className="h-4 w-40 animate-pulse rounded bg-surface-2" />
-                  <div className="h-3.5 w-full animate-pulse rounded bg-surface-2" />
-                  <div className="h-3.5 w-3/4 animate-pulse rounded bg-surface-2" />
+                  <div className="skeleton h-4 w-40" />
+                  <div className="skeleton h-3.5 w-full" />
+                  <div className="skeleton h-3.5 w-3/4" />
                 </div>
               </div>
             ))}
@@ -163,7 +166,7 @@ export function ReviewsTab({ work }: { work: WorkDetail }) {
             body={vi.reviews.emptyBody}
           />
         ) : (
-          <div ref={list} className="border-b border-line">
+          <div ref={list} className="space-y-4">
             {reviews.data!.items.map((r) => (
               <div key={r.id} data-reveal>
                 <ReviewCard review={r} />
@@ -175,8 +178,8 @@ export function ReviewsTab({ work }: { work: WorkDetail }) {
       {/* Draper section heading: title and muted note side by side, the action after. */}
       <aside className="flex flex-col gap-5 tablet:flex-row tablet:items-end tablet:justify-between">
         <div className="flex flex-col gap-3 tablet:flex-row tablet:items-baseline tablet:gap-6">
-          <h2 className="type-title shrink-0">{vi.reviews.title}</h2>
-          <p className="type-body max-w-[420px] text-ink-muted">{vi.reviews.milestoneHint}</p>
+          <h2 className="t-section shrink-0">{vi.reviews.title}</h2>
+          <p className="text-[15px] max-w-[420px] text-ink-muted">{vi.reviews.milestoneHint}</p>
         </div>
         {user ? (
           <Button

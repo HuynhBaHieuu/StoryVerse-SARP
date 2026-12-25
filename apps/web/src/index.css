@@ -2,45 +2,59 @@
 @import 'tw-animate-css';
 @import '@fontsource-variable/inter/opsz.css';
 @import '@fontsource-variable/literata';
+@import '@fontsource/be-vietnam-pro/vietnamese-500.css';
+@import '@fontsource/be-vietnam-pro/vietnamese-600.css';
+@import '@fontsource/be-vietnam-pro/vietnamese-700.css';
+@import '@fontsource/be-vietnam-pro/latin-500.css';
+@import '@fontsource/be-vietnam-pro/latin-600.css';
+@import '@fontsource/be-vietnam-pro/latin-700.css';
+@import '@fontsource/be-vietnam-pro/latin-ext-600.css';
+@import '@fontsource/be-vietnam-pro/latin-ext-700.css';
 
 @custom-variant dark (&:where(.dark, .dark *));
+@custom-variant movie (&:where([data-mode='movie'], [data-mode='movie'] *));
+@custom-variant book (&:where([data-mode='book'], [data-mode='book'] *));
 
 /*
- * Tokens: see docs/DESIGN.md. Monochrome like the Draper reference: dark (default) is near-black
- * with off-white ink, light swaps the pair. Colour comes from the generated art, not the chrome,
- * so the former gold accent (`--lantern*`) now aliases the ink.
+ * Tokens: see docs/DESIGN.md. StoryVerse is one dark "Galaxy" theme: near-black space, the nebula
+ * backdrop (components/layout/Cosmos.tsx) behind translucent surfaces, lavender for interaction.
+ * The names predate the redesign (`--lantern` was a gold accent, `--jade`/`--cinnabar` the
+ * semantic pair), so existing components keep working.
  */
-:root {
-  --bg: #f2f2ef;
-  --surface: #fafaf8;
-  --surface-2: #e6e6e1;
-  --line: rgb(6 6 6 / 0.16);
-  --field: rgb(6 6 6 / 0.34);
-  --ink: #060606;
-  --ink-muted: rgb(6 6 6 / 0.6);
-  --lantern: var(--ink);
-  --lantern-soft: var(--ink);
-  --on-lantern: var(--bg);
-  --jade: #1d7a4c;
-  --cinnabar: #c62f3a;
-  --ease-draper: cubic-bezier(0.2, 0.8, 0.2, 1);
-  color-scheme: light;
-}
+:root,
 .dark {
-  --bg: #060606;
-  --surface: #171815;
-  --surface-2: #22231f;
-  --line: rgb(242 242 239 / 0.16);
-  --field: rgb(242 242 239 / 0.34);
-  --ink: #f2f2ef;
-  --ink-muted: rgb(242 242 239 / 0.55);
-  /* Re-declared so forced-dark sections resolve them against their own ink. */
-  --lantern: var(--ink);
-  --lantern-soft: var(--ink);
-  --on-lantern: var(--bg);
-  --jade: #3dbf7f;
-  --cinnabar: #ef5a5f;
+  --bg: #090811;
+  --midnight: #100d1b;
+  --surface: #171229;
+  --surface-2: rgb(214 200 255 / 0.075);
+  --surface-3: rgb(214 200 255 / 0.13);
+  --line: rgb(214 200 255 / 0.12);
+  --line-strong: rgb(214 200 255 / 0.24);
+  --field: rgb(214 200 255 / 0.22);
+  --ink: #f5f0ff;
+  --ink-muted: #bdb4cd;
+  --ink-faint: #8c829f;
+  --violet: #8b5cf6;
+  --violet-deep: #6d42d8;
+  --lantern: #b8a0f5;
+  --lantern-soft: #d6c8ff;
+  --on-lantern: #100d1b;
+  --gold: #f1c26b;
+  --amber: #f0b05c;
+  --jade: #62cfa0;
+  --cinnabar: #f07f93;
+  /* The mode's own light: cosmic blue for films, orchid for stories. Set on <html data-mode>. */
+  --mode: #7c8cf0;
+  --mode-soft: rgb(96 122 230 / 0.16);
+  --ease-draper: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.36, 0.64, 1);
+  --btn-radius: 10px;
   color-scheme: dark;
+}
+[data-mode='book'] {
+  --mode: #c77be0;
+  --mode-soft: rgb(190 96 210 / 0.16);
 }
 
 @theme inline {
@@ -50,42 +64,59 @@
   --color-card-foreground: var(--ink);
   --color-popover: var(--surface);
   --color-popover-foreground: var(--ink);
-  --color-primary: var(--ink);
-  --color-primary-foreground: var(--bg);
+  --color-primary: var(--violet);
+  --color-primary-foreground: #ffffff;
   --color-secondary: var(--surface-2);
   --color-secondary-foreground: var(--ink);
   --color-muted: var(--surface-2);
   --color-muted-foreground: var(--ink-muted);
-  --color-accent: var(--surface-2);
+  --color-accent: var(--surface-3);
   --color-accent-foreground: var(--ink);
   --color-destructive: var(--cinnabar);
-  --color-destructive-foreground: #ffffff;
+  --color-destructive-foreground: #1c0a10;
   --color-border: var(--line);
   --color-input: var(--field);
-  --color-ring: var(--ink);
+  --color-ring: var(--lantern);
 
+  --color-midnight: var(--midnight);
   --color-surface: var(--surface);
   --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
   --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
   --color-ink: var(--ink);
   --color-ink-muted: var(--ink-muted);
+  --color-ink-faint: var(--ink-faint);
+  --color-violet: var(--violet);
   --color-lantern: var(--lantern);
   --color-lantern-soft: var(--lantern-soft);
+  --color-gold: var(--gold);
+  --color-amber: var(--amber);
   --color-jade: var(--jade);
   --color-cinnabar: var(--cinnabar);
+  --color-mode: var(--mode);
+  --color-mode-soft: var(--mode-soft);
 
   --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-sans);
+  --font-display: 'Be Vietnam Pro', 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
   --font-serif: 'Literata Variable', Georgia, serif;
 
   /* Draper's breakpoints: tablet from 810px, desktop from 1200px. */
   --breakpoint-tablet: 50.625rem;
   --breakpoint-desktop: 75rem;
+  --breakpoint-wide: 87.5rem;
 
-  --radius-sm: 4px;
-  --radius-md: 6px;
-  --radius-lg: 8px;
-  --radius-xl: 12px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 20px;
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.36, 0.64, 1);
+
+  --animate-shimmer: shimmer 1.8s linear infinite;
+  --animate-rise: rise 0.5s var(--ease-out) both;
+  --animate-pop: pop 0.38s var(--ease-spring);
 }
 
 @layer base {
@@ -94,28 +125,313 @@
   }
   html {
     -webkit-tap-highlight-color: transparent;
+    background: var(--bg);
+    scrollbar-color: rgb(214 200 255 / 0.22) transparent;
   }
   body {
-    @apply bg-background text-foreground font-sans antialiased;
-    font-weight: 600;
-    letter-spacing: -0.02em;
-    line-height: 1.5;
+    @apply text-foreground font-sans antialiased;
+    font-size: 15px;
+    line-height: 1.6;
+    letter-spacing: -0.006em;
   }
   h1,
   h2,
   h3 {
-    font-weight: 700;
-    letter-spacing: -0.04em;
-    line-height: 1.15;
     text-wrap: balance;
   }
+  button:not(:disabled),
+  [role='button']:not(:disabled) {
+    cursor: pointer;
+  }
   :focus-visible {
-    outline: 2px solid var(--ink);
-    outline-offset: 3px;
+    outline: 2px solid var(--lantern-soft);
+    outline-offset: 2px;
   }
   ::selection {
-    background: var(--ink);
-    color: var(--bg);
+    background: rgb(139 92 246 / 0.5);
+    color: #fff;
+  }
+}
+
+/*
+ * The introduction page, the guidelines and the system pages keep the teammate's "Draper"
+ * editorial look: bold tight type and pill buttons. Wrap them in `.draper`.
+ */
+.draper {
+  --btn-radius: 999px;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.5;
+}
+.draper [data-btn] {
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  padding-inline: 22px;
+  height: 44px;
+}
+.draper :is(h1, h2, h3) {
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 1.15;
+}
+
+/* Application type scale (4/8px rhythm). Display faces use Be Vietnam Pro. */
+@utility t-display {
+  font-family: var(--font-display);
+  font-size: clamp(2.125rem, 1.2rem + 3.6vw, 4.25rem);
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -0.028em;
+  text-wrap: balance;
+}
+@utility t-page {
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 1.3rem + 1.6vw, 2.625rem);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.024em;
+}
+@utility t-section {
+  font-family: var(--font-display);
+  font-size: clamp(1.1875rem, 1.05rem + 0.5vw, 1.5rem);
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.018em;
+}
+@utility t-card {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+}
+@utility t-meta {
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  color: var(--ink-muted);
+}
+@utility t-caption {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+
+/* Restrained glass for things that float: nav, menus, popovers, toolbars. */
+@utility glass {
+  background: linear-gradient(180deg, rgb(33 26 56 / 0.9), rgb(20 16 36 / 0.92));
+  border: 1px solid rgb(214 200 255 / 0.13);
+  box-shadow:
+    0 28px 64px -24px rgb(0 0 0 / 0.85),
+    0 2px 0 0 rgb(255 255 255 / 0.04) inset;
+  backdrop-filter: blur(18px) saturate(1.25);
+}
+/* Soft raised panel for content that needs a floor, without boxing it in. */
+@utility panel {
+  background: linear-gradient(180deg, rgb(30 24 52 / 0.86), rgb(20 16 37 / 0.9));
+  border: 1px solid rgb(214 200 255 / 0.13);
+  border-radius: 16px;
+  box-shadow: 0 18px 40px -28px rgb(0 0 0 / 0.9);
+  backdrop-filter: blur(14px);
+}
+/* Page gutter: 16px phones, 24px tablets, 40px desktop, 1480px at most. */
+@utility gutter {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 1480px;
+  padding-inline: 16px;
+  @media (width >= 40rem) {
+    padding-inline: 24px;
+  }
+  @media (width >= 75rem) {
+    padding-inline: 40px;
+  }
+}
+/* Fades an image into the page instead of ending on an edge. */
+@utility mask-fade-b {
+  mask-image: linear-gradient(to bottom, #000 55%, transparent);
+}
+@utility mask-hero {
+  mask-image: linear-gradient(to bottom, #000 70%, transparent);
+}
+
+@keyframes shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+@keyframes pop {
+  40% {
+    transform: scale(1.28);
+  }
+}
+@keyframes kenburns {
+  from {
+    transform: scale(1.02);
+  }
+  to {
+    transform: scale(1.1);
+  }
+}
+@keyframes hero-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+@keyframes bar-fill {
+  from {
+    transform: scaleX(0);
+  }
+}
+.skeleton {
+  border-radius: 10px;
+  background:
+    linear-gradient(100deg, transparent 30%, rgb(214 200 255 / 0.09) 50%, transparent 70%) 0 0 /
+      200% 100%,
+    rgb(214 200 255 / 0.07);
+  animation: shimmer 1.8s linear infinite;
+}
+/* Children of `.stagger` rise in one after another (hero text, menus). */
+.stagger > * {
+  animation: hero-in 0.6s var(--ease-out) both;
+  animation-delay: calc(var(--i, 0) * 70ms + 80ms);
+}
+.stagger > :nth-child(2) {
+  --i: 1;
+}
+.stagger > :nth-child(3) {
+  --i: 2;
+}
+.stagger > :nth-child(4) {
+  --i: 3;
+}
+.stagger > :nth-child(5) {
+  --i: 4;
+}
+.stagger > :nth-child(6) {
+  --i: 5;
+}
+
+/*
+ * Cosmos: the layered nebula backdrop. Each look is its own image so switching Phim/Truyện (or
+ * entering the app from the introduction) crossfades the light instead of swapping a colour.
+ */
+.cosmos {
+  position: fixed;
+  inset: 0;
+  z-index: -10;
+  overflow: hidden;
+  background: var(--bg);
+  pointer-events: none;
+  contain: strict;
+}
+.cosmos-look {
+  position: absolute;
+  inset: -6%;
+  opacity: 0;
+  transition: opacity 0.7s var(--ease-out);
+  will-change: opacity;
+}
+.cosmos-look[data-on='true'] {
+  opacity: var(--glow, 1);
+}
+.cosmos-look > i {
+  position: absolute;
+  inset: 0;
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
+  animation: nebula-drift 80s ease-in-out infinite alternate;
+  will-change: transform;
+}
+.cosmos-look > i + i {
+  /* A second, mirrored pass of the same cloud breathing in and out: slow luminosity change. */
+  transform: scale(-1.25, 1.25);
+  mix-blend-mode: screen;
+  opacity: 0.25;
+  animation: nebula-breathe 46s ease-in-out infinite alternate;
+}
+@keyframes nebula-drift {
+  from {
+    transform: translate3d(-1.2%, 0.6%, 0) scale(1.02);
+  }
+  to {
+    transform: translate3d(1.6%, -1%, 0) scale(1.09);
+  }
+}
+@keyframes nebula-breathe {
+  from {
+    opacity: 0.08;
+  }
+  to {
+    opacity: 0.3;
+  }
+}
+.cosmos-stars {
+  position: absolute;
+  inset: 0;
+  background: url('/nebula/stars.webp') center / cover;
+  opacity: 0.7;
+}
+.cosmos-stars + .cosmos-stars {
+  background-image: url('/nebula/stars-2.webp');
+  animation: twinkle 9s ease-in-out infinite alternate;
+}
+@keyframes twinkle {
+  from {
+    opacity: 0.35;
+  }
+  to {
+    opacity: 0.95;
+  }
+}
+/* Readability: darker towards the bottom, where lists and text live. */
+.cosmos-shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgb(9 8 17 / var(--shade-top, 0.18)) 0%,
+    rgb(9 8 17 / var(--shade-mid, 0.62)) 34%,
+    rgb(9 8 17 / var(--shade-end, 0.86)) 62%,
+    rgb(9 8 17 / var(--shade-end, 0.86)) 100%
+  );
+  transition: opacity 0.7s var(--ease-out);
+}
+.cosmos-grain {
+  position: absolute;
+  inset: 0;
+  opacity: 0.07;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Poster and cover cards: the lift and the zoom stay inside the card so neighbours never move. */
+.card-lift {
+  box-shadow:
+    0 14px 30px -18px rgb(0 0 0 / 0.95),
+    0 0 0 1px rgb(214 200 255 / 0.14);
+  transition:
+    transform 0.2s var(--ease-out),
+    box-shadow 0.2s var(--ease-out);
+}
+@media (hover: hover) {
+  .group\/card:hover .card-lift,
+  .group\/card:focus-within .card-lift {
+    transform: translateY(-4px);
+    box-shadow:
+      0 26px 44px -18px rgb(0 0 0 / 0.95),
+      0 0 0 1px rgb(214 200 255 / 0.34);
   }
 }
 
@@ -325,16 +641,16 @@
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
-/* The veil: frosted glass over spoilers. */
+/* The veil: frosted glass over spoilers, with a rose edge. */
 .veil {
   background:
     linear-gradient(
       90deg,
-      color-mix(in oklab, var(--cinnabar) 55%, transparent) 0 3px,
+      color-mix(in oklab, var(--cinnabar) 70%, transparent) 0 3px,
       transparent 3px
     ),
-    color-mix(in oklab, var(--surface-2) 70%, transparent);
-  backdrop-filter: blur(14px) saturate(0.8);
+    linear-gradient(120deg, rgb(240 127 147 / 0.09), rgb(139 92 246 / 0.1)), rgb(26 20 44 / 0.78);
+  backdrop-filter: blur(14px) saturate(0.9);
 }
 
 .scrollbar-none {
@@ -342,6 +658,34 @@
 }
 .scrollbar-none::-webkit-scrollbar {
   display: none;
+}
+
+/* Nebula textures: 2560px wide, 1280px on phones. */
+.nebula-intro {
+  background-image: url('/nebula/intro.webp');
+}
+.nebula-movie {
+  background-image: url('/nebula/movie.webp');
+}
+.nebula-book {
+  background-image: url('/nebula/book.webp');
+}
+.nebula-app {
+  background-image: url('/nebula/app.webp');
+}
+@media (width < 48rem) {
+  .nebula-intro {
+    background-image: url('/nebula/intro-sm.webp');
+  }
+  .nebula-movie {
+    background-image: url('/nebula/movie-sm.webp');
+  }
+  .nebula-book {
+    background-image: url('/nebula/book-sm.webp');
+  }
+  .nebula-app {
+    background-image: url('/nebula/app-sm.webp');
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

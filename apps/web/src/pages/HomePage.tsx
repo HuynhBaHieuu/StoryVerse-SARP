@@ -59,7 +59,7 @@ function Hero({ works }: { works: WorkSummary[] | null }) {
   return (
     <section
       ref={root}
-      className="dark relative -mt-16 flex h-svh min-h-[560px] flex-col justify-end overflow-clip bg-background px-5 pb-[30px] text-ink tablet:-mt-[72px] tablet:px-10"
+      className="relative -mt-16 flex h-svh min-h-[560px] flex-col justify-end overflow-clip px-5 pb-[30px] text-ink tablet:px-10"
     >
       {/* Wait for the works so the word and the ring play their intro once, together. */}
       {works && <Orbit word={vi.brand.name} cards={cards} shapes={RING} />}
@@ -463,14 +463,17 @@ export default function HomePage() {
   const works = useWorks({ sort: 'popular', pageSize: 12 });
   const showing = useWorks({ type: 'MOVIE', sort: 'newest', pageSize: 12 });
   return (
-    <div>
+    <div className="draper">
+      {/* The hero sits straight on the nebula; below it a veil of night keeps the lists readable. */}
       <Hero works={showing.isLoading ? null : (showing.data?.items ?? [])} />
-      <NowShowing works={showing} />
-      <Trending works={works} />
-      <TopRated />
-      <NewUnits />
-      <Adaptations />
-      <VeilProcess />
+      <div className="bg-linear-to-b from-transparent via-[#090811]/80 via-[320px] to-[#090811]/86">
+        <NowShowing works={showing} />
+        <Trending works={works} />
+        <TopRated />
+        <NewUnits />
+        <Adaptations />
+        <VeilProcess />
+      </div>
     </div>
   );
 }

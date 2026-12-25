@@ -10,10 +10,10 @@ import { useAdaptationMap } from '@/lib/queries';
 import { cn } from '@/lib/utils';
 
 const TRACK_COLORS: Record<string, string> = {
-  LIGHT_NOVEL: 'bg-lantern/85 text-[var(--on-lantern)]',
-  MANGA: 'bg-jade/85 text-[var(--bg)]',
-  ANIME: 'bg-[#8FB8FF] text-[#0a0a0a]',
-  MOVIE: 'bg-cinnabar/85 text-white',
+  LIGHT_NOVEL: 'bg-[#c9b3ff] text-[#1a1033]',
+  MANGA: 'bg-[#e39be6] text-[#2a0f2e]',
+  ANIME: 'bg-[#8fb0ff] text-[#0c1533]',
+  MOVIE: 'bg-[#f1c26b] text-[#2b1c04]',
 };
 
 function MapView({ map }: { map: AdaptationMap }) {
@@ -63,23 +63,23 @@ function MapView({ map }: { map: AdaptationMap }) {
   return (
     <div ref={root} className="space-y-8">
       <div className="scrollbar-none overflow-x-auto pb-2">
-        <div className="relative min-w-[720px] space-y-3 border-y border-line py-6 [--label:150px] sm:[--label:200px]">
+        <div className="panel relative min-w-[720px] space-y-3 p-5 [--label:150px] sm:[--label:200px]">
           {cont && (
             <div
               aria-hidden
-              className="pointer-events-none absolute bottom-3 top-3 z-10 w-0.5 bg-ink"
+              className="pointer-events-none absolute bottom-3 top-3 z-10 w-0.5 rounded-full bg-lantern-soft shadow-[0_0_14px_rgb(214_200_255/0.8)]"
               style={{
                 left: `calc(36px + var(--label) + (100% - 56px - var(--label)) * ${cont.sourceOrderIndex / n})`,
               }}
             />
           )}
-          <Row label={<p className="type-body">{vi.adaptation.source}</p>}>
+          <Row label={<p className="text-[15px]">{vi.adaptation.source}</p>}>
             <div className="absolute inset-0 flex gap-[2px]">
               {volumes.map((v) => (
                 <div
                   key={v.label}
                   data-seg
-                  className="flex items-center justify-center bg-surface-2 text-xs font-bold"
+                  className="flex items-center justify-center rounded-md bg-white/[0.09] text-xs font-semibold"
                   style={{ flex: v.to - v.from + 1 }}
                 >
                   {v.label}
@@ -92,9 +92,9 @@ function MapView({ map }: { map: AdaptationMap }) {
               key={t.work.slug}
               label={
                 <Link to={`/tac-pham/${t.work.slug}`} className="group flex items-center gap-2.5">
-                  <Poster work={t.work} showTitle={false} className="w-8 shrink-0" />
+                  <Poster work={t.work} showTitle={false} className="w-8 shrink-0 rounded" />
                   <span className="min-w-0">
-                    <span className="type-body block truncate group-hover:underline">
+                    <span className="text-[15px] block truncate group-hover:underline">
                       {vi.workTypes[t.work.type]}
                     </span>
                     <span className="block text-xs text-ink-muted">{t.year}</span>
@@ -108,7 +108,7 @@ function MapView({ map }: { map: AdaptationMap }) {
                   data-seg
                   title={`${s.unitFrom} – ${s.unitTo} ↔ ${map.source.unitLabels[s.sourceFrom - 1]} – ${map.source.unitLabels[s.sourceTo - 1]}`}
                   className={cn(
-                    'absolute inset-y-1 flex items-center overflow-hidden border-2 border-background px-2 text-xs font-bold',
+                    'absolute inset-y-1 flex items-center overflow-hidden rounded-md px-2 text-xs font-semibold ring-2 ring-[#151127]',
                     TRACK_COLORS[t.work.type] ?? 'bg-surface-2',
                   )}
                   style={pos(s.sourceFrom, s.sourceTo)}
@@ -122,30 +122,28 @@ function MapView({ map }: { map: AdaptationMap }) {
       </div>
 
       {cont && (
-        <section
-          data-continue
-          className="border-t border-line pt-7"
-          aria-labelledby="continue-title"
-        >
-          <h3 id="continue-title" className="type-title">
+        <section data-continue className="panel p-5 sm:p-6" aria-labelledby="continue-title">
+          <h3 id="continue-title" className="t-section">
             {vi.adaptation.continue}
           </h3>
-          <p className="type-body mt-2 max-w-[640px] text-ink-muted">
+          <p className="text-[15px] mt-2 max-w-[640px] text-ink-muted">
             {vi.adaptation.continueBody(cont.afterLabel)}
           </p>
-          <ul className="mt-6 grid gap-6 sm:grid-cols-3">
+          <ul className="mt-5 grid gap-3 sm:grid-cols-3">
             {cont.suggestions.map((s) => (
               <li key={s.work.slug}>
                 <Link
                   to={`/tac-pham/${s.work.slug}`}
-                  className="group flex items-center gap-3 border-t border-line pt-4"
+                  className="group flex items-center gap-3 rounded-xl border border-line p-3 transition-colors hover:border-mode/60 hover:bg-white/[0.05]"
                 >
-                  <Poster work={s.work} showTitle={false} className="w-10 shrink-0" />
+                  <Poster work={s.work} showTitle={false} className="w-10 shrink-0 rounded-md" />
                   <span>
                     <span className="block text-sm text-ink-muted">
                       {vi.workTypes[s.work.type]}
                     </span>
-                    <span className="type-title block group-hover:underline">{s.startLabel}</span>
+                    <span className="t-card block group-hover:text-lantern-soft">
+                      {s.startLabel}
+                    </span>
                   </span>
                 </Link>
               </li>
@@ -163,15 +161,15 @@ export function AdaptationTab({ slug }: { slug: string }) {
     <div className="space-y-8">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 className="type-title">{vi.adaptation.title}</h2>
-          <p className="type-body mt-2 max-w-[420px] text-ink-muted">{vi.adaptation.subtitle}</p>
+          <h2 className="t-section">{vi.adaptation.title}</h2>
+          <p className="text-[15px] mt-2 max-w-[420px] text-ink-muted">{vi.adaptation.subtitle}</p>
         </div>
         <MockBadge />
       </div>
       {isError ? (
         <ErrorState error={error} onRetry={() => refetch()} />
       ) : isLoading ? (
-        <div className="h-72 animate-pulse bg-surface-2" />
+        <div className="skeleton h-72 rounded-2xl" />
       ) : data ? (
         <MapView map={data} />
       ) : (

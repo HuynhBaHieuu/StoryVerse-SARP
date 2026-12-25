@@ -1,5 +1,6 @@
 import { useRef, type ReactNode } from 'react';
 import { Link, useRouteError } from 'react-router-dom';
+import { Cosmos } from '@/components/layout/Cosmos';
 import { Logo } from '@/components/layout/Logo';
 import { Orbit, type OrbitCard, type OrbitShapes } from '@/components/ui/orbit';
 import { Arrow, RollText } from '@/components/ui/roll-text';
@@ -53,14 +54,17 @@ function Stage({
     <section
       ref={root}
       className={cn(
-        'dark relative flex h-svh min-h-[560px] flex-col justify-end overflow-clip bg-background px-5 pb-[30px] text-ink tablet:px-10',
-        inShell && '-mt-16 tablet:-mt-[72px]',
+        'draper relative flex h-svh min-h-[560px] flex-col justify-end overflow-clip px-5 pb-[30px] text-ink tablet:px-10',
+        inShell && '-mt-16',
       )}
     >
       {!inShell && (
-        <div className="absolute inset-x-5 top-0 z-[2] flex h-16 items-center tablet:inset-x-10 tablet:h-[72px]">
-          <Logo />
-        </div>
+        <>
+          <Cosmos look="intro" dim />
+          <div className="absolute inset-x-5 top-0 z-[2] flex h-16 items-center tablet:inset-x-10">
+            <Logo />
+          </div>
+        </>
       )}
       <Orbit word={word} cards={cards} shapes={RING} />
       <div className="relative z-[1] flex flex-col gap-5 desktop:flex-row desktop:items-end desktop:justify-between">
@@ -81,7 +85,7 @@ const actionClass = 'type-title inline-flex items-center gap-2.5 rounded-sm';
 
 export function NotFoundPage() {
   const works = useWorks({ sort: 'popular', pageSize: 12 });
-  if (works.isLoading) return <div className="dark -mt-16 h-svh bg-background tablet:-mt-[72px]" />;
+  if (works.isLoading) return <div className="-mt-16 h-svh" />;
   return (
     <Stage
       inShell

@@ -13,7 +13,7 @@ export function DiscussionsTab({ slug }: { slug: string }) {
     <div>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <h2 className="type-title">{vi.discussions.title}</h2>
+          <h2 className="t-section">{vi.discussions.title}</h2>
           <MockBadge />
         </div>
         <Button variant="outline" disabled>
@@ -25,7 +25,7 @@ export function DiscussionsTab({ slug }: { slug: string }) {
       ) : isLoading ? (
         <div className="mt-4 space-y-2">
           {Array.from({ length: 4 }, (_, i) => (
-            <div key={i} className="h-20 animate-pulse bg-surface-2" />
+            <div key={i} className="skeleton h-20 rounded-2xl" />
           ))}
         </div>
       ) : data!.length === 0 ? (
@@ -35,12 +35,12 @@ export function DiscussionsTab({ slug }: { slug: string }) {
           body={vi.discussions.emptyBody}
         />
       ) : (
-        <ul className="mt-6 divide-y divide-line border-y border-line">
+        <ul className="panel mt-5 divide-y divide-line px-5">
           {data!.map((t) => (
-            <li key={t.id} className="flex items-start gap-4 py-6">
+            <li key={t.id} className="flex items-start gap-4 py-5">
               <UserAvatar name={t.author.displayName} />
               <div className="min-w-0 flex-1">
-                <p className="type-body">
+                <p className="t-card">
                   {t.pinned && (
                     <Pin
                       className="mr-1.5 inline size-4 text-lantern"
@@ -49,7 +49,7 @@ export function DiscussionsTab({ slug }: { slug: string }) {
                   )}
                   {t.title}
                 </p>
-                <p className="type-body mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-ink-muted">
+                <p className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-ink-muted">
                   <span>{t.author.displayName}</span>
                   <span>{timeAgo(t.lastActiveAt)}</span>
                   {t.milestoneLabel && (
@@ -57,7 +57,7 @@ export function DiscussionsTab({ slug }: { slug: string }) {
                   )}
                 </p>
               </div>
-              <span className="type-body shrink-0 tabular-nums text-ink-muted">
+              <span className="shrink-0 text-[13px] tabular-nums text-ink-muted">
                 {vi.discussions.replies(t.replies)}
               </span>
             </li>

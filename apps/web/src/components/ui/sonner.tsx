@@ -1,17 +1,16 @@
 import { Toaster as Sonner } from 'sonner';
-import { useTheme } from '@/lib/theme';
 
 export function Toaster() {
-  const { theme } = useTheme();
   return (
     <Sonner
-      theme={theme}
+      theme="dark"
       position="bottom-center"
       className="toaster group"
+      offset={{ bottom: 76 }}
       toastOptions={{
         classNames: {
           toast:
-            'group toast group-[.toaster]:bg-surface group-[.toaster]:text-foreground group-[.toaster]:border-border',
+            'group toast group-[.toaster]:glass group-[.toaster]:rounded-xl group-[.toaster]:text-foreground',
           description: 'group-[.toast]:text-muted-foreground',
         },
       }}

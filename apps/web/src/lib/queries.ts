@@ -54,11 +54,35 @@ export const useReviews = (workId: string | undefined) =>
     enabled: !!workId,
   });
 
-export const useLibrary = (status?: ProgressStatus) =>
+export const useLibrary = (status?: ProgressStatus, enabled = true) =>
   useQuery({
     queryKey: ['library', status ?? 'ALL'],
     queryFn: () => api.get<LibraryItem[]>('/progress/me', status ? { status } : undefined),
+    enabled,
   });
+
+/** The whole catalogue in one order, for rails that slice it by space, type or genre. */
+export const useCatalog = (sort: 'popular' | 'rating' | 'newest' = 'popular') =>
+  useQuery({
+    queryKey: ['works', 'catalog', sort],
+    queryFn: () => api.get<Paginated<WorkSummary>>('/works', { sort, pageSize: 50 }),
+    staleTime: 60_000,
+    select: (d) => d.items,
+  });
+
+/** Set a work's status or milestone from anywhere (cards, quick actions). */
+export const useQuickProgress = () => {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ workId, ...input }: UpdateProgressInput & { workId: string }) =>
+      api.put<ProgressDto>(`/progress/${workId}`, input),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['library'] });
+      qc.invalidateQueries({ queryKey: ['work'] });
+      qc.invalidateQueries({ queryKey: ['reviews'] });
+    },
+  });
+};
 
 export const useAdminUsers = (q: string, page: number) =>
   useQuery({

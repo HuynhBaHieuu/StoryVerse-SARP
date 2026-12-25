@@ -1,0 +1,147 @@
+<!doctype html>
+<!-- Renders StoryVerse's own nebula textures (no third-party imagery). Driven by render.mjs. -->
+<canvas id="c"></canvas>
+<script id="fs" type="x-shader/x-fragment">#version 300 es
+precision highp float;
+out vec4 o;
+uniform vec2 uRes, uTile;
+uniform float uSeed, uMode;
+
+float hash(vec3 p){ p=fract(p*vec3(.1031,.1030,.0973)); p+=dot(p,p.yxz+33.33); return fract((p.x+p.y)*p.z); }
+float noise(vec3 p){
+  vec3 i=floor(p), f=fract(p); f=f*f*f*(f*(f*6.-15.)+10.);
+  return mix(mix(mix(hash(i),hash(i+vec3(1,0,0)),f.x),mix(hash(i+vec3(0,1,0)),hash(i+vec3(1,1,0)),f.x),f.y),
+             mix(mix(hash(i+vec3(0,0,1)),hash(i+vec3(1,0,1)),f.x),mix(hash(i+vec3(0,1,1)),hash(i+vec3(1,1,1)),f.x),f.y),f.z);
+}
+const mat2 R=mat2(.8,.6,-.6,.8);
+float fbm(vec2 p,float z,int n){ float a=.5,s=0.,t=0.; for(int i=0;i<n;i++){ s+=a*noise(vec3(p,z)); t+=a; a*=.5; p=R*p*2.03; z+=7.7; } return s/t; }
+/* Ridged noise: thin bright filaments, sharper where the previous octave was already bright. */
+float ridge(vec2 p,float z,int n){ float a=.5,s=0.,t=0.,w=1.; for(int i=0;i<n;i++){ float v=1.-abs(noise(vec3(p,z))*2.-1.); v*=v; v*=w; w=clamp(v*1.9,0.,1.); s+=a*v; t+=a; a*=.55; p=R*p*2.07; z+=5.3; } return s/t; }
+vec2 warp(vec2 p,float z,float k){
+  vec2 q=vec2(fbm(p,z,5),fbm(p+5.2,z+1.3,5))-.5;
+  vec2 r=vec2(fbm(p+3.*q+1.7,z+2.1,5),fbm(p+3.*q+9.2,z+3.7,5))-.5;
+  return k*(q+1.25*r);
+}
+vec3 glow(vec2 p,vec2 c,float s,vec3 col){ float d=length(p-c)/s; return col*(exp(-d*d*60.)*1.6+.035/(d*d*9.+.045)*exp(-d*1.6)); }
+
+void main(){
+  vec2 uv=(gl_FragCoord.xy+uTile)/uRes;
+  float asp=uRes.x/uRes.y;
+  vec2 p=(uv-.5)*vec2(asp,1.);           // y up, height 1
+  float z=uSeed;
+  vec2 w=warp(p*1.15,z,1.);
+  vec3 col=vec3(.012,.010,.026);
+  float dith=(hash(vec3(gl_FragCoord.xy+uTile,3.))-.5);
+
+  if(uMode<.5){                          // intro: a luminous S-shaped ribbon, lower left to upper right
+    vec2 s=p+w*.24;
+    float c=.36*s.x+.150*sin(s.x*5.1+.35)*exp(-pow(abs(s.x)/.78,3.));
+    float slope=.36+.150*5.1*cos(s.x*5.1+.35)*exp(-pow(abs(s.x)/.78,3.));
+    float d=(s.y-c+.015)/sqrt(1.+slope*slope*.8);
+    float along=fbm(vec2(s.x*2.2,1.),z+4.,4);
+    float wd=.040+.060*along;
+    vec2 fl=vec2(s.x*1.1+s.y*.5, d*3.4)+w*1.3;
+    float fil=ridge(fl*2.1,z+11.,8), fil2=ridge(fl*4.7+3.,z+17.,7);
+    float cloud=fbm(p*2.6+w*2.6,z+21.,8);
+    float core=exp(-pow(d/wd,2.));
+    float body=exp(-pow(abs(d)/(wd*2.7),1.5));
+    float veilU=exp(-pow(max(abs(d-.10),0.)/.26,1.6));
+    float ends=smoothstep(1.02,.55,abs(p.x));
+    float sweep=ridge(vec2(p.x*1.1+p.y*.9,(p.y-p.x*.8)*.55)*1.7+w*.9,z+31.,6);
+    float haze=veilU*(.25+1.1*pow(cloud,1.6))*(.45+.9*sweep);
+    float b=body*(.18+1.25*pow(cloud,1.7))+core*(.25+1.6*fil*fil+.8*fil2*fil2);
+    vec3 violet=vec3(.30,.075,.80), mag=vec3(.80,.10,.86), pink=vec3(1.,.50,.98), ind=vec3(.13,.11,.52);
+    float hue=smoothstep(.36,.64,fbm(p*1.7+w,z+41.,4));
+    col+=haze*mix(ind,violet,.35+.65*hue)*.50*(.35+.65*ends);
+    col+=b*mix(violet,mag,clamp(hue*.75+core*.45,0.,1.))*.98*(.45+.55*ends);
+    col+=pow(core,1.4)*(pow(fil,2.6)*1.35+pow(fil2,3.)*.9)*pink*(.4+.6*ends);
+    float dust=smoothstep(.50,.74,ridge(fl*1.55+20.,z+51.,7))*smoothstep(2.6,.2,abs(d)/wd);
+    col=mix(col,col*vec3(.20,.045,.13)+vec3(.030,.0,.022),dust*.78);
+    col+=glow(p,vec2(-.335,-.075),.105,vec3(.72,.62,1.))+glow(p,vec2(.375,.115),.125,vec3(.70,.66,1.))
+        +glow(p,vec2(.655,.262),.055,vec3(1.,.62,1.))+glow(p,vec2(-.60,-.215),.050,vec3(1.,.55,1.));
+  } else if(uMode<1.5){                  // movie: a wide soft band, violet falling into cosmic blue
+    vec2 s=p+w*.36;
+    float c=.10+.34*s.x+.26*s.x*s.x;
+    float d=s.y-c;
+    float cloud=fbm(p*1.5+w*1.9,z+21.,8), fine=fbm(p*4.2+w*3.2,z+27.,8);
+    float fil=ridge(vec2(s.x*.8+s.y*.4,d*1.5)*2.+w,z+11.,7);
+    float band=exp(-pow(abs(d)/.20,1.7)), wide=exp(-pow(abs(d+.06)/.44,1.7));
+    float side=smoothstep(-.95,.45,p.x);
+    vec3 blue=vec3(.085,.145,.47), violet=vec3(.33,.13,.68), lav=vec3(.60,.32,.88);
+    float hue=smoothstep(.38,.62,fbm(p*1.2+w*.8,z+41.,4));
+    col+=vec3(.004,.007,.026);
+    col+=wide*(.20+1.05*pow(cloud,1.5))*mix(blue,violet,.18+.62*hue*side)*.40*(.35+.65*smoothstep(-.9,.5,p.x+p.y*.4));
+    col+=band*pow(cloud,1.5)*(.55+.75*fine)*mix(blue,lav,.30+.70*side)*.95*(.32+.68*side);
+    col+=band*pow(fil,2.8)*lav*.42*side;
+    col+=exp(-dot(p-vec2(-.55,-.35),p-vec2(-.55,-.35))*3.2)*pow(cloud,1.4)*blue*.34;
+    float dust=smoothstep(.50,.80,ridge(p*1.5+w*1.5+8.,z+51.,6))*wide;
+    col*=1.-dust*.52;
+    col+=glow(p,vec2(.30,.185),.05,vec3(.75,.70,1.));
+  } else if(uMode<2.5){                  // book: billowing orchid and violet clouds, heavier on the right
+    vec2 s=p+w*.62;
+    float cloud=fbm(s*2.1+w*1.4,z+21.,8), fold=ridge(s*1.55+w*.8,z+11.,8), fold2=ridge(s*3.4+w*1.6,z+15.,7);
+    float mask=smoothstep(-.62,.42,p.x+.42*(fbm(p*1.6,z+61.,4)-.5)+.10*p.y);
+    float left=exp(-pow(length((p-vec2(-.62,.02)+w*.3)*vec2(1.7,1.))/.34,2.));
+    float den=clamp(mask+left*.55,0.,1.);
+    float body=smoothstep(.26,.80,cloud+.22*fold-.05)*den;
+    vec3 violet=vec3(.27,.12,.70), orchid=vec3(.60,.19,.62), rose=vec3(.92,.45,.66), plum=vec3(.17,.05,.27);
+    float hue=smoothstep(.36,.66,fbm(p*1.3+w*.9+4.,z+41.,4)+.16*p.x);
+    vec3 c1=mix(violet,orchid,hue);
+    col+=den*plum*.42*(.4+cloud);
+    col+=body*c1*(.30+1.0*pow(cloud,1.3));
+    col+=body*pow(fold,2.2)*mix(c1*1.5,rose,hue*.8)*.95;
+    col+=body*pow(fold2,3.2)*mix(vec3(.62,.42,1.),rose,hue)*.52;
+    float dust=smoothstep(.40,.72,fbm(s*2.6+30.,z+51.,7))*den;
+    col*=1.-dust*.72;
+    col+=glow(p,vec2(.20,-.17),.085,vec3(1.,.66,.86))+glow(p,vec2(-.50,.20),.04,vec3(1.,.72,.62));
+  } else {                               // app: barely lit, violet mist drifting through black
+    float cloud=fbm(p*1.3+w*2.,z+21.,8), fine=ridge(p*1.6+w*1.4,z+11.,7);
+    float m=smoothstep(.40,.78,cloud);
+    float a=exp(-pow(length((p-vec2(-.52,.05))*vec2(1.,.62))/.44,2.))+.8*exp(-pow(length(p-vec2(.62,.20))/.46,2.))+.5*exp(-pow(length(p-vec2(.15,-.45))/.36,2.));
+    col+=a*(.10+.9*m)*mix(vec3(.17,.075,.34),vec3(.085,.09,.34),smoothstep(.2,.9,p.x+.4))*.62;
+    col+=a*m*pow(fine,2.4)*vec3(.34,.14,.52)*.30;
+  }
+  float gr=fbm(p*9.+w*1.2,z+71.,6)*fbm(p*23.,z+73.,5);
+  col*=.72+1.15*gr*1.9;
+  col=1.-exp(-col*1.35);                 // filmic shoulder, keeps the hot core coloured
+  col=pow(col,vec3(.90));
+  o=vec4(col+dith*.016,1.);
+}
+</script>
+<script>
+  const g = document.getElementById('c');
+  /** Draws in tiles so a slow GPU never hits its watchdog. */
+  window.render = (mode, seed, W, H, outW, quality) => {
+    g.width = W; g.height = H;
+    const gl = g.getContext('webgl2', { preserveDrawingBuffer: true });
+    const sh = (t, s) => { const x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x);
+      if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) throw gl.getShaderInfoLog(x); return x; };
+    const pr = gl.createProgram();
+    gl.attachShader(pr, sh(gl.VERTEX_SHADER, '#version 300 es\nin vec2 a;void main(){gl_Position=vec4(a,0,1);}'));
+    gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, document.getElementById('fs').textContent.trim()));
+    gl.linkProgram(pr); gl.useProgram(pr);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1,3,-1,-1,3]), gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+    const u = (n) => gl.getUniformLocation(pr, n);
+    gl.uniform2f(u('uRes'), W, H); gl.uniform1f(u('uSeed'), seed); gl.uniform1f(u('uMode'), mode);
+    gl.enable(gl.SCISSOR_TEST); gl.viewport(0, 0, W, H);
+    const T = 480;
+    for (let y = 0; y < H; y += T) for (let x = 0; x < W; x += T) { gl.scissor(x, y, T, T); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.finish(); }
+    const c = document.createElement('canvas'); c.width = outW; c.height = Math.round(outW * H / W);
+    const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(g, 0, 0, c.width, c.height);
+    return c.toDataURL('image/webp', quality);
+  };
+  /** Transparent star field: mostly dust, a few brighter ones with a soft halo. */
+  window.stars = (W, H, n, seed, quality) => {
+    let s = seed; const r = () => ((s = (s * 16807) % 2147483647) / 2147483647);
+    const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
+    for (let i = 0; i < n; i++) {
+      const px = r() * W, py = r() * H, m = Math.pow(r(), 9), R = 0.55 + m * 1.7, a = 0.16 + r() * 0.4 + m * 0.4;
+      const t = r(), col = t < 0.6 ? '236,230,255' : t < 0.85 ? '186,196,255' : '255,206,240';
+      if (m > 0.35) { const h = x.createRadialGradient(px, py, 0, px, py, R * 7); h.addColorStop(0, `rgba(${col},.32)`); h.addColorStop(1, `rgba(${col},0)`); x.fillStyle = h; x.fillRect(px - R * 7, py - R * 7, R * 14, R * 14); }
+      x.fillStyle = `rgba(${col},${a})`; x.beginPath(); x.arc(px, py, R, 0, 7); x.fill();
+    }
+    return c.toDataURL('image/webp', quality);
+  };
+</script>

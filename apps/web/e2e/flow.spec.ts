@@ -41,6 +41,7 @@ test('spoiler-aware review flow', async ({ page }) => {
   });
 
   await test.step('a review beyond my progress is hidden, then revealed on request', async () => {
+    await page.getByRole('tab', { name: 'Review' }).click();
     // Locate by the milestone badge, which stays after the veil is lifted.
     const card = page
       .getByTestId('review-card')

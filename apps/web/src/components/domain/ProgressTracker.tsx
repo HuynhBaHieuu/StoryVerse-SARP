@@ -18,7 +18,7 @@ import { gsap, MOTION_OK, useGSAP } from '@/lib/motion';
 import { useIncrementProgress, useSetProgress } from '@/lib/queries';
 import { cn } from '@/lib/utils';
 
-/** The ribbon: every unit is a segment; passed = jade, current = ink, ahead = hairline. */
+/** The ribbon: every unit is a segment; passed = the space's colour, current = glowing, ahead = faint. */
 export function ProgressTracker({ work }: { work: WorkDetail }) {
   const { user } = useAuth();
   const location = useLocation();
@@ -78,22 +78,24 @@ export function ProgressTracker({ work }: { work: WorkDetail }) {
     setProgress.mutate({ currentOrderIndex: orderIndex }, { onSuccess: done, onError: fail });
 
   return (
-    <section ref={root} aria-labelledby="progress-title" className="border-t border-line pt-7">
+    <section ref={root} aria-labelledby="progress-title" className="panel p-5 sm:p-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h2 id="progress-title" className="type-body text-ink-muted">
+          <h2 id="progress-title" className="t-caption">
             {vi.progress.title}
           </h2>
-          <p className="type-title mt-1.5" aria-live="polite" data-testid="progress-label">
+          <p className="t-section mt-1" aria-live="polite" data-testid="progress-label">
             {current
               ? vi.progress.at(progress?.currentLabel ?? String(current))
               : vi.progress.notStarted}
           </p>
         </div>
-        <p className="type-title tabular-nums text-ink-muted">{vi.progress.of(current, total)}</p>
+        <p className="font-display text-lg font-semibold tabular-nums text-ink-muted">
+          {vi.progress.of(current, total)}
+        </p>
       </div>
 
-      <div className="mt-6 flex h-3 items-stretch gap-[3px]" aria-hidden>
+      <div className="mt-5 flex h-2.5 items-stretch gap-[3px]" aria-hidden>
         {work.units.map((u) => (
           <button
             key={u.id}
@@ -104,17 +106,17 @@ export function ProgressTracker({ work }: { work: WorkDetail }) {
             disabled={!user || busy}
             onClick={() => jump(u.orderIndex)}
             className={cn(
-              'min-w-0 flex-1 origin-bottom rounded-[2px] transition-colors enabled:cursor-pointer enabled:hover:opacity-80',
-              u.orderIndex < current && 'bg-jade',
-              u.orderIndex === current && 'bg-ink',
-              u.orderIndex > current && 'bg-line',
+              'min-w-0 flex-1 origin-bottom rounded-full transition-colors enabled:cursor-pointer enabled:hover:opacity-80',
+              u.orderIndex < current && 'bg-mode',
+              u.orderIndex === current && 'bg-lantern-soft shadow-[0_0_12px_rgb(214_200_255/0.7)]',
+              u.orderIndex > current && 'bg-white/[0.12]',
             )}
           />
         ))}
       </div>
 
       {user ? (
-        <div className="mt-6 flex flex-wrap items-center gap-3">
+        <div className="mt-5 flex flex-wrap items-center gap-2.5">
           <Button
             onClick={() => increment.mutate(undefined, { onSuccess: done, onError: fail })}
             disabled={busy || current >= total}
@@ -125,7 +127,7 @@ export function ProgressTracker({ work }: { work: WorkDetail }) {
           </Button>
           <Select value={String(current)} onValueChange={(v) => jump(Number(v))} disabled={busy}>
             <SelectTrigger
-              className="w-44"
+              className="h-10 w-40"
               aria-label={vi.progress.pickLabel}
               data-testid="milestone-picker"
             >
@@ -150,7 +152,7 @@ export function ProgressTracker({ work }: { work: WorkDetail }) {
             }
             disabled={busy}
           >
-            <SelectTrigger className="w-48" aria-label={vi.progress.statusLabel}>
+            <SelectTrigger className="h-10 w-44" aria-label={vi.progress.statusLabel}>
               <SelectValue placeholder={vi.progress.statusLabel} />
             </SelectTrigger>
             <SelectContent>
@@ -161,15 +163,15 @@ export function ProgressTracker({ work }: { work: WorkDetail }) {
               ))}
             </SelectContent>
           </Select>
-          {completed && <p className="type-body basis-full text-jade">{vi.progress.completed}</p>}
+          {completed && <p className="text-[15px] basis-full text-jade">{vi.progress.completed}</p>}
         </div>
       ) : (
-        <p className="type-body mt-6 text-ink-muted">
+        <p className="text-[15px] mt-6 text-ink-muted">
           {vi.progress.loginHint}{' '}
           <Link
             to="/dang-nhap"
             state={{ from: location.pathname }}
-            className="text-ink underline-offset-4 hover:underline"
+            className="font-medium text-lantern-soft underline-offset-4 hover:underline"
           >
             {vi.nav.login}
           </Link>
