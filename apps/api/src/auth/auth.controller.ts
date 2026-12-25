@@ -18,6 +18,7 @@ import {
 import { ConfigService } from '@nestjs/config';
 import { AuthGuard } from '@nestjs/passport';
 import { FileInterceptor } from '@nestjs/platform-express';
+import { SkipThrottle, Throttle, ThrottlerGuard } from '@nestjs/throttler';
 import { ApiBearerAuth, ApiConsumes, ApiTags } from '@nestjs/swagger';
 import type { User } from '@prisma/client';
 import type { Request, Response } from 'express';
@@ -50,13 +51,17 @@ export class AuthController {
   constructor(private readonly auth: AuthService) {}
 
   @Post('auth/register')
+  @UseGuards(ThrottlerGuard)
+  @Throttle({ ip: { limit: 5, ttl: 15 * 60_000 } })
+  @SkipThrottle({ account: true })
   register(@Body() dto: RegisterDto) {
     return this.auth.register(dto);
   }
 
   @Post('auth/login')
   @HttpCode(200)
-  @UseGuards(AuthGuard('local'))
+  // Throttle first, so failed attempts (401 from the local strategy) still count.
+  @UseGuards(ThrottlerGuard, AuthGuard('local'))
   login(@Body() _dto: LoginDto, @Req() req: Request) {
     return this.auth.session(req.user as User);
   }
@@ -86,7 +91,10 @@ export class AuthController {
   @Post('auth/resend-verification')
   @HttpCode(200)
   @ApiBearerAuth()
-  @UseGuards(JwtAuthGuard)
+  // After JwtAuthGuard, so the account throttler counts per user: caps mail to one address.
+  @UseGuards(JwtAuthGuard, ThrottlerGuard)
+  @Throttle({ account: { limit: 3, ttl: 60 * 60_000 } })
+  @SkipThrottle({ ip: true })
   resendVerification(@CurrentUser() user: AuthUser) {
     return this.auth.resendVerification(user.id);
   }

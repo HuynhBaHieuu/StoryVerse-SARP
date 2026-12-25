@@ -18,9 +18,13 @@ import { toUserDto } from '../common/mappers';
 import { PrismaService } from '../prisma/prisma.service';
 import type { RegisterDto } from './dto';
 import { MailService } from './mail.service';
+import { verifyEmailMail } from './verify-email.mail';
 
 const sha256 = (s: string) => createHash('sha256').update(s).digest('hex');
-const escapeHtml = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+
+const BCRYPT_ROUNDS = 12;
+/** Checked when there is no password to check, so an unknown email takes as long as a wrong password. */
+const DUMMY_HASH = bcrypt.hash('storyverse-no-such-account', BCRYPT_ROUNDS);
 
 @Injectable()
 export class AuthService {
@@ -51,7 +55,7 @@ export class AuthService {
       data: {
         email: dto.email,
         displayName: dto.displayName,
-        passwordHash: await bcrypt.hash(dto.password, 10),
+        passwordHash: await bcrypt.hash(dto.password, BCRYPT_ROUNDS),
       },
     });
     // Not awaited: a slow or failing SMTP server must not block sign-up; the user can resend.
@@ -64,8 +68,20 @@ export class AuthService {
     const user = await this.prisma.user.findUnique({
       where: { email: email.trim().toLowerCase() },
     });
-    if (!user?.passwordHash) return null;
-    return (await bcrypt.compare(password, user.passwordHash)) ? user : null;
+    // Always run bcrypt: returning early would let response time reveal which emails have accounts.
+    const ok = await bcrypt.compare(password, user?.passwordHash ?? (await DUMMY_HASH));
+    if (!ok || !user?.passwordHash) return null;
+    // Hashes from a lower cost check faster than the dummy one: upgrade them while we know the
+    // password. Not awaited, so a failure here never blocks the sign-in.
+    if (bcrypt.getRounds(user.passwordHash) < BCRYPT_ROUNDS) {
+      bcrypt
+        .hash(password, BCRYPT_ROUNDS)
+        .then((passwordHash) =>
+          this.prisma.user.update({ where: { id: user.id }, data: { passwordHash } }),
+        )
+        .catch((e) => this.log.error(`Password rehash failed: ${e}`));
+    }
+    return user;
   }
 
   async session(user: User): Promise<AuthResponse> {
@@ -114,15 +130,8 @@ export class AuthService {
       this.config.get<string>('API_PUBLIC_URL') ||
       `http://localhost:${this.config.get('API_PORT') ?? 3000}/api`;
     const link = `${apiUrl}/auth/verify-email?token=${token}`;
-    await this.mail.send(
-      user.email,
-      'Xác thực email StoryVerse',
-      `<p>Chào ${escapeHtml(user.displayName)},</p>
-<p>Bấm vào liên kết dưới đây để xác thực email của bạn (hết hạn sau 24 giờ):</p>
-<p><a href="${link}">Xác thực email</a></p>
-<p>Nếu bạn không đăng ký StoryVerse, hãy bỏ qua email này.</p>`,
-      `Chào ${user.displayName},\n\nXác thực email StoryVerse (hết hạn sau 24 giờ):\n${link}`,
-    );
+    const { subject, html, text } = verifyEmailMail(user.displayName, user.email, link);
+    await this.mail.send(user.email, subject, html, text);
   }
 
   async resendVerification(userId: string) {
@@ -175,10 +184,19 @@ export class AuthService {
     email = email.trim().toLowerCase();
     const existing = await this.prisma.user.findFirst({ where: { OR: [{ googleId }, { email }] } });
     if (existing) {
-      return this.prisma.user.update({
+      // An unverified password account may have been registered by someone else with this
+      // address: Google proves who owns the email, so their password and sessions must go.
+      const squatted = !existing.emailVerifiedAt && !!existing.passwordHash;
+      const user = await this.prisma.user.update({
         where: { id: existing.id },
-        data: { googleId, emailVerifiedAt: existing.emailVerifiedAt ?? new Date() },
+        data: {
+          googleId,
+          emailVerifiedAt: existing.emailVerifiedAt ?? new Date(),
+          ...(squatted && { passwordHash: null, displayName }),
+        },
       });
+      if (squatted) await this.revokeAll(existing.id);
+      return user;
     }
     return this.prisma.user.create({
       data: { googleId, email, displayName, avatarUrl, emailVerifiedAt: new Date() },

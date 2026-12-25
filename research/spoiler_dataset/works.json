@@ -1,0 +1,384 @@
+[
+  {
+    "work_id": "mat-biec",
+    "title": "Mắt Biếc",
+    "type": "movie",
+    "moveek": ["mat-biec"],
+    "youtube_queries": ["review phim Mắt Biếc", "Mắt Biếc phân tích cái kết"],
+    "spiderum": [],
+    "wikipedia": ["Mắt biếc (phim)"]
+  },
+  {
+    "work_id": "parasite",
+    "title": "Parasite",
+    "type": "movie",
+    "moveek": ["parasite"],
+    "youtube_queries": ["review phim Ký Sinh Trùng Parasite", "Parasite phân tích cái kết"],
+    "spiderum": [
+      "Review-Phim-Parasite-Ki-sinh-trung-s9g",
+      "REVIEW-phim-Ky-Sinh-Trung-mdUlirjSlBjf",
+      "Nguoi-ngheo-trong-Ky-sinh-trung-1073",
+      "Parasite-chiec-tat-quan-lot-va-cau-chuyen-cua-nhung-dinh-ninh-lcj"
+    ],
+    "wikipedia": ["Ký sinh trùng (phim 2019)"]
+  },
+  {
+    "work_id": "squid-game-s1",
+    "title": "Squid Game S1",
+    "type": "series",
+    "moveek": [],
+    "youtube_queries": ["review Squid Game mùa 1", "Trò chơi con mực phần 1 phân tích"],
+    "spiderum": [],
+    "wikipedia": ["Trò chơi con mực"]
+  },
+  {
+    "work_id": "attack-on-titan",
+    "title": "Attack on Titan",
+    "type": "anime",
+    "moveek": ["attack-on-titan-the-last-attack"],
+    "youtube_queries": ["review Attack on Titan", "Attack on Titan cái kết phân tích"],
+    "spiderum": ["ATTACK-ON-TITAN-Anime-se-co-mot-cai-ket-KHAC-SPOILERS-v3OutWJwtzeJ"],
+    "wikipedia": ["Đại chiến Titan"]
+  },
+  {
+    "work_id": "hp-hoang-tu-lai",
+    "title": "Harry Potter và Hoàng tử lai",
+    "type": "book",
+    "moveek": [],
+    "youtube_queries": [
+      "review Harry Potter và Hoàng tử lai",
+      "Harry Potter Hoàng tử lai tóm tắt phân tích"
+    ],
+    "spiderum": ["Tinh-yeu-cua-thay-Snape-Harry-Potter-MyMqpdGbPJJ7"],
+    "wikipedia": ["Harry Potter và Hoàng tử lai", "Harry Potter và Hoàng tử lai (phim)"]
+  },
+  {
+    "work_id": "bo-gia",
+    "title": "Bố Già",
+    "type": "movie",
+    "moveek": ["bo-gia"],
+    "youtube_queries": ["review phim Bố Già Trấn Thành", "Bố Già phân tích cái kết"],
+    "spiderum": [],
+    "wikipedia": ["Bố già (phim 2021)"]
+  },
+  {
+    "work_id": "mai",
+    "title": "Mai",
+    "type": "movie",
+    "supplement": true,
+    "moveek": ["mai"],
+    "youtube_queries": [],
+    "spiderum": [],
+    "wikipedia": []
+  },
+  {
+    "work_id": "nha-ba-nu",
+    "title": "Nhà Bà Nữ",
+    "type": "movie",
+    "supplement": true,
+    "moveek": ["nha-ba-nu"],
+    "youtube_queries": [],
+    "spiderum": [],
+    "wikipedia": []
+  },
+  {
+    "work_id": "lat-mat-7-mot-dieu-uoc",
+    "title": "Lật Mặt 7: Một Điều Ước",
+    "type": "movie",
+    "supplement": true,
+    "moveek": ["lat-mat-7-mot-dieu-uoc"],
+    "youtube_queries": [],
+    "spiderum": [],
+    "wikipedia": []
+  },
+  {
+    "work_id": "lat-mat-6-tam-ve-dinh-menh",
+    "title": "Lật Mặt 6: Tấm Vé Định Mệnh",
+    "type": "movie",
+    "supplement": true,
+    "moveek": ["lat-mat-6-tam-ve-dinh-menh"],
+    "youtube_queries": [],
+    "spiderum": [],
+    "wikipedia": []
+  },
+  {
+    "work_id": "mua-do",
+    "title": "Mưa Đỏ",
+    "type": "movie",
+    "supplement": true,
+    "moveek": ["mua-do"],
+    "youtube_queries": [],
+    "spiderum": [],
+    "wikipedia": []
+  },
+  {
+    "work_id": "tham-tu-kien",
+    "title": "Thám Tử Kiên: Kỳ Án Không Đầu",
+    "type": "movie",
+    "supplement": true,
+    "moveek": ["tham-tu-kien"],
+    "youtube_queries": [],
+    "spiderum": [],
+    "wikipedia": []
+  },
+  {
+    "work_id": "spider-man-no-way-home",
+    "title": "Người Nhện: Không Còn Nhà",
+    "type": "movie",
+    "supplement": true,
+    "moveek": ["spider-man-no-way-home"],
+    "youtube_queries": [],
+    "spiderum": [],
+    "wikipedia": []
+  },
+  {
+    "work_id": "tiec-trang-mau",
+    "title": "Tiệc Trăng Máu",
+    "type": "movie",
+    "supplement": true,
+    "moveek": ["tiec-trang-mau"],
+    "youtube_queries": [],
+    "spiderum": [],
+    "wikipedia": []
+  },
+  {
+    "work_id": "em-va-trinh",
+    "title": "Em và Trịnh",
+    "type": "movie",
+    "supplement": true,
+    "moveek": ["em-va-trinh"],
+    "youtube_queries": [],
+    "spiderum": [],
+    "wikipedia": []
+  },
+  {
+    "work_id": "dat-rung-phuong-nam",
+    "title": "Đất Rừng Phương Nam",
+    "type": "movie",
+    "supplement": true,
+    "moveek": ["dat-rung-phuong-nam"],
+    "youtube_queries": [],
+    "spiderum": [],
+    "wikipedia": []
+  },
+  {
+    "work_id": "tu-chien-tren-khong",
+    "title": "Tử Chiến Trên Không",
+    "type": "movie",
+    "supplement": true,
+    "moveek": ["tu-chien-tren-khong"],
+    "youtube_queries": [],
+    "spiderum": [],
+    "wikipedia": []
+  },
+  {
+    "work_id": "bo-tu-bao-thu",
+    "title": "Bộ Tứ Báo Thủ",
+    "type": "movie",
+    "supplement": true,
+    "moveek": ["bo-tu-bao-thu"],
+    "youtube_queries": [],
+    "spiderum": [],
+    "wikipedia": []
+  },
+  {
+    "work_id": "your-name",
+    "title": "Tên Cậu Là Gì?",
+    "type": "anime",
+    "supplement": true,
+    "moveek": ["your-name"],
+    "youtube_queries": [],
+    "spiderum": [],
+    "wikipedia": []
+  },
+  {
+    "work_id": "lat-mat-5-48h",
+    "title": "Lật Mặt 5: 48H",
+    "type": "movie",
+    "supplement": true,
+    "moveek": ["lat-mat-5-48h"],
+    "youtube_queries": [],
+    "spiderum": [],
+    "wikipedia": []
+  },
+  {
+    "work_id": "doctor-strange-in-the-multiverse-of-madness",
+    "title": "Doctor Strange: Đa Vũ Trụ Hỗn Loạn",
+    "type": "movie",
+    "supplement": true,
+    "moveek": ["doctor-strange-in-the-multiverse-of-madness"],
+    "youtube_queries": [],
+    "spiderum": [],
+    "wikipedia": []
+  },
+  {
+    "work_id": "dia-dao-mat-troi-trong-bong-toi",
+    "title": "Địa Đạo: Mặt Trời Trong Bóng Tối",
+    "type": "movie",
+    "supplement": true,
+    "moveek": ["dia-dao-mat-troi-trong-bong-toi"],
+    "youtube_queries": [],
+    "spiderum": [],
+    "wikipedia": []
+  },
+  {
+    "work_id": "ma-da",
+    "title": "Ma Da",
+    "type": "movie",
+    "supplement": true,
+    "moveek": ["ma-da"],
+    "youtube_queries": [],
+    "spiderum": [],
+    "wikipedia": []
+  },
+  {
+    "work_id": "truy-tim-long-dien-huong",
+    "title": "Truy Tìm Long Diên Hương",
+    "type": "movie",
+    "supplement": true,
+    "moveek": ["truy-tim-long-dien-huong"],
+    "youtube_queries": [],
+    "spiderum": [],
+    "wikipedia": []
+  },
+  {
+    "work_id": "sieu-lua-gap-sieu-lay",
+    "title": "Siêu Lừa Gặp Siêu Lầy",
+    "type": "movie",
+    "supplement": true,
+    "moveek": ["sieu-lua-gap-sieu-lay"],
+    "youtube_queries": [],
+    "spiderum": [],
+    "wikipedia": []
+  },
+  {
+    "work_id": "chuyen-ma-gan-nha",
+    "title": "Chuyện Ma Gần Nhà",
+    "type": "movie",
+    "supplement": true,
+    "moveek": ["chuyen-ma-gan-nha"],
+    "youtube_queries": [],
+    "spiderum": [],
+    "wikipedia": []
+  },
+  {
+    "work_id": "bay-ngot-ngao",
+    "title": "Bẫy Ngọt Ngào",
+    "type": "movie",
+    "supplement": true,
+    "moveek": ["bay-ngot-ngao"],
+    "youtube_queries": [],
+    "spiderum": [],
+    "wikipedia": []
+  },
+  {
+    "work_id": "chi-chi-em-em-2",
+    "title": "Chị Chị Em Em 2",
+    "type": "movie",
+    "supplement": true,
+    "moveek": ["chi-chi-em-em-2"],
+    "youtube_queries": [],
+    "spiderum": [],
+    "wikipedia": []
+  },
+  {
+    "work_id": "quy-nhap-trang",
+    "title": "Quỷ Nhập Tràng",
+    "type": "movie",
+    "supplement": true,
+    "moveek": ["quy-nhap-trang"],
+    "youtube_queries": [],
+    "spiderum": [],
+    "wikipedia": []
+  },
+  {
+    "work_id": "gai-gia-lam-chieu-3",
+    "title": "Gái Già Lắm Chiêu 3",
+    "type": "movie",
+    "supplement": true,
+    "moveek": ["gai-gia-lam-chieu-3"],
+    "youtube_queries": [],
+    "spiderum": [],
+    "wikipedia": []
+  },
+  {
+    "work_id": "gap-lai-chi-bau",
+    "title": "Gặp Lại Chị Bầu",
+    "type": "movie",
+    "supplement": true,
+    "moveek": ["gap-lai-chi-bau"],
+    "youtube_queries": [],
+    "spiderum": [],
+    "wikipedia": []
+  },
+  {
+    "work_id": "nguoi-vo-cuoi-cung",
+    "title": "Người Vợ Cuối Cùng",
+    "type": "movie",
+    "supplement": true,
+    "moveek": ["nguoi-vo-cuoi-cung"],
+    "youtube_queries": [],
+    "spiderum": [],
+    "wikipedia": []
+  },
+  {
+    "work_id": "hai-phuong",
+    "title": "Hai Phượng",
+    "type": "movie",
+    "supplement": true,
+    "moveek": ["hai-phuong"],
+    "youtube_queries": [],
+    "spiderum": [],
+    "wikipedia": []
+  },
+  {
+    "work_id": "lat-mat-4-nha-co-khach",
+    "title": "Lật Mặt 4: Nhà Có Khách",
+    "type": "movie",
+    "supplement": true,
+    "moveek": ["lat-mat-4-nha-co-khach"],
+    "youtube_queries": [],
+    "spiderum": [],
+    "wikipedia": []
+  },
+  {
+    "work_id": "gia-tai-cua-ngoai",
+    "title": "Gia Tài Của Ngoại",
+    "type": "movie",
+    "supplement": true,
+    "moveek": ["gia-tai-cua-ngoai"],
+    "youtube_queries": [],
+    "spiderum": [],
+    "wikipedia": []
+  },
+  {
+    "work_id": "avengers-infinity-war",
+    "title": "Avengers: Cuộc Chiến Vô Cực",
+    "type": "movie",
+    "supplement": true,
+    "moveek": ["avengers-infinity-war"],
+    "youtube_queries": [],
+    "spiderum": [],
+    "wikipedia": []
+  },
+  {
+    "work_id": "nha-gia-tien",
+    "title": "Nhà Gia Tiên",
+    "type": "movie",
+    "supplement": true,
+    "moveek": ["nha-gia-tien"],
+    "youtube_queries": [],
+    "spiderum": [],
+    "wikipedia": []
+  },
+  {
+    "work_id": "nu-hon-bac-ty",
+    "title": "Nụ Hôn Bạc Tỷ",
+    "type": "movie",
+    "supplement": true,
+    "moveek": ["nu-hon-bac-ty"],
+    "youtube_queries": [],
+    "spiderum": [],
+    "wikipedia": []
+  }
+]

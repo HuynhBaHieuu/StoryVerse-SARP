@@ -1,10 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import {
-  loginSchema,
-  registerSchema,
-  type LoginInput,
-  type RegisterInput,
-} from '@storyverse/shared';
+import { loginSchema, registerSchema, type LoginInput } from '@storyverse/shared';
 import {
   ArrowLeft,
   BadgeCheck,
@@ -23,6 +18,7 @@ import { forwardRef, useState, type ComponentProps, type ReactNode } from 'react
 import { useForm, type FieldError } from 'react-hook-form';
 import { Link, Navigate, useLocation } from 'react-router-dom';
 import { toast } from 'sonner';
+import { z } from 'zod';
 import { Logo } from '@/components/layout/Logo';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -198,11 +194,14 @@ export function LoginPage() {
       const u = await login(values);
       toast.success(vi.auth.welcome(u.displayName)); // <Navigate> above redirects once `user` is set
     } catch (e) {
+      const status = e instanceof ApiError ? e.status : 0;
       form.setError('root', {
         message:
-          e instanceof ApiError && e.status === 401
+          status === 401
             ? vi.errors.invalidCredentials
-            : vi.errors.network,
+            : status === 429
+              ? vi.errors.tooManyAttempts
+              : vi.errors.network,
       });
     }
   });
@@ -266,23 +265,39 @@ export function LoginPage() {
   );
 }
 
+// Web only: no password reset yet, so a typo at sign-up would lock the account out.
+const registerFormSchema = registerSchema
+  .extend({ confirmPassword: z.string() })
+  .refine((v) => v.password === v.confirmPassword, {
+    message: 'password_mismatch',
+    path: ['confirmPassword'],
+  });
+type RegisterForm = z.infer<typeof registerFormSchema>;
+
 export function RegisterPage() {
   const { user, register } = useAuth();
-  const form = useForm<RegisterInput>({
-    resolver: zodResolver(registerSchema),
-    defaultValues: { displayName: '', email: '', password: '' },
+  const form = useForm<RegisterForm>({
+    resolver: zodResolver(registerFormSchema),
+    defaultValues: { displayName: '', email: '', password: '', confirmPassword: '' },
   });
   const { errors, isSubmitting } = form.formState;
   if (user) return <Navigate to="/trang-chu" replace />;
 
-  const submit = form.handleSubmit(async (values) => {
+  // The API rejects unknown fields, so confirmPassword stays here.
+  const submit = form.handleSubmit(async ({ confirmPassword: _, ...values }) => {
     try {
       const u = await register(values);
       toast.success(vi.auth.welcome(u.displayName)); // <Navigate> above redirects once `user` is set
     } catch (e) {
       if (e instanceof ApiError && e.status === 409)
         form.setError('email', { message: 'emailTaken' });
-      else form.setError('root', { message: vi.errors.network });
+      else
+        form.setError('root', {
+          message:
+            e instanceof ApiError && e.status === 429
+              ? vi.errors.tooManyAttempts
+              : vi.errors.network,
+        });
     }
   });
 
@@ -338,6 +353,14 @@ export function RegisterPage() {
             autoComplete="new-password"
             aria-invalid={!!errors.password}
             {...form.register('password')}
+          />
+        </Field>
+        <Field id="confirmPassword" label={vi.auth.confirmPassword} error={errors.confirmPassword}>
+          <PasswordInput
+            id="confirmPassword"
+            autoComplete="new-password"
+            aria-invalid={!!errors.confirmPassword}
+            {...form.register('confirmPassword')}
           />
         </Field>
         <Actions cta={vi.auth.registerCta} busy={isSubmitting} error={errors.root?.message} />
