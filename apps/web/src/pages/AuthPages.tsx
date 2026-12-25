@@ -1,10 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import {
-  loginSchema,
-  registerSchema,
-  type LoginInput,
-  type RegisterInput,
-} from '@storyverse/shared';
+import { loginSchema, registerSchema, type LoginInput } from '@storyverse/shared';
 import {
   Compass,
   Eye,
@@ -19,6 +14,7 @@ import { forwardRef, useRef, useState, type ComponentProps, type ReactNode } fro
 import { useForm, type FieldError } from 'react-hook-form';
 import { Link, Navigate, useLocation } from 'react-router-dom';
 import { toast } from 'sonner';
+import { z } from 'zod';
 import { CONTAINER } from '@/components/layout/AppShell';
 import { IconTile, PageIntro } from '@/components/layout/Sections';
 import { Button } from '@/components/ui/button';
@@ -270,19 +266,29 @@ export function LoginPage() {
 
 const FAVOURITES = [...Object.entries(vi.workTypes), ['', vi.auth.notSure]];
 
+// Web only: no password reset yet, so a typo at sign-up would lock the account out.
+const registerFormSchema = registerSchema
+  .extend({ confirmPassword: z.string() })
+  .refine((v) => v.password === v.confirmPassword, {
+    message: 'password_mismatch',
+    path: ['confirmPassword'],
+  });
+type RegisterForm = z.infer<typeof registerFormSchema>;
+
 export function RegisterPage() {
   const { user, register } = useAuth();
   // The medium picked here opens Browse already filtered to it once the account exists.
   const [favourite, setFavourite] = useState('');
-  const form = useForm<RegisterInput>({
-    resolver: zodResolver(registerSchema),
-    defaultValues: { displayName: '', email: '', password: '' },
+  const form = useForm<RegisterForm>({
+    resolver: zodResolver(registerFormSchema),
+    defaultValues: { displayName: '', email: '', password: '', confirmPassword: '' },
   });
   const { errors, isSubmitting } = form.formState;
   if (user)
     return <Navigate to={favourite ? `/kham-pha?type=${favourite}` : '/kham-pha'} replace />;
 
-  const submit = form.handleSubmit(async (values) => {
+  // The API rejects unknown fields, so confirmPassword stays here.
+  const submit = form.handleSubmit(async ({ confirmPassword: _, ...values }) => {
     try {
       const u = await register(values);
       toast.success(vi.auth.welcome(u.displayName)); // <Navigate> above redirects once `user` is set
@@ -374,6 +380,18 @@ export function RegisterPage() {
               autoComplete="new-password"
               aria-invalid={!!errors.password}
               {...form.register('password')}
+            />
+          </Field>
+          <Field
+            id="confirmPassword"
+            label={vi.auth.confirmPassword}
+            error={errors.confirmPassword}
+          >
+            <PasswordInput
+              id="confirmPassword"
+              autoComplete="new-password"
+              aria-invalid={!!errors.confirmPassword}
+              {...form.register('confirmPassword')}
             />
           </Field>
         </div>
