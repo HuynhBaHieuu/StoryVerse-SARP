@@ -21,7 +21,7 @@ import { cn } from '@/lib/utils';
 function Title({ children, mock }: { children: React.ReactNode; mock?: boolean }) {
   return (
     <div className="mb-6 flex flex-wrap items-center gap-3">
-      <h1 className="text-3xl font-semibold">{children}</h1>
+      <h1 className="t-page">{children}</h1>
       {mock && <MockBadge />}
     </div>
   );
@@ -155,10 +155,10 @@ function TypeBars({ data }: { data: AdminStats['reviewsByType'] }) {
           title={`${vi.workTypes[d.type]}: ${formatNumber(d.count)}`}
         >
           <span className="truncate text-ink-muted">{vi.workTypes[d.type]}</span>
-          <span className="h-3 rounded-r bg-surface-2">
+          <span className="h-2.5 overflow-hidden rounded-full bg-white/[0.07]">
             <span
               data-fill
-              className="block h-full rounded-r-[4px] bg-jade"
+              className="block h-full origin-left rounded-full bg-linear-to-r from-lantern-soft to-lantern animate-[bar-fill_1s_var(--ease-out)_both]"
               style={{ width: `${(d.count / max) * 100}%` }}
             />
           </span>
@@ -219,8 +219,8 @@ const Panel = ({
   children: React.ReactNode;
   className?: string;
 }) => (
-  <section className={cn('rounded-md border bg-surface p-5', className)}>
-    <h2 className="mb-4 font-sans text-base font-semibold tracking-normal">{title}</h2>
+  <section className={cn('panel p-5', className)}>
+    <h2 className="t-caption mb-4">{title}</h2>
     {children}
   </section>
 );
@@ -237,7 +237,7 @@ export function AdminDashboard() {
       ) : isLoading || !data ? (
         <div className="grid gap-4 md:grid-cols-4">
           {Array.from({ length: 4 }, (_, i) => (
-            <div key={i} className="h-28 animate-pulse rounded-md bg-surface-2" />
+            <div key={i} className="h-28 skeleton rounded-2xl" />
           ))}
         </div>
       ) : (
@@ -247,7 +247,7 @@ export function AdminDashboard() {
               const good = c.key === 'reports' ? c.delta < 0 : c.delta > 0;
               const Icon = c.delta > 0 ? TrendingUp : TrendingDown;
               return (
-                <div key={c.key} data-reveal className="rounded-md border bg-surface p-5">
+                <div key={c.key} data-reveal className="panel p-5">
                   <dt className="text-sm text-ink-muted">{vi.admin.cards[c.key]}</dt>
                   <dd className="mt-2 font-display text-3xl font-semibold tabular-nums">
                     {formatNumber(c.value)}
@@ -300,12 +300,12 @@ export function AdminUsers() {
         }}
         placeholder={vi.admin.searchUsers}
         aria-label={vi.admin.searchUsers}
-        className="mb-4 h-10 max-w-sm"
+        className="mb-4 h-11 max-w-sm"
       />
       {users.isError ? (
         <ErrorState error={users.error} onRetry={() => users.refetch()} />
       ) : (
-        <div className="overflow-x-auto rounded-md border bg-surface">
+        <div className="panel overflow-x-auto">
           <Table className="min-w-[640px]">
             <TableHeader>
               <TableRow>
@@ -321,7 +321,7 @@ export function AdminUsers() {
                 ? Array.from({ length: 4 }, (_, i) => (
                     <TableRow key={i}>
                       <TableCell colSpan={5}>
-                        <div className="h-5 animate-pulse rounded bg-surface-2" />
+                        <div className="h-5 skeleton rounded" />
                       </TableCell>
                     </TableRow>
                   ))
@@ -337,7 +337,7 @@ export function AdminUsers() {
                               ? 'bg-lantern/15 text-lantern'
                               : u.role === 'MODERATOR'
                                 ? 'bg-jade/12 text-jade'
-                                : 'bg-surface-2 text-ink-muted',
+                                : 'bg-white/[0.07] text-ink-muted',
                           )}
                         >
                           {vi.admin.roles[u.role]}
@@ -384,11 +384,11 @@ export function AdminReports() {
       {isError ? (
         <ErrorState error={error} onRetry={() => refetch()} />
       ) : data ? (
-        <div className="rounded-md border bg-surface p-2">
+        <div className="panel p-2">
           <ReportsTable reports={data.reports} />
         </div>
       ) : (
-        <div className="h-64 animate-pulse rounded-md bg-surface-2" />
+        <div className="h-64 skeleton rounded-2xl" />
       )}
     </div>
   );
@@ -403,7 +403,7 @@ export function AdminWorks() {
       {works.isError ? (
         <ErrorState error={works.error} onRetry={() => works.refetch()} />
       ) : (
-        <div className="overflow-x-auto rounded-md border bg-surface">
+        <div className="panel overflow-x-auto">
           <Table className="min-w-[640px]">
             <TableHeader>
               <TableRow>

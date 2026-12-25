@@ -1,5 +1,9 @@
 # StoryVerse – Design direction
 
+> **Superseded for the app pages.** The Galaxy redesign (nebula backdrop, movie and book spaces, new
+> tokens and components) is described in [REDESIGN_PROGRESS.md](REDESIGN_PROGRESS.md). What follows
+> still describes the introduction page and the system pages, which keep this look inside `.draper`.
+
 ## Subject, audience, job
 
 StoryVerse is a Vietnamese review platform for films, series, anime, books, manga and light novels.

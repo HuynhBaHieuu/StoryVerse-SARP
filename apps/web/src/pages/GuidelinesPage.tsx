@@ -1,117 +1,72 @@
+import { ScrollText } from 'lucide-react';
 import { useRef } from 'react';
-import { CONTAINER } from '@/components/layout/AppShell';
-import { PageIntro } from '@/components/layout/Sections';
 import { vi } from '@/i18n/vi';
-import {
-  gsap,
-  ScrollTrigger,
-  useAppear,
-  useGSAP,
-  useScrollReveal,
-  useScrollSpy,
-} from '@/lib/motion';
+import { useScrollSpy } from '@/lib/motion';
 import { cn } from '@/lib/utils';
 
 const pad = (n: number) => String(n).padStart(2, '0');
 
-/**
- * Draper's privacy page: intro, then a sticky contents column (each entry's hairline fills as
- * its section is read, the current one turns ink) beside the questions and answers.
- */
+/** Community rules: a sticky contents column beside the questions and answers. */
 export default function GuidelinesPage() {
-  const intro = useRef<HTMLDivElement>(null);
   const body = useRef<HTMLDivElement>(null);
   const g = vi.guidelines;
-  useAppear(intro);
-  useScrollReveal(body);
   const active = useScrollSpy(body, '[data-rule]');
-
-  // Tied to the scroll position itself, so it runs with reduced motion too.
-  useGSAP(
-    () => {
-      const bars = gsap.utils.toArray<HTMLElement>('[data-rule-bar]');
-      gsap.utils.toArray<HTMLElement>('[data-rule]').forEach((rule, i) =>
-        ScrollTrigger.create({
-          trigger: rule,
-          start: 'top 40%',
-          end: 'bottom 40%',
-          onUpdate: (self) => gsap.set(bars[i]!, { scaleX: self.progress }),
-        }),
-      );
-    },
-    { scope: body },
-  );
-
   return (
-    <div>
-      <div ref={intro} className={CONTAINER}>
-        <PageIntro title={g.title} lead={g.lead} strong={g.strong}>
-          <p data-appear className="type-body text-ink-muted">
-            {g.updated}
-          </p>
-        </PageIntro>
-      </div>
+    <div className="gutter pt-8 tablet:pt-12">
+      <header className="stagger max-w-2xl">
+        <p className="inline-flex items-center gap-2 text-sm font-medium text-lantern-soft">
+          <ScrollText className="size-4" aria-hidden /> {g.updated}
+        </p>
+        <h1 className="t-display mt-3">{g.title}</h1>
+        <p className="mt-4 text-lg text-ink-muted text-pretty">
+          {g.lead} {g.strong}
+        </p>
+      </header>
       <div
         ref={body}
-        className={cn(
-          CONTAINER,
-          'grid gap-6 pb-[60px] tablet:pb-20 desktop:grid-cols-[580px_minmax(0,1fr)] desktop:pb-[150px] desktop:pt-[60px]',
-        )}
+        className="mt-10 grid gap-8 desktop:grid-cols-[300px_minmax(0,1fr)] desktop:gap-14"
       >
         <nav
           aria-label={g.contents}
-          className="hidden max-w-[420px] desktop:sticky desktop:top-10 desktop:block desktop:self-start"
+          className="hidden desktop:sticky desktop:top-24 desktop:block desktop:self-start"
         >
-          <ol>
+          <p className="t-caption mb-3">{g.contents}</p>
+          <ol className="space-y-0.5 border-l border-line">
             {g.rules.map((r, i) => (
               <li key={r.title}>
                 <a
                   href={`#quy-tac-${i + 1}`}
                   aria-current={i === active ? 'location' : undefined}
-                  className="group block rounded-sm"
+                  className={cn(
+                    '-ml-px flex gap-3 border-l-2 py-2 pl-4 text-sm transition-colors duration-200',
+                    i === active
+                      ? 'border-mode font-medium text-ink'
+                      : 'border-transparent text-ink-muted hover:text-ink',
+                  )}
                 >
-                  <span className="relative block h-px overflow-hidden bg-line">
-                    <span data-rule-bar className="absolute inset-0 origin-left scale-x-0 bg-ink" />
-                  </span>
-                  <span className="flex items-end gap-3.5 py-7">
-                    <span className="type-body w-7 shrink-0 tabular-nums text-ink-muted">
-                      {pad(i + 1)}
-                    </span>
-                    <span
-                      className={cn(
-                        'type-title transition-colors duration-500 ease-(--ease-draper) group-hover:text-ink',
-                        i === active ? 'text-ink' : 'text-ink-muted',
-                      )}
-                    >
-                      {r.title}
-                    </span>
-                  </span>
+                  <span className="tabular-nums text-ink-faint">{pad(i + 1)}</span>
+                  {r.title}
                 </a>
               </li>
             ))}
           </ol>
         </nav>
-        <div className="flex flex-col gap-[60px] tablet:gap-[72px]">
+        <div className="max-w-[760px] space-y-4">
           {g.rules.map((r, i) => (
             <section
               key={r.title}
               id={`quy-tac-${i + 1}`}
               data-rule
-              data-reveal
               aria-labelledby={`quy-tac-${i + 1}-title`}
-              className="flex scroll-mt-10 flex-col gap-6"
+              className="panel scroll-mt-24 p-6 tablet:p-7"
             >
-              <h2 id={`quy-tac-${i + 1}-title`} className="type-title">
-                <span className="mr-3 tabular-nums text-ink-muted desktop:hidden">
-                  {pad(i + 1)}
-                </span>
+              <h2 id={`quy-tac-${i + 1}-title`} className="t-section flex gap-3">
+                <span className="tabular-nums text-mode">{pad(i + 1)}</span>
                 {r.title}
               </h2>
-              <div className="flex max-w-[640px] flex-col gap-5">
+              <div className="mt-3 space-y-3 text-[15px] leading-relaxed text-ink-muted">
                 {r.body.map((p) => (
-                  <p key={p} className="type-body">
-                    {p}
-                  </p>
+                  <p key={p}>{p}</p>
                 ))}
               </div>
             </section>

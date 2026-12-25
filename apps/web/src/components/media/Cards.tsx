@@ -360,7 +360,7 @@ export function Rail({
         <div className="relative">
           <div
             ref={track}
-            className="scrollbar-none flex snap-x snap-proximity gap-3.5 overflow-x-auto scroll-px-4 px-4 pb-3 pt-1.5 sm:scroll-px-6 sm:gap-4 sm:px-6 desktop:scroll-px-10 desktop:px-10 min-[1560px]:scroll-px-[calc((100vw-1480px)/2+40px)] min-[1560px]:px-[calc((100vw-1480px)/2+40px)] [&>*]:snap-start"
+            className="scrollbar-none flex snap-x snap-proximity gap-3.5 rail-pad overflow-x-auto pb-3 pt-1.5 sm:gap-4 [&>*]:snap-start"
           >
             {children}
           </div>

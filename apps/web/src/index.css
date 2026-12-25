@@ -250,6 +250,18 @@
     padding-inline: 40px;
   }
 }
+/* A full-bleed scroller whose first item lines up with the gutter at any width. */
+@utility rail-pad {
+  --gut: 16px;
+  padding-inline: max(var(--gut), calc((100% - 1480px) / 2 + var(--gut)));
+  scroll-padding-inline: max(var(--gut), calc((100% - 1480px) / 2 + var(--gut)));
+  @media (width >= 40rem) {
+    --gut: 24px;
+  }
+  @media (width >= 75rem) {
+    --gut: 40px;
+  }
+}
 /* Fades an image into the page instead of ending on an edge. */
 @utility mask-fade-b {
   mask-image: linear-gradient(to bottom, #000 55%, transparent);
@@ -286,6 +298,16 @@
   from {
     opacity: 0;
     transform: translateY(14px);
+  }
+}
+@keyframes ring-draw {
+  from {
+    stroke-dasharray: 0 var(--ring, 400);
+  }
+}
+@keyframes page-in {
+  from {
+    opacity: 0.35;
   }
 }
 @keyframes bar-fill {
@@ -686,6 +708,20 @@
   .nebula-app {
     background-image: url('/nebula/app-sm.webp');
   }
+}
+
+/* Display settings (Cài đặt → Hiển thị), kept in localStorage and set on <html> at start-up. */
+html[data-flat] .cosmos-look,
+html[data-flat] .cosmos-stars {
+  display: none;
+}
+html[data-calm] *,
+html[data-calm] *::before,
+html[data-calm] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
 }
 
 @media (prefers-reduced-motion: reduce) {

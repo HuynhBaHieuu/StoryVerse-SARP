@@ -14,6 +14,12 @@ const HomePage = lazy(() => import('@/pages/HomePage'));
 const AppHomePage = lazy(() => import('@/pages/AppHomePage'));
 const BrowsePage = lazy(() => import('@/pages/BrowsePage'));
 const WorkDetailPage = lazy(() => import('@/pages/work/WorkDetailPage'));
+const ForgotPasswordPage = lazy(() =>
+  import('@/pages/AuthPages').then((m) => ({ default: m.ForgotPasswordPage })),
+);
+const VerifyEmailPage = lazy(() =>
+  import('@/pages/AuthPages').then((m) => ({ default: m.VerifyEmailPage })),
+);
 const LoginPage = lazy(() => import('@/pages/AuthPages').then((m) => ({ default: m.LoginPage })));
 const RegisterPage = lazy(() =>
   import('@/pages/AuthPages').then((m) => ({ default: m.RegisterPage })),
@@ -21,6 +27,10 @@ const RegisterPage = lazy(() =>
 const LibraryPage = lazy(() => import('@/pages/LibraryPage'));
 const ProfilePage = lazy(() => import('@/pages/ProfilePage'));
 const CommunityPage = lazy(() => import('@/pages/CommunityPage'));
+const ShelfPage = lazy(() => import('@/pages/ShelfPage'));
+const ImageReaderPage = lazy(() => import('@/pages/ImageReaderPage'));
+const PlayerPage = lazy(() => import('@/pages/PlayerPage'));
+const SettingsPage = lazy(() => import('@/pages/SettingsPage'));
 const NotificationsPage = lazy(() => import('@/pages/NotificationsPage'));
 const PricingPage = lazy(() => import('@/pages/PricingPage'));
 const GuidelinesPage = lazy(() => import('@/pages/GuidelinesPage'));
@@ -105,9 +115,27 @@ const router = createBrowserRouter([
           </RequireAuth>,
         ),
       },
+      {
+        path: 'tu-sach',
+        element: lazyPage(
+          <RequireAuth>
+            <ShelfPage />
+          </RequireAuth>,
+        ),
+      },
+      {
+        path: 'cai-dat',
+        element: lazyPage(
+          <RequireAuth>
+            <SettingsPage />
+          </RequireAuth>,
+        ),
+      },
       { path: 'premium', element: lazyPage(<PricingPage />) },
       { path: 'quy-tac', element: lazyPage(<GuidelinesPage />) },
       { path: 'dang-nhap', element: lazyPage(<LoginPage />) },
+      { path: 'quen-mat-khau', element: lazyPage(<ForgotPasswordPage />) },
+      { path: 'xac-minh-email', element: lazyPage(<VerifyEmailPage />) },
       { path: 'dang-ky', element: lazyPage(<RegisterPage />) },
       { path: 'loi', element: <Crash /> },
       { path: '*', element: <NotFoundPage /> },
@@ -122,6 +150,16 @@ const router = createBrowserRouter([
     ),
     errorElement: <ErrorPage />,
   },
+  {
+    path: 'doc-anh/:id',
+    element: lazyPage(
+      <RequireAuth>
+        <ImageReaderPage />
+      </RequireAuth>,
+    ),
+    errorElement: <ErrorPage />,
+  },
+  { path: 'xem/:slug', element: lazyPage(<PlayerPage />), errorElement: <ErrorPage /> },
   { path: 'bao-tri', element: lazyPage(<MaintenancePage />) },
   {
     path: 'admin',

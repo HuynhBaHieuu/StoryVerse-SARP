@@ -6,81 +6,75 @@ import {
   type RegisterInput,
 } from '@storyverse/shared';
 import {
+  ArrowLeft,
+  BadgeCheck,
   Compass,
   Eye,
   EyeOff,
+  Info,
   ListChecks,
+  MailCheck,
   MonitorSmartphone,
   ShieldCheck,
   Users,
   type LucideIcon,
 } from 'lucide-react';
-import { forwardRef, useRef, useState, type ComponentProps, type ReactNode } from 'react';
+import { forwardRef, useState, type ComponentProps, type ReactNode } from 'react';
 import { useForm, type FieldError } from 'react-hook-form';
 import { Link, Navigate, useLocation } from 'react-router-dom';
 import { toast } from 'sonner';
-import { CONTAINER } from '@/components/layout/AppShell';
-import { IconTile, PageIntro } from '@/components/layout/Sections';
+import { Logo } from '@/components/layout/Logo';
 import { Button } from '@/components/ui/button';
-import { Arrow, RollText } from '@/components/ui/roll-text';
+import { Input } from '@/components/ui/input';
+import * as t from '@/i18n/app';
 import { vi } from '@/i18n/vi';
-import { API_URL, ApiError } from '@/lib/api';
+import { api, API_URL, ApiError } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
-import { useAppear } from '@/lib/motion';
 import { cn } from '@/lib/utils';
 
-/** Draper's contact-form input: large medium-weight text over a hairline that turns ink on focus. */
-const LINE_INPUT =
-  'h-[60px] w-full rounded-none border-0 border-b border-line bg-transparent pb-[18px] pt-3.5 text-[24px] font-medium leading-[1.08] tracking-[-0.03em] text-ink outline-none transition-colors duration-300 placeholder:text-ink-muted focus:border-ink aria-invalid:border-cinnabar tablet:h-[68px] tablet:text-[28px] desktop:text-[30px]';
+const LINK = 'rounded font-medium text-lantern-soft hover:underline';
 
-/** Step tiles in the oxblood, teal ink and ochre poster palettes. */
-const TONES = [0, 3, 2];
-
-const LINK = 'text-ink transition-colors duration-200 hover:text-ink-muted';
-
-/**
- * Draper's contact page: giant heading and two-tone intro, then the form on the right and a
- * sticky "what happens next" column on the left (after the form below 1200px).
- */
+/** A glass form card beside a short pitch; the nebula stays visible around both. */
 function AuthLayout({
   title,
   lead,
-  strong,
-  next,
   steps,
-  notes,
   children,
+  footer,
 }: {
   title: string;
   lead: string;
-  strong: string;
-  next: string;
-  steps: [LucideIcon, string][];
-  notes: ReactNode;
+  steps?: [LucideIcon, string][];
   children: ReactNode;
+  footer?: ReactNode;
 }) {
-  const root = useRef<HTMLDivElement>(null);
-  useAppear(root);
   return (
-    <div ref={root} className={CONTAINER}>
-      <PageIntro title={title} lead={lead} strong={strong} />
-      <section className="grid gap-y-[60px] pb-[60px] tablet:gap-y-20 tablet:pb-20 desktop:grid-cols-[minmax(0,517fr)_minmax(0,803fr)] desktop:gap-x-10 desktop:pb-[150px]">
-        {children}
-        <aside
-          data-appear
-          className="flex flex-col gap-5 border-t border-line pt-[60px] desktop:sticky desktop:top-[110px] desktop:order-first desktop:gap-7 desktop:self-start desktop:border-t-0 desktop:pt-0"
-        >
-          <h2 className="type-title max-w-[420px]">{next}</h2>
-          <ol className="max-w-[420px] divide-y divide-line border-y border-line">
-            {steps.map(([Icon, text], i) => (
-              <li key={text} className="flex items-center gap-5 py-4">
-                <IconTile icon={Icon} tone={TONES[i % TONES.length]!} className="size-14" />
-                <span className="type-body">{text}</span>
+    <div className="gutter grid min-h-[calc(100svh-4rem)] items-center gap-10 py-10 desktop:grid-cols-[minmax(0,1fr)_480px] desktop:gap-16">
+      <section className="stagger hidden max-w-xl desktop:block">
+        <Logo />
+        <h2 className="t-display mt-8 text-balance">{t.auth.perksTitle}</h2>
+        {steps && (
+          <ul className="mt-8 space-y-4">
+            {steps.map(([Icon, text]) => (
+              <li key={text} className="flex items-center gap-4 text-lg text-ink-muted">
+                <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-mode-soft text-mode">
+                  <Icon className="size-5" aria-hidden />
+                </span>
+                {text}
               </li>
             ))}
-          </ol>
-          <div className="type-body flex max-w-[420px] flex-col gap-2 text-ink-muted">{notes}</div>
-        </aside>
+          </ul>
+        )}
+      </section>
+      <section className="panel mx-auto w-full max-w-[480px] animate-[rise_.45s_var(--ease-out)] p-6 sm:p-8">
+        <h1 className="t-page">{title}</h1>
+        <p className="mt-2 text-ink-muted">{lead}</p>
+        <div className="mt-7">{children}</div>
+        {footer && (
+          <div className="mt-6 space-y-2 border-t border-line pt-5 text-sm text-ink-muted">
+            {footer}
+          </div>
+        )}
       </section>
     </div>
   );
@@ -91,26 +85,31 @@ function Field({
   label,
   error,
   hint,
+  aside,
   children,
 }: {
   id: string;
   label: string;
   error?: FieldError;
   hint?: string;
+  aside?: ReactNode;
   children: ReactNode;
 }) {
   return (
-    <div className="flex flex-col gap-1.5">
-      <label htmlFor={id} className="type-body text-ink-muted">
-        {label}
-      </label>
+    <div className="space-y-2">
+      <div className="flex items-baseline justify-between gap-3">
+        <label htmlFor={id} className="text-sm font-medium">
+          {label}
+        </label>
+        {aside}
+      </div>
       {children}
       {error ? (
-        <p id={`${id}-error`} className="pt-1.5 text-base text-cinnabar">
+        <p id={`${id}-error`} className="text-sm text-cinnabar">
           {vi.errors[error.message ?? ''] ?? error.message}
         </p>
       ) : (
-        hint && <p className="pt-1.5 text-base text-ink-muted">{hint}</p>
+        hint && <p className="text-sm text-ink-muted">{hint}</p>
       )}
     </div>
   );
@@ -121,16 +120,11 @@ const PasswordInput = forwardRef<HTMLInputElement, ComponentProps<'input'>>(
     const [show, setShow] = useState(false);
     return (
       <div className="relative">
-        <input
-          {...props}
-          ref={ref}
-          type={show ? 'text' : 'password'}
-          className={cn(LINE_INPUT, 'pr-12')}
-        />
+        <Input {...props} ref={ref} type={show ? 'text' : 'password'} className="h-12 pr-12" />
         <button
           type="button"
           onClick={() => setShow((s) => !s)}
-          className="absolute right-0 top-1/2 grid size-11 -translate-y-1/2 place-items-center rounded-full text-ink-muted transition-colors hover:text-ink"
+          className="absolute right-1 top-1/2 grid size-10 -translate-y-1/2 place-items-center rounded-full text-ink-muted transition-colors hover:text-ink"
           aria-label={show ? vi.auth.hidePassword : vi.auth.showPassword}
         >
           {show ? <EyeOff className="size-5" /> : <Eye className="size-5" />}
@@ -140,7 +134,6 @@ const PasswordInput = forwardRef<HTMLInputElement, ComponentProps<'input'>>(
   },
 );
 
-/** The form's buttons: the primary pill with the letter roll and arrow, Google as an outline pill. */
 function Actions({ cta, busy, error }: { cta: string; busy: boolean; error?: string }) {
   const google = () => {
     if (import.meta.env.VITE_GOOGLE_AUTH === 'true')
@@ -148,43 +141,46 @@ function Actions({ cta, busy, error }: { cta: string; busy: boolean; error?: str
     else toast(vi.auth.googleUnavailable);
   };
   return (
-    <div className="flex flex-col gap-5">
+    <div className="space-y-4">
       {error && (
-        <p role="alert" className="type-body text-cinnabar">
+        <p
+          role="alert"
+          className="rounded-xl border border-cinnabar/40 bg-cinnabar/10 px-3.5 py-2.5 text-sm text-cinnabar"
+        >
           {error}
         </p>
       )}
-      <div className="flex flex-wrap gap-3">
-        <Button type="submit" size="lg" disabled={busy}>
-          <RollText>{cta}</RollText>
-          <Arrow />
-        </Button>
-        <Button type="button" variant="outline" size="lg" onClick={google}>
-          <svg viewBox="0 0 24 24" className="size-[18px]!" aria-hidden>
-            <path
-              fill="#4285F4"
-              d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5a5.6 5.6 0 0 1-2.4 3.6v3h3.9c2.3-2.1 3.5-5.2 3.5-8.8z"
-            />
-            <path
-              fill="#34A853"
-              d="M12 24c3.2 0 6-1.1 8-2.9l-3.9-3c-1.1.7-2.5 1.2-4.1 1.2-3.1 0-5.8-2.1-6.7-5H1.3v3.1A12 12 0 0 0 12 24z"
-            />
-            <path fill="#FBBC05" d="M5.3 14.3a7.2 7.2 0 0 1 0-4.6V6.6h-4a12 12 0 0 0 0 10.8z" />
-            <path
-              fill="#EA4335"
-              d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4A12 12 0 0 0 1.3 6.6l4 3.1c.9-2.8 3.6-4.9 6.7-4.9z"
-            />
-          </svg>
-          <RollText>{vi.auth.google}</RollText>
-        </Button>
-      </div>
+      <Button type="submit" size="lg" className="w-full" disabled={busy}>
+        {cta}
+      </Button>
+      <p className="flex items-center gap-3 text-xs text-ink-faint before:h-px before:flex-1 before:bg-line after:h-px after:flex-1 after:bg-line">
+        {t.auth.or}
+      </p>
+      <Button type="button" variant="outline" size="lg" className="w-full" onClick={google}>
+        <svg viewBox="0 0 24 24" className="size-[18px]!" aria-hidden>
+          <path
+            fill="#4285F4"
+            d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5a5.6 5.6 0 0 1-2.4 3.6v3h3.9c2.3-2.1 3.5-5.2 3.5-8.8z"
+          />
+          <path
+            fill="#34A853"
+            d="M12 24c3.2 0 6-1.1 8-2.9l-3.9-3c-1.1.7-2.5 1.2-4.1 1.2-3.1 0-5.8-2.1-6.7-5H1.3v3.1A12 12 0 0 0 12 24z"
+          />
+          <path fill="#FBBC05" d="M5.3 14.3a7.2 7.2 0 0 1 0-4.6V6.6h-4a12 12 0 0 0 0 10.8z" />
+          <path
+            fill="#EA4335"
+            d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4A12 12 0 0 0 1.3 6.6l4 3.1c.9-2.8 3.6-4.9 6.7-4.9z"
+          />
+        </svg>
+        {vi.auth.google}
+      </Button>
     </div>
   );
 }
 
 const useRedirect = () => {
   const location = useLocation();
-  return (location.state as { from?: string } | null)?.from ?? '/';
+  return (location.state as { from?: string } | null)?.from ?? '/trang-chu';
 };
 
 export function LoginPage() {
@@ -214,16 +210,14 @@ export function LoginPage() {
   const [devices, veil, feed] = vi.auth.loginSteps;
   return (
     <AuthLayout
-      title={vi.nav.login}
-      lead={vi.auth.loginLead}
-      strong={vi.auth.loginStrong}
-      next={vi.auth.loginNext}
+      title={t.auth.loginTitle}
+      lead={t.auth.loginLead}
       steps={[
         [MonitorSmartphone, devices],
         [ShieldCheck, veil],
         [Users, feed],
       ]}
-      notes={
+      footer={
         <>
           <p>
             {vi.auth.noAccount}{' '}
@@ -237,28 +231,35 @@ export function LoginPage() {
         </>
       }
     >
-      <form data-appear onSubmit={submit} noValidate className="flex flex-col gap-12 tablet:gap-16">
-        <div className="flex flex-col gap-7">
-          <Field id="email" label={vi.auth.email} error={errors.email}>
-            <input
-              id="email"
-              type="email"
-              autoComplete="email"
-              placeholder={vi.auth.emailPlaceholder}
-              className={LINE_INPUT}
-              aria-invalid={!!errors.email}
-              {...form.register('email')}
-            />
-          </Field>
-          <Field id="password" label={vi.auth.password} error={errors.password}>
-            <PasswordInput
-              id="password"
-              autoComplete="current-password"
-              aria-invalid={!!errors.password}
-              {...form.register('password')}
-            />
-          </Field>
-        </div>
+      <form onSubmit={submit} noValidate className="space-y-5">
+        <Field id="email" label={vi.auth.email} error={errors.email}>
+          <Input
+            id="email"
+            type="email"
+            autoComplete="email"
+            placeholder={vi.auth.emailPlaceholder}
+            className="h-12"
+            aria-invalid={!!errors.email}
+            {...form.register('email')}
+          />
+        </Field>
+        <Field
+          id="password"
+          label={vi.auth.password}
+          error={errors.password}
+          aside={
+            <Link to="/quen-mat-khau" className={cn(LINK, 'text-xs')}>
+              {t.auth.forgot}
+            </Link>
+          }
+        >
+          <PasswordInput
+            id="password"
+            autoComplete="current-password"
+            aria-invalid={!!errors.password}
+            {...form.register('password')}
+          />
+        </Field>
         <Actions cta={vi.auth.loginCta} busy={isSubmitting} error={errors.root?.message} />
       </form>
     </AuthLayout>
@@ -269,7 +270,7 @@ const FAVOURITES = [...Object.entries(vi.workTypes), ['', vi.auth.notSure]];
 
 export function RegisterPage() {
   const { user, register } = useAuth();
-  // The medium picked here opens Browse already filtered to it once the account exists.
+  // The medium picked here opens Discovery already filtered to it once the account exists.
   const [favourite, setFavourite] = useState('');
   const form = useForm<RegisterInput>({
     resolver: zodResolver(registerSchema),
@@ -293,16 +294,14 @@ export function RegisterPage() {
   const [explore, track, safe] = vi.auth.registerSteps;
   return (
     <AuthLayout
-      title={vi.nav.register}
-      lead={vi.auth.registerLead}
-      strong={vi.auth.registerStrong}
-      next={vi.auth.registerNext}
+      title={t.auth.registerTitle}
+      lead={t.auth.registerLead}
       steps={[
         [Compass, explore],
         [ListChecks, track],
         [ShieldCheck, safe],
       ]}
-      notes={
+      footer={
         <p>
           {vi.auth.hasAccount}{' '}
           <Link to="/dang-nhap" className={LINK}>
@@ -311,65 +310,165 @@ export function RegisterPage() {
         </p>
       }
     >
-      <form data-appear onSubmit={submit} noValidate className="flex flex-col gap-12 tablet:gap-16">
+      <form onSubmit={submit} noValidate className="space-y-5">
+        <Field id="displayName" label={vi.auth.displayName} error={errors.displayName}>
+          <Input
+            id="displayName"
+            autoComplete="nickname"
+            placeholder={vi.auth.namePlaceholder}
+            className="h-12"
+            aria-invalid={!!errors.displayName}
+            {...form.register('displayName')}
+          />
+        </Field>
+        <Field id="email" label={vi.auth.email} error={errors.email}>
+          <Input
+            id="email"
+            type="email"
+            autoComplete="email"
+            placeholder={vi.auth.emailPlaceholder}
+            className="h-12"
+            aria-invalid={!!errors.email}
+            {...form.register('email')}
+          />
+        </Field>
+        <Field
+          id="password"
+          label={vi.auth.password}
+          error={errors.password}
+          hint={vi.auth.passwordHint}
+        >
+          <PasswordInput
+            id="password"
+            autoComplete="new-password"
+            aria-invalid={!!errors.password}
+            {...form.register('password')}
+          />
+        </Field>
         <fieldset>
-          <legend className="type-title mb-5">{vi.auth.favourite}</legend>
+          <legend className="mb-2.5 text-sm font-medium">{vi.auth.favourite}</legend>
           <div className="flex flex-wrap gap-2">
             {FAVOURITES.map(([value, label]) => (
-              <label key={value} className="relative flex h-[46px] items-center px-[18px]">
+              <label key={value} className="relative flex h-9 items-center px-3.5">
                 <input
                   type="radio"
                   name="favourite"
                   value={value}
                   checked={favourite === value}
                   onChange={() => setFavourite(value!)}
-                  className="peer absolute inset-0 cursor-pointer appearance-none rounded-full border border-line bg-background transition-[background-color,border-color] duration-300 ease-[cubic-bezier(0.25,1,0.5,1)] checked:border-ink checked:bg-ink hover:border-ink-muted focus-visible:border-ink-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                  className="peer absolute inset-0 cursor-pointer appearance-none rounded-full border border-line-strong bg-[#17122a]/85 transition-colors duration-200 checked:border-transparent checked:bg-ink hover:border-lantern/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                 />
-                <span className="type-body pointer-events-none relative transition-colors duration-300 peer-checked:text-background">
+                <span className="pointer-events-none relative text-sm font-medium text-ink-muted transition-colors peer-checked:text-[#120e20]">
                   {label}
                 </span>
               </label>
             ))}
           </div>
         </fieldset>
-        <div className="flex flex-col gap-7">
-          <Field id="displayName" label={vi.auth.displayName} error={errors.displayName}>
-            <input
-              id="displayName"
-              autoComplete="nickname"
-              placeholder={vi.auth.namePlaceholder}
-              className={LINE_INPUT}
-              aria-invalid={!!errors.displayName}
-              {...form.register('displayName')}
-            />
-          </Field>
-          <Field id="email" label={vi.auth.email} error={errors.email}>
-            <input
-              id="email"
-              type="email"
-              autoComplete="email"
-              placeholder={vi.auth.emailPlaceholder}
-              className={LINE_INPUT}
-              aria-invalid={!!errors.email}
-              {...form.register('email')}
-            />
-          </Field>
-          <Field
-            id="password"
-            label={vi.auth.password}
-            error={errors.password}
-            hint={vi.auth.passwordHint}
-          >
-            <PasswordInput
-              id="password"
-              autoComplete="new-password"
-              aria-invalid={!!errors.password}
-              {...form.register('password')}
-            />
-          </Field>
-        </div>
         <Actions cta={vi.auth.registerCta} busy={isSubmitting} error={errors.root?.message} />
       </form>
+    </AuthLayout>
+  );
+}
+
+/** Password recovery has no endpoint yet: the form explains that instead of pretending to send. */
+export function ForgotPasswordPage() {
+  const [asked, setAsked] = useState(false);
+  return (
+    <AuthLayout
+      title={t.auth.forgotTitle}
+      lead={t.auth.forgotLead}
+      footer={
+        <Link to="/dang-nhap" className={cn(LINK, 'inline-flex items-center gap-1.5')}>
+          <ArrowLeft className="size-4" aria-hidden /> {t.auth.backToLogin}
+        </Link>
+      }
+    >
+      <form
+        className="space-y-5"
+        onSubmit={(e) => {
+          e.preventDefault();
+          setAsked(true);
+        }}
+      >
+        <Field id="email" label={vi.auth.email}>
+          <Input
+            id="email"
+            type="email"
+            required
+            autoComplete="email"
+            placeholder={vi.auth.emailPlaceholder}
+            className="h-12"
+          />
+        </Field>
+        {asked && (
+          <p
+            role="status"
+            className="flex items-start gap-2.5 rounded-xl border border-line-strong bg-white/[0.04] px-3.5 py-3 text-sm text-ink-muted"
+          >
+            <Info className="mt-0.5 size-4 shrink-0 text-lantern" aria-hidden />
+            {t.auth.forgotPending}
+          </p>
+        )}
+        <Button type="submit" size="lg" className="w-full">
+          {t.auth.forgotCta}
+        </Button>
+      </form>
+    </AuthLayout>
+  );
+}
+
+export function VerifyEmailPage() {
+  const { user } = useAuth();
+  const [sending, setSending] = useState(false);
+  if (!user) return <Navigate to="/dang-nhap" state={{ from: '/xac-minh-email' }} replace />;
+  const resend = async () => {
+    setSending(true);
+    try {
+      await api.post('/auth/resend-verification');
+      toast.success(vi.auth.verifySent(user.email));
+    } catch {
+      toast.error(vi.auth.verifySendFailed);
+    } finally {
+      setSending(false);
+    }
+  };
+  return (
+    <AuthLayout
+      title={t.auth.verifyTitle}
+      lead={user.emailVerified ? t.auth.verifyDone : t.auth.verifyLead(user.email)}
+    >
+      <div className="space-y-5">
+        <span
+          className={cn(
+            'grid size-16 place-items-center rounded-2xl',
+            user.emailVerified ? 'bg-jade/15 text-jade' : 'bg-mode-soft text-mode',
+          )}
+        >
+          {user.emailVerified ? (
+            <BadgeCheck className="size-8" aria-hidden />
+          ) : (
+            <MailCheck className="size-8" aria-hidden />
+          )}
+        </span>
+        {!user.emailVerified && (
+          <ul className="list-disc space-y-1.5 pl-5 text-sm text-ink-muted">
+            {t.auth.verifyTips.map((tip) => (
+              <li key={tip}>{tip}</li>
+            ))}
+          </ul>
+        )}
+        <div className="flex flex-wrap gap-2.5">
+          {!user.emailVerified && (
+            <Button onClick={resend} disabled={sending}>
+              {vi.auth.verifyResend}
+            </Button>
+          )}
+          <Button asChild variant={user.emailVerified ? 'default' : 'outline'}>
+            <Link to="/trang-chu">{t.auth.continue}</Link>
+          </Button>
+        </div>
+      </div>
     </AuthLayout>
   );
 }

@@ -59,7 +59,7 @@ function Hero({ works }: { works: WorkSummary[] | null }) {
   return (
     <section
       ref={root}
-      className="relative -mt-16 flex h-svh min-h-[560px] flex-col justify-end overflow-clip px-5 pb-[30px] text-ink tablet:px-10"
+      className="relative -mt-16 flex h-svh min-h-[560px] flex-col justify-end overflow-clip px-5 pb-[88px] text-ink tablet:px-10 tablet:pb-[30px]"
     >
       {/* Wait for the works so the word and the ring play their intro once, together. */}
       {works && <Orbit word={vi.brand.name} cards={cards} shapes={RING} />}

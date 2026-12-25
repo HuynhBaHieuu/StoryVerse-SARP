@@ -29,7 +29,14 @@ const PAGES = [
   ['register', '/dang-ky', 'guest'],
   ['admin', '/admin', 'admin'],
   ['admin-users', '/admin/nguoi-dung', 'admin'],
-  ['old-feed', '/bang-tin', 'user'],
+  ['notifications', '/thong-bao', 'user', 'movie'],
+  ['guidelines', '/quy-tac', 'guest'],
+  ['forgot', '/quen-mat-khau', 'guest'],
+  ['reader', '/doc/nguoi-gac-hai-dang', 'user', 'book'],
+  ['not-found', '/khong-co-trang-nay', 'guest'],
+  ['library-book', '/thu-vien', 'user', 'book'],
+  ['work-units', '/tac-pham/ben-do-cuoi?tab=tap', 'user', 'movie'],
+  ['work-reviews', '/tac-pham/ben-do-cuoi?tab=danh-gia', 'user', 'movie'],
 ];
 const ACCOUNTS = { user: 'linh@storyverse.vn', admin: 'admin@storyverse.vn' };
 
