@@ -210,12 +210,31 @@ export function BookCard({
 }: { book: ShelfBook; asVolume?: boolean } & CornerProps) {
   const pct = progressOf(book);
   const title = asVolume ? book.volume || book.title : book.title;
+  const status = statusOf(book);
+  // "Tập 21" reads as a plain 21 on the cover; other labels (EX 01) stay as written.
+  const short = book.volume.replace(/^(tập|tap|vol\.?|volume|quyển)\s*/i, '').slice(0, 9);
   return (
     <li className="group/c relative min-w-0">
       <Link to={readerPath(book)} className="block rounded-lg outline-offset-4">
         <div className={cn('relative', corner.selecting && 'pt-0')}>
           <Cover blob={book.cover} title={book.title} author={book.author} />
           {book.favorite && fav}
+          {asVolume && short && (
+            <span className="absolute left-0 top-3 rounded-r-md bg-[#0b0b0a]/90 px-2 py-0.5 text-[13px] font-bold tabular-nums text-ink shadow-md backdrop-blur-sm">
+              {short}
+            </span>
+          )}
+          {status !== 'new' && (
+            <span
+              className={cn(
+                'absolute bottom-2 left-2 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold shadow-md backdrop-blur-sm transition-opacity duration-150 group-hover/c:opacity-0 max-tablet:group-hover/c:opacity-100',
+                status === 'done' ? 'bg-jade text-[#06140e]' : 'bg-ink text-[#111110]',
+              )}
+            >
+              {status === 'done' && <Check className="size-3" strokeWidth={3} aria-hidden />}
+              {status === 'done' ? lib.status.done : `${lib.status.reading} ${lib.percent(pct)}`}
+            </span>
+          )}
           {!corner.selecting && (
             <span className="pointer-events-none absolute inset-x-0 bottom-3 flex justify-center opacity-0 transition-opacity duration-150 group-hover/c:opacity-100 max-tablet:hidden">
               <span className="inline-flex items-center gap-1.5 rounded-full bg-ink px-3 py-1.5 text-xs font-semibold text-[#111110] shadow-lg">
@@ -228,12 +247,10 @@ export function BookCard({
         <Bar value={pct} className="mt-2.5" />
         <h3 className="mt-2 line-clamp-2 text-sm font-semibold leading-snug">{title}</h3>
         <p className="mt-0.5 truncate text-xs text-ink-muted">
-          {asVolume && book.volume && book.title !== book.volume ? (
-            <>{book.title} · </>
-          ) : (
-            !asVolume && book.author && <>{book.author} · </>
-          )}
           <StatusText book={book} />
+          {asVolume
+            ? book.volume && book.title !== book.volume && <> · {book.title}</>
+            : book.author && <> · {book.author}</>}
         </p>
       </Link>
       <CardCorner label={title} {...corner} />

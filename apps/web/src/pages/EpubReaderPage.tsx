@@ -112,10 +112,6 @@ const THEMES: Record<Theme, string[]> = {
     '#000000|#d6d6d1|#9a9a95|#6c6c67|rgb(255 255 255/.12)|rgb(255 255 255/.24)|#0b0b0a|rgb(255 255 255/.09)'.split(
       '|',
     ),
-  lavender:
-    '#1a1730|#dcd7ee|#a59ec2|#7a7399|rgb(220 215 238/.14)|rgb(220 215 238/.28)|#221e3c|rgb(220 215 238/.1)'.split(
-      '|',
-    ),
 };
 const themeVars = (theme: Theme) => {
   const [bg, ink, muted, faint, line, strong, bar, hover] = THEMES[theme] ?? THEMES.black;
@@ -310,7 +306,9 @@ function Reader({ id }: { id: string }) {
   const [fraction, setFraction] = useState(0);
   const [ready, setReady] = useState(false);
   const [tail, setTail] = useState(false);
-  const [finished, setFinished] = useState(false);
+  /** Unknown until the reader moves: only then is the saved "read" flag touched. */
+  const [finished, setFinished] = useState<boolean | null>(null);
+  const landed = useRef<number | null>(null);
   /** Index of the table-of-contents entry being read, or -1 before the first one. */
   const [entry, setEntry] = useState(-1);
   const [chrome, setChrome] = useState(true);
@@ -417,12 +415,17 @@ function Reader({ id }: { id: string }) {
     });
     setEntry(index);
     setFraction(rect.height ? Math.max(0, Math.min(1, (line - 96 - rect.top) / rect.height)) : 0);
-    if (
-      book &&
-      flow.current.end === book.length - 1 &&
-      box.scrollHeight - box.scrollTop - box.clientHeight < 160
+    // Read means standing at the very end. Moving back into the book (reading it again, or
+    // having only peeked at the end) makes it a book in progress again.
+    const left = box.scrollHeight - box.scrollTop - box.clientHeight;
+    const last = !!book && flow.current.end === book.length - 1;
+    landed.current ??= box.scrollTop;
+    if (last && left < 160) setFinished(true);
+    else if (
+      (!last || left > box.clientHeight * 1.5) &&
+      Math.abs(box.scrollTop - landed.current) > box.clientHeight / 2
     )
-      setFinished(true);
+      setFinished(false);
   }, [book]);
 
   const fill = useCallback(async () => {
@@ -493,6 +496,7 @@ function Reader({ id }: { id: string }) {
         host.replaceChildren(first.el);
         f.releases.set(at, first.release);
         f.start = f.end = at;
+        landed.current = null;
         setTail(at === book.length - 1);
         setReady(true);
         const anchor = land.fragment
@@ -602,10 +606,14 @@ function Reader({ id }: { id: string }) {
       save();
     };
   }, [save]);
-  const wasFinished = data?.book.finished;
+  const stored = useRef<boolean | null>(null);
   useEffect(() => {
-    if (finished && !wasFinished) void shelf.edit([id], { finished: true });
-  }, [finished, wasFinished, id]);
+    if (!data || finished === null) return;
+    stored.current ??= !!data.book.finished;
+    if (stored.current === finished) return;
+    stored.current = finished;
+    void shelf.edit([id], { finished });
+  }, [finished, data, id]);
 
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
@@ -689,7 +697,7 @@ function Reader({ id }: { id: string }) {
 
   const total = book.length;
   const position = (chapter + fraction) / total;
-  const percent = finished ? 100 : Math.round(position * 100);
+  const percent = (finished ?? data.book.finished) ? 100 : Math.round(position * 100);
   const toc: TocItem[] = book.toc.length
     ? book.toc
     : Array.from({ length: total }, (_, i) => ({ label: r.part(i + 1), chapter: i, depth: 0 }));

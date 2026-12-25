@@ -132,10 +132,18 @@ function Reader({ id }: { id: string }) {
     return () => clearTimeout(id2);
   }, [id, page, rtl, marks, flush]);
   useEffect(() => flush, [flush]);
-  const wasFinished = data?.book.finished;
+  // Read means standing on the last page; turning back makes it a book in progress again.
+  const stored = useRef<boolean | null>(null);
+  const firstPage = useRef<number | null>(null);
   useEffect(() => {
-    if (total && page >= total - step && !wasFinished) void shelf.edit([id], { finished: true });
-  }, [id, page, total, step, wasFinished]);
+    if (!data || !total || !ready.current) return;
+    stored.current ??= !!data.book.finished;
+    firstPage.current ??= page;
+    const end = page >= total - step;
+    if (end === stored.current || (!end && page === firstPage.current)) return;
+    stored.current = end;
+    void shelf.edit([id], { finished: end });
+  }, [id, page, total, step, data]);
 
   const go = useCallback(
     (to: number) => {

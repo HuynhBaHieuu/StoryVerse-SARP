@@ -241,7 +241,7 @@ export const reading = {
   percent: (n: number) => `${n}%`,
   page: (a: number, n: number) => `Trang ${a}/${n} của phần này`,
   theme: 'Nền',
-  themes: { light: 'Sáng', sepia: 'Giấy', dark: 'Tối', black: 'Đen', lavender: 'Tím đêm' },
+  themes: { light: 'Sáng', sepia: 'Giấy', dark: 'Tối', black: 'Đen' },
   size: 'Cỡ chữ',
   smaller: 'Chữ nhỏ hơn',
   larger: 'Chữ to hơn',
