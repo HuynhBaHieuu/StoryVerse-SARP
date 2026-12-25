@@ -1,7 +1,5 @@
 import {
   ArrowLeft,
-  ChevronLeft,
-  ChevronRight,
   FileQuestion,
   FileWarning,
   List,
@@ -10,7 +8,7 @@ import {
   Settings2,
   ShieldCheck,
 } from 'lucide-react';
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { EmptyState } from '@/components/domain/States';
 import { Button } from '@/components/ui/button';
@@ -31,6 +29,8 @@ interface Prefs {
   width: Width;
 }
 const SIZES = [15, 17, 19, 21, 24, 28];
+/** How many parts stay on the page at once. */
+const KEEP = 10;
 const WIDTHS: Record<Width, string> = { narrow: '34rem', normal: '42rem', wide: '52rem' };
 
 function Screen({ children }: { children: ReactNode }) {
@@ -81,98 +81,244 @@ export default function EpubReaderPage() {
   });
   const [book, setBook] = useState<Epub | null>(null);
   const [failed, setFailed] = useState(false);
+  /** The part under the top of the screen, and how far through it the reader is. */
   const [chapter, setChapter] = useState(0);
-  const [shown, setShown] = useState(-1);
   const [fraction, setFraction] = useState(0);
+  const [ready, setReady] = useState(false);
+  const [tail, setTail] = useState(false);
+  /** Index of the table-of-contents entry being read, or -1 before the first one. */
+  const [entry, setEntry] = useState(-1);
   const [tocOpen, setTocOpen] = useState(false);
   const scroller = useRef<HTMLDivElement>(null);
   const page = useRef<HTMLDivElement>(null);
-  /** Where to land once the chapter is on screen: a fraction of its height, or an anchor. */
-  const landing = useRef<{ offset?: number; fragment?: string }>({});
+  /**
+   * The book reads as one continuous scroll. Parts `start..end` are on the page; more are
+   * added as the reader nears either edge and far ones are dropped, so a long book stays light.
+   */
+  const flow = useRef({
+    gen: 0,
+    start: 0,
+    end: -1,
+    busy: false,
+    releases: new Map<number, () => void>(),
+  });
 
   const file = data?.book.kind === 'epub' ? data.pages[0] : undefined;
   useEffect(() => {
-    if (!file || !data) return;
+    if (!file) return;
     let alive = true;
     openEpub(file)
-      .then((b) => {
-        if (!alive) return;
-        landing.current = { offset: data.book.offset ?? 0 };
-        setChapter(Math.min(data.book.page, b.length - 1));
-        setBook(b);
-      })
+      .then((b) => alive && setBook(b))
       .catch(() => alive && setFailed(true));
     return () => {
       alive = false;
     };
-    // The saved position is only read once, when the file opens.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [file]);
 
-  // Build the chapter as safe DOM and place the reader where they left off.
-  useEffect(() => {
-    if (!book) return;
-    let alive = true;
-    let release = () => {};
-    book
-      .chapter(chapter)
-      .then((c) => {
-        if (!alive) return c.release();
-        release = c.release;
-        page.current?.replaceChildren(c.content);
-        setShown(chapter);
-        const box = scroller.current;
-        if (!box) return;
-        const { offset, fragment } = landing.current;
-        landing.current = {};
-        const anchor = fragment
-          ? page.current?.querySelector(`[data-anchor="${CSS.escape(fragment)}"]`)
+  const part = (i: number) =>
+    page.current?.querySelector<HTMLElement>(`:scope > section[data-part="${i}"]`) ?? null;
+  /** Distance from the top of the scrolled content to an element. */
+  const topOf = (el: Element) => {
+    const box = scroller.current!;
+    return el.getBoundingClientRect().top - box.getBoundingClientRect().top + box.scrollTop;
+  };
+
+  const build = useCallback(
+    async (i: number, settle: boolean) => {
+      const c = await book!.chapter(i);
+      const el = document.createElement('section');
+      el.dataset.part = String(i);
+      el.appendChild(c.content);
+      // Content placed above the reader must not change height later, or the text would jump.
+      if (settle)
+        await Promise.all(
+          [...el.querySelectorAll('img')].map((img) => {
+            img.loading = 'eager';
+            return img.decode().catch(() => undefined);
+          }),
+        );
+      return { el, release: c.release };
+    },
+    [book],
+  );
+
+  const measure = useCallback(() => {
+    const box = scroller.current;
+    const host = page.current;
+    if (!box || !host || flow.current.end < 0) return;
+    const line = box.getBoundingClientRect().top + 96;
+    let at: HTMLElement | null = null;
+    for (const el of host.children) {
+      if (el.getBoundingClientRect().top <= line) at = el as HTMLElement;
+    }
+    at ??= host.firstElementChild as HTMLElement | null;
+    if (!at) return;
+    const rect = at.getBoundingClientRect();
+    const here = Number(at.dataset.part);
+    setChapter(here);
+    // Several entries can point into one part; the one being read is the last already passed.
+    let found = -1;
+    (book?.toc ?? []).forEach((item, i) => {
+      if (item.chapter > here) return;
+      const anchor =
+        item.chapter === here && item.fragment
+          ? at!.querySelector(`[data-anchor="${CSS.escape(item.fragment)}"]`)
           : null;
-        if (anchor) anchor.scrollIntoView({ block: 'start' });
-        else box.scrollTop = (offset ?? 0) * Math.max(0, box.scrollHeight - box.clientHeight);
-      })
-      .catch(() => alive && setFailed(true));
+      if (!anchor || anchor.getBoundingClientRect().top <= line) found = i;
+    });
+    setEntry(found);
+    setFraction(rect.height ? Math.max(0, Math.min(1, (line - 96 - rect.top) / rect.height)) : 0);
+  }, [book]);
+
+  const fill = useCallback(async () => {
+    const f = flow.current;
+    const box = scroller.current;
+    const host = page.current;
+    if (!book || !box || !host || f.busy || f.end < 0) return;
+    f.busy = true;
+    const gen = f.gen;
+    try {
+      for (let guard = 0; guard < 6; guard++) {
+        const view = box.clientHeight;
+        if (box.scrollHeight - box.scrollTop - view < view * 2 && f.end < book.length - 1) {
+          const next = await build(f.end + 1, false);
+          if (gen !== f.gen) return next.release();
+          host.appendChild(next.el);
+          f.releases.set(++f.end, next.release);
+          const first = part(f.start);
+          if (
+            f.end - f.start >= KEEP &&
+            first &&
+            topOf(first) + first.offsetHeight < box.scrollTop - view
+          ) {
+            const height = first.offsetHeight;
+            first.remove();
+            box.scrollTop -= height;
+            f.releases.get(f.start)?.();
+            f.releases.delete(f.start++);
+          }
+        } else if (box.scrollTop < view && f.start > 0) {
+          const prev = await build(f.start - 1, true);
+          if (gen !== f.gen) return prev.release();
+          const before = box.scrollHeight;
+          host.prepend(prev.el);
+          box.scrollTop += box.scrollHeight - before;
+          f.releases.set(--f.start, prev.release);
+          const last = part(f.end);
+          if (f.end - f.start >= KEEP && last && topOf(last) > box.scrollTop + view * 2) {
+            last.remove();
+            f.releases.get(f.end)?.();
+            f.releases.delete(f.end--);
+          }
+        } else break;
+      }
+      setTail(f.end === book.length - 1);
+    } catch {
+      setFailed(true);
+    } finally {
+      if (gen === f.gen) f.busy = false;
+    }
+  }, [book, build]);
+
+  /** Starts the page over at one part: on opening, and for jumps to a part not on the page. */
+  const open = useCallback(
+    async (at: number, land: { offset?: number; fragment?: string }) => {
+      const f = flow.current;
+      const box = scroller.current;
+      const host = page.current;
+      if (!book || !box || !host) return;
+      const gen = ++f.gen;
+      f.busy = true;
+      f.releases.forEach((release) => release());
+      f.releases.clear();
+      f.end = -1;
+      try {
+        const first = await build(at, true);
+        if (gen !== f.gen) return first.release();
+        host.replaceChildren(first.el);
+        f.releases.set(at, first.release);
+        f.start = f.end = at;
+        setTail(at === book.length - 1);
+        setReady(true);
+        const anchor = land.fragment
+          ? first.el.querySelector(`[data-anchor="${CSS.escape(land.fragment)}"]`)
+          : null;
+        box.scrollTop = anchor
+          ? topOf(anchor) - 24
+          : land.offset
+            ? topOf(first.el) + land.offset * first.el.offsetHeight
+            : at === 0
+              ? 0
+              : topOf(first.el) - 24;
+      } catch {
+        return void setFailed(true);
+      } finally {
+        if (gen === f.gen) f.busy = false;
+      }
+      await fill();
+      measure();
+    },
+    [book, build, fill, measure],
+  );
+
+  // Open where the reader left off. The saved position is only read once per book.
+  const opened = useRef(false);
+  useEffect(() => {
+    if (!book || !data || opened.current) return;
+    opened.current = true;
+    void open(Math.min(data.book.page, book.length - 1), { offset: data.book.offset ?? 0 });
+  }, [book, data, open]);
+  useEffect(() => {
+    const f = flow.current;
     return () => {
-      alive = false;
-      release();
+      f.gen++;
+      f.releases.forEach((release) => release());
     };
-  }, [book, chapter]);
+  }, []);
 
   const go = useCallback(
     (to: number, fragment?: string) => {
       if (!book) return;
       const next = Math.max(0, Math.min(book.length - 1, to));
-      if (next === chapter) {
-        const anchor = fragment
-          ? page.current?.querySelector(`[data-anchor="${CSS.escape(fragment)}"]`)
-          : null;
-        if (anchor) anchor.scrollIntoView({ block: 'start' });
-        else scroller.current?.scrollTo({ top: 0 });
-        return;
-      }
-      landing.current = { fragment };
-      setFraction(0);
-      setChapter(next);
+      const here = part(next);
+      if (!here) return void open(next, { fragment });
+      const anchor = fragment
+        ? here.querySelector(`[data-anchor="${CSS.escape(fragment)}"]`)
+        : null;
+      scroller.current!.scrollTop = next === 0 && !anchor ? 0 : topOf(anchor ?? here) - 24;
     },
-    [book, chapter],
+    [book, open],
   );
 
+  const frame = useRef(0);
   const onScroll = () => {
-    const box = scroller.current;
-    if (!box || shown !== chapter) return;
-    const room = box.scrollHeight - box.clientHeight;
-    setFraction(room > 0 ? Math.min(1, box.scrollTop / room) : 1);
+    cancelAnimationFrame(frame.current);
+    frame.current = requestAnimationFrame(() => {
+      measure();
+      void fill();
+    });
   };
+
+  // Changing the type size reflows the book; keep the reader on the same passage.
+  const spot = useRef({ chapter, fraction });
+  spot.current = { chapter, fraction };
+  useLayoutEffect(() => {
+    const here = part(spot.current.chapter);
+    if (here && scroller.current)
+      scroller.current.scrollTop = topOf(here) + spot.current.fraction * here.offsetHeight;
+    void fill();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [prefs.size, prefs.font, prefs.width]);
 
   // The reading position is remembered with the book, in this browser.
   useEffect(() => {
-    if (!book || shown !== chapter) return;
+    if (!ready) return;
     const timer = window.setTimeout(
       () => void shelf.patch(id, { page: chapter, offset: fraction }),
       600,
     );
     return () => clearTimeout(timer);
-  }, [id, book, shown, chapter, fraction]);
+  }, [id, ready, chapter, fraction]);
 
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
@@ -183,11 +329,11 @@ export default function EpubReaderPage() {
       )
         return;
       if (e.key === 'ArrowRight') go(chapter + 1);
-      else if (e.key === 'ArrowLeft') go(chapter - 1);
+      else if (e.key === 'ArrowLeft') go(fraction > 0.02 ? chapter : chapter - 1);
     };
     window.addEventListener('keydown', key);
     return () => window.removeEventListener('keydown', key);
-  }, [go, chapter]);
+  }, [go, chapter, fraction]);
 
   // Links inside the book move the reader; nothing in a book can navigate the app itself.
   const follow = (target: EventTarget) => {
@@ -228,12 +374,11 @@ export default function EpubReaderPage() {
   if (!book) return <Screen>{<p className="text-ink-muted">{r.opening}</p>}</Screen>;
 
   const total = book.length;
-  const percent = Math.round(((chapter + (shown === chapter ? fraction : 0)) / total) * 100);
+  const percent = Math.round(((chapter + fraction) / total) * 100);
   const toc: TocItem[] = book.toc.length
     ? book.toc
     : Array.from({ length: total }, (_, i) => ({ label: r.part(i + 1), chapter: i, depth: 0 }));
-  // The entry the reader is in: the last one that starts at or before this chapter.
-  const current = toc.reduce((best, item, i) => (item.chapter <= chapter ? i : best), -1);
+  const current = book.toc.length ? entry : chapter;
   const heading = toc[current]?.label;
   const sizeAt = Math.max(0, SIZES.indexOf(prefs.size));
   const icon = 'size-10 shrink-0 rounded-full';
@@ -322,7 +467,7 @@ export default function EpubReaderPage() {
         ref={scroller}
         onScroll={onScroll}
         data-lenis-prevent
-        className="min-h-0 flex-1 overflow-y-auto overscroll-contain"
+        className="min-h-0 flex-1 overflow-y-auto overscroll-contain [overflow-anchor:none]"
       >
         <div
           className="mx-auto px-5 pb-10 pt-8 sm:px-8 sm:pt-12"
@@ -336,21 +481,20 @@ export default function EpubReaderPage() {
             className={cn('epub-page', prefs.font === 'serif' ? 'font-serif' : 'font-sans')}
             style={{ fontSize: prefs.size }}
           />
-          <nav className="mt-12 flex items-center justify-between gap-3 border-t border-line pt-6">
-            <Button variant="outline" disabled={chapter === 0} onClick={() => go(chapter - 1)}>
-              <ChevronLeft /> {r.prev}
-            </Button>
-            <p className="t-meta tabular-nums">{r.position(chapter + 1, total)}</p>
-            {chapter < total - 1 ? (
-              <Button onClick={() => go(chapter + 1)}>
-                {r.next} <ChevronRight />
-              </Button>
-            ) : (
+          {tail ? (
+            <div className="mt-14 flex flex-col items-center gap-4 border-t border-line pt-8 text-center">
+              <p className="t-caption">{r.end}</p>
               <Button asChild variant="outline">
-                <Link to="/tu-sach">{r.end}</Link>
+                <Link to="/tu-sach">
+                  <ArrowLeft /> {r.back}
+                </Link>
               </Button>
-            )}
-          </nav>
+            </div>
+          ) : (
+            <p className="t-meta py-10 text-center" aria-live="polite">
+              {ready ? r.loadingNext : r.opening}
+            </p>
+          )}
         </div>
       </div>
 

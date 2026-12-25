@@ -651,7 +651,6 @@ export const epubReader = {
   toc: 'Mục lục',
   noToc: 'Sách này không có mục lục. Các phần được đánh số theo thứ tự.',
   part: (n: number) => `Phần ${n}`,
-  position: (a: number, n: number) => `Phần ${a} / ${n}`,
   percent: (p: number) => `${p}%`,
   settings: 'Tuỳ chỉnh đọc',
   size: 'Cỡ chữ',
@@ -661,8 +660,7 @@ export const epubReader = {
   fonts: { serif: 'Có chân', sans: 'Không chân' },
   width: 'Độ rộng trang',
   widths: { narrow: 'Hẹp', normal: 'Vừa', wide: 'Rộng' },
-  prev: 'Phần trước',
-  next: 'Phần sau',
+  loadingNext: 'Đang nối phần tiếp theo…',
   end: 'Hết sách',
   safeNote: 'Nội dung sách được hiển thị ở chế độ an toàn: không chạy mã và không tải gì từ mạng.',
 };

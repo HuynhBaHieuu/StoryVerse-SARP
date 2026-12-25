@@ -830,3 +830,13 @@ html[data-calm] *::after {
 .epub-page :where(sup, sub) {
   line-height: 0;
 }
+/* Parts of the book follow one another in a single scroll. */
+.epub-page > section + section {
+  margin-top: 3.5em;
+  padding-top: 3.5em;
+  border-top: 1px solid rgb(242 242 239 / 0.12);
+}
+.epub-page > section > :first-child,
+.epub-page > section > :first-child > :first-child {
+  margin-top: 0;
+}
