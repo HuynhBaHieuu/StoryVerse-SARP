@@ -422,8 +422,14 @@ export function AppShell() {
         setSearching(true);
       }
     };
+    // Pages ask for the catalogue search with this event (the tracking list's "add" button).
+    const open = () => setSearching(true);
     window.addEventListener('keydown', on);
-    return () => window.removeEventListener('keydown', on);
+    window.addEventListener('sv:search', open);
+    return () => {
+      window.removeEventListener('keydown', on);
+      window.removeEventListener('sv:search', open);
+    };
   }, []);
 
   // Page transition: the old page is already gone, the new one fades and rises in.

@@ -96,6 +96,78 @@ export const useQuickProgress = () => {
   });
 };
 
+/** The status the server gives a work when only its position changes. */
+export const statusAfter = (p: ProgressDto, at: number): ProgressStatus =>
+  p.totalUnits > 0 && at === p.totalUnits
+    ? 'COMPLETED'
+    : at > 0
+      ? p.status === 'DROPPED'
+        ? 'DROPPED'
+        : 'IN_PROGRESS'
+      : p.status;
+
+/** One change to a tracked work, written by the list itself: a step forward or a set value. */
+export type TrackChange = { workId: string } & (
+  { step: true } | { currentOrderIndex?: number; status?: ProgressStatus }
+);
+
+/**
+ * Progress edits made from the tracking list. The row moves at once and falls back if the server
+ * refuses; the server's answer then replaces the guess.
+ */
+export const useTrack = () => {
+  const qc = useQueryClient();
+  const key = ['library', 'ALL'];
+  const put = (workId: string, progress: (p: ProgressDto) => ProgressDto) =>
+    qc.setQueryData<LibraryItem[]>(key, (list) =>
+      list?.map((i) => (i.work.id === workId ? { ...i, progress: progress(i.progress) } : i)),
+    );
+  return useMutation({
+    mutationFn: ({ workId, ...change }: TrackChange) =>
+      'step' in change
+        ? api.post<ProgressDto>(`/progress/${workId}/increment`)
+        : api.put<ProgressDto>(`/progress/${workId}`, change),
+    onMutate: async ({ workId, ...change }) => {
+      await qc.cancelQueries({ queryKey: key });
+      const before = qc.getQueryData<LibraryItem[]>(key);
+      put(workId, (p) => {
+        const total = p.totalUnits;
+        if ('step' in change) {
+          const at = Math.min(p.currentOrderIndex + 1, total);
+          return {
+            ...p,
+            currentOrderIndex: at,
+            status: statusAfter(p, at),
+          };
+        }
+        const at =
+          change.currentOrderIndex ?? (change.status === 'COMPLETED' ? total : p.currentOrderIndex);
+        return { ...p, currentOrderIndex: at, status: change.status ?? statusAfter(p, at) };
+      });
+      return { before };
+    },
+    onError: (_e, _v, ctx) => {
+      if (ctx?.before) qc.setQueryData(key, ctx.before);
+    },
+    onSuccess: (progress, { workId }) => {
+      // Keep the row where it is: only its own figures are replaced.
+      put(workId, () => progress);
+      qc.invalidateQueries({ queryKey: ['work'] });
+      qc.invalidateQueries({ queryKey: ['reviews', workId] });
+    },
+  });
+};
+
+/** The member's own review of a work, if they wrote one. Asked for only once the row is seen. */
+export const useMyReview = (workId: string, enabled: boolean) =>
+  useQuery({
+    queryKey: ['reviews', workId],
+    queryFn: () => api.get<Paginated<ReviewDto>>(`/works/${workId}/reviews`, { pageSize: 50 }),
+    enabled,
+    staleTime: 5 * 60_000,
+    select: (d) => d.items.find((r) => r.isOwn) ?? null,
+  });
+
 export const useAdminUsers = (q: string, page: number) =>
   useQuery({
     queryKey: ['admin-users', q, page],
