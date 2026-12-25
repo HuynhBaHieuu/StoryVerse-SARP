@@ -1,0 +1,25 @@
+<View>
+  <Header value="$work_title"/>
+  <Text name="review" value="$review" granularity="word"/>
+  <Header value="Câu cần gán nhãn" size="4"/>
+  <Text name="sentence" value="$sentence"/>
+  <Choices name="label" toName="sentence" choice="single-radio" required="true">
+    <Choice value="0" hint="Không spoil"/>
+    <Choice value="1" hint="Spoil nhẹ: setup, chi tiết phụ, gợi ý twist"/>
+    <Choice value="2" hint="Spoil nặng: twist, nhân vật chết, cái kết"/>
+  </Choices>
+  <Choices name="progress_kind" toName="sentence" choice="single-radio"
+           visibleWhen="choice-selected" whenTagName="label" whenChoiceValue="1,2">
+    <Choice value="episode"/>
+    <Choice value="chapter"/>
+    <Choice value="dau"/>
+    <Choice value="giua"/>
+    <Choice value="cuoi"/>
+    <Choice value="end"/>
+    <Choice value="unknown"/>
+  </Choices>
+  <TextArea name="progress_value" toName="sentence" maxSubmissions="1" rows="1"
+            placeholder="S1E5 hoặc số chương (chỉ khi chọn episode/chapter)"
+            visibleWhen="choice-selected" whenTagName="progress_kind"
+            whenChoiceValue="episode,chapter"/>
+</View>

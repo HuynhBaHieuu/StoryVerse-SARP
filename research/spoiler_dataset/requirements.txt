@@ -1,0 +1,5 @@
+beautifulsoup4>=4.12
+huggingface_hub>=0.30
+pyarrow>=17
+pytest>=8.3
+requests>=2.32
