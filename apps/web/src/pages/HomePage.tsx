@@ -118,7 +118,7 @@ function Trending({ works }: { works: ReturnType<typeof useWorks> }) {
           id="trending-title"
           title={vi.home.trending}
           lead={vi.home.trendingHint}
-          action={<MoreLink to="/kham-pha" label={vi.common.seeAll} />}
+          action={<MoreLink to="/kham-pha?sort=popular" label={vi.common.seeAll} />}
         />
         {works.isError ? (
           <ErrorState error={works.error} onRetry={() => works.refetch()} />

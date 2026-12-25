@@ -90,21 +90,28 @@ Draper's photos and 3D icons are not copied. Their places are taken by:
 ┌ header: StoryVerse    Khám phá, Bảng tin, Thư viện, Premium    search theme bell user ┐
 │ (phones: StoryVerse … Menu, the menu drops over the page)                            │
 ├ Khám phá ────────────────────────────────────────────────────────────────────────────┤
-│ Khám phá                                       (type-h1)                            │
-│ Phim, anime… Review nào cũng che theo tiến độ   (muted + ink)                        │
-│ [search] [Thể loại] [Năm] [Sắp xếp]                              [rows] [grid]       │
-│ (Tất cả)(Phim lẻ)(Phim bộ)(Anime)…                                   13 tác phẩm     │
-│ ● Bến Đò Cuối      ┌──────────── wide art 3:2 ─────────────┐   ← left column sticks  │
-│ 16 tập. 5 review…  │                                        │                        │
-│ (Tâm lý)(Trinh…)   │                       (Xem review ↗)   │   ← pill on hover       │
-│ Phim bộ, 2022      └────────────────────────────────────────┘                        │
-│ Điểm 8.4/10                                                                          │
+│ Khám phá (type-h2)   [search…………] [Thể loại] [Năm] [Sắp xếp]                         │
+│ ┌──────── wide art 16:9 ────────┐  Tiếp theo                                         │
+│ │‹                             ›│  [poster] title, meta, score                       │
+│ │┌──────┐                       │  [poster] …                                        │
+│ ││poster│ title, meta, score  ⏸ │  [poster] …                                        │
+│ (Xem tất cả ›)(Điểm cao nhất ›)(Phim lẻ ›)…                                          │
+│ Bộ sưu tập: cards of three posters per type                       ›                  │
+│ Xem gì tiếp: cinema shelf, your library, Top 10 (3 cards + 7), reading               │
+│ Khám phá thêm: genres, score chart (card left, bars right)                           │
 ├ footer ──────────────────────────────────────────────────────────────────────────────┤
 │ Xem tới đâu, đọc review tới đó.            Sản phẩm   Cộng đồng   Tài khoản          │
 │ (Tạo tài khoản ↗) (Premium)                                                          │
 │ S t o r y V e r s e   (giant wordmark)                                               │
 └──────────────────────────────────────────────────────────────────────────────────────┘
 ```
+
+Khám phá borrows the arrangement of IMDb's front page (`Discover.tsx`) and nothing else: colours,
+type, square corners and motion are StoryVerse's. Any search or filter in the URL swaps the
+sections for the result list (rows or grid, type pills, count); clearing brings them back. The
+spotlight changes slide every 6s, crossfading over 0.7s; it has a pause button, waits while
+hovered or focused, and starts paused with reduced motion. Shelves carry an arrow over each edge
+that still has more to show.
 
 Home keeps its sections (hero ring of the films now showing, a now-showing poster grid, trending
 shelf, top rated, new units, adaptations, spoiler demo) under hairline section titles. Title page: dark title band, progress ribbon, tabs,
@@ -115,7 +122,7 @@ Each Draper page template is the model for one or more StoryVerse routes:
 | Draper            | StoryVerse                             |
 | ----------------- | -------------------------------------- |
 | `/`               | `/` Home                               |
-| `/work`           | `/kham-pha` Browse                     |
+| `/work`           | `/kham-pha` Browse, result rows        |
 | `/work/rune`      | `/tac-pham/:slug` title page           |
 | `/journal`        | `/bang-tin` Feed, `/thu-vien` Library  |
 | `/journal/<post>` | `/doc/:bookId` Reader                  |

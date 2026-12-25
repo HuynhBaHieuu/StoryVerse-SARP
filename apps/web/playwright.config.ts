@@ -12,7 +12,7 @@ export default defineConfig({
   expect: { timeout: 10_000 },
   use: { baseURL: WEB, trace: 'retain-on-failure', locale: 'vi-VN' },
   projects: [
-    { name: 'e2e', testMatch: /flow\.spec\.ts/, use: { ...devices['Desktop Chrome'] } },
+    { name: 'e2e', testMatch: /(flow|browse)\.spec\.ts/, use: { ...devices['Desktop Chrome'] } },
     {
       name: 'screenshots',
       testMatch: /screenshots\.spec\.ts/,
