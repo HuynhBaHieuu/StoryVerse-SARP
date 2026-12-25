@@ -12,7 +12,7 @@ import {
   ZoomIn,
   ZoomOut,
 } from 'lucide-react';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import { EmptyState } from '@/components/domain/States';
 import { Button } from '@/components/ui/button';
@@ -21,7 +21,9 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sh
 import { Slider } from '@/components/ui/slider';
 import * as t from '@/i18n/app';
 import { useLocal } from '@/lib/local';
-import { shelf, useShelfBook } from '@/lib/shelf';
+import { readerPath, shelf, useSeriesList, useShelf, useShelfBook, volumesOf } from '@/lib/shelf';
+import { VolumePicker } from '@/components/shelf/VolumePicker';
+import { reading } from '@/i18n/shelf';
 import { cn } from '@/lib/utils';
 
 const r = t.imageReader;
@@ -68,7 +70,23 @@ function Seg<T extends string>({
 
 export default function ImageReaderPage() {
   const { id = '' } = useParams();
+  // Switching volume opens another book: start from a clean reader.
+  return <Reader key={id} id={id} />;
+}
+
+function Reader({ id }: { id: string }) {
   const { data, isLoading } = useShelfBook(id);
+  // The other volumes of the series, for switching without leaving the reader.
+  const booksQ = useShelf();
+  const seriesQ = useSeriesList();
+  const series = seriesQ.data?.find((s) => s.id === data?.book.seriesId);
+  const volumes = useMemo(
+    () => (series && booksQ.data ? volumesOf(booksQ.data, series.id) : []),
+    [series, booksQ.data],
+  );
+  const nextVolume = volumes[volumes.findIndex((v) => v.id === id) + 1];
+  /** The end-of-volume screen: shown on turning past the last page. */
+  const [over, setOver] = useState(false);
   const [prefs, setPrefs] = useLocal<Prefs>('sv-image-reader', { layout: 'single', fit: 'height' });
   const [page, setPage] = useState(0);
   const [rtl, setRtl] = useState(true);
@@ -100,15 +118,28 @@ export default function ImageReaderPage() {
     setMarks(data.book.bookmarks);
   }, [data]);
 
-  // Progress, direction and bookmarks are remembered with the book, in this browser.
+  // Progress, direction and bookmarks are remembered with the book, in this browser. They are
+  // also written when the reader leaves, so switching volume keeps the page.
+  const latest = useRef<{ page: number; rtl: boolean; bookmarks: number[] } | null>(null);
+  const flush = useCallback(() => {
+    if (latest.current) void shelf.patch(id, latest.current);
+    latest.current = null;
+  }, [id]);
   useEffect(() => {
     if (!ready.current) return;
-    const id2 = window.setTimeout(() => void shelf.patch(id, { page, rtl, bookmarks: marks }), 400);
+    latest.current = { page, rtl, bookmarks: marks };
+    const id2 = window.setTimeout(flush, 400);
     return () => clearTimeout(id2);
-  }, [id, page, rtl, marks]);
+  }, [id, page, rtl, marks, flush]);
+  useEffect(() => flush, [flush]);
+  const wasFinished = data?.book.finished;
+  useEffect(() => {
+    if (total && page >= total - step && !wasFinished) void shelf.edit([id], { finished: true });
+  }, [id, page, total, step, wasFinished]);
 
   const go = useCallback(
     (to: number) => {
+      if (total) setOver(to > total - 1);
       const next = Math.max(0, Math.min(total - 1, to));
       setPage(next);
       if (layout === 'vertical')
@@ -206,6 +237,46 @@ export default function ImageReaderPage() {
 
   if (data.book.kind === 'epub') return <Navigate to={`/doc-sach/${id}`} replace />;
 
+  const home = series ? `/tu-sach/bo/${series.id}` : '/tu-sach';
+  const volumeName = data.book.volume || data.book.title;
+  const ending = (
+    <div className="flex flex-col items-center gap-5 px-6 text-center">
+      <div>
+        <p className="font-display text-xl font-semibold">
+          {series ? reading.finished(volumeName) : reading.finishedBook}
+        </p>
+        {series && <p className="mt-1 text-sm text-ink-muted">{series.title}</p>}
+        {series && !nextVolume && <p className="mt-3 text-sm text-ink-muted">{reading.noNext}</p>}
+      </div>
+      <div className="flex flex-wrap justify-center gap-2.5">
+        {nextVolume ? (
+          <Button asChild>
+            <Link to={readerPath(nextVolume)} replace>
+              {reading.next(nextVolume.volume || nextVolume.title)} <ChevronRight />
+            </Link>
+          </Button>
+        ) : (
+          series && (
+            <Button asChild>
+              <Link to={`${home}?nhap=1`}>{reading.importNext}</Link>
+            </Button>
+          )
+        )}
+        <Button asChild variant={series ? 'outline' : 'default'}>
+          <Link to={home}>{series ? reading.toSeries : reading.toShelf}</Link>
+        </Button>
+        <Button
+          variant="ghost"
+          onClick={() => {
+            setOver(false);
+            go(0);
+          }}
+        >
+          {series ? reading.again : reading.againBook}
+        </Button>
+      </div>
+    </div>
+  );
   const marked = marks.includes(page);
   const toggleMark = () =>
     setMarks((m) => (marked ? m.filter((x) => x !== page) : [...m, page].sort((a, b) => a - b)));
@@ -234,16 +305,29 @@ export default function ImageReaderPage() {
         )}
       >
         <Button asChild variant="ghost" size="icon" className={icon}>
-          <Link to="/tu-sach" aria-label={r.back}>
+          <Link to={home} aria-label={series ? reading.toSeries : reading.toShelf}>
             <ArrowLeft />
           </Link>
         </Button>
-        <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-semibold">{data.book.title}</p>
-          {data.book.volume && (
-            <p className="truncate text-xs text-ink-muted">{data.book.volume}</p>
-          )}
-        </div>
+        {series && volumes.length > 1 ? (
+          <div className="min-w-0 flex-1">
+            <VolumePicker
+              series={series}
+              volumes={volumes}
+              id={id}
+              sub={volumeName}
+              here={`${page + 1}/${total}`}
+              className="max-w-full"
+            />
+          </div>
+        ) : (
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-sm font-semibold">{series?.title ?? data.book.title}</p>
+            {(series || data.book.volume) && (
+              <p className="truncate text-xs text-ink-muted">{volumeName}</p>
+            )}
+          </div>
+        )}
         <Button
           variant="ghost"
           size="icon"
@@ -346,7 +430,7 @@ export default function ImageReaderPage() {
                 className="block w-full bg-[#111]"
               />
             ))}
-            <p className="py-10 text-center text-sm text-ink-muted">{r.end}</p>
+            <div className="py-16">{ending}</div>
           </div>
         ) : (
           <div
@@ -383,7 +467,7 @@ export default function ImageReaderPage() {
               key={side}
               type="button"
               aria-label={label}
-              disabled={page + d < 0 || page + d > total - 1 + (step - 1)}
+              disabled={page + d < 0}
               onClick={() => go(page + d)}
               className={cn(
                 'absolute top-1/2 z-10 grid size-11 -translate-y-1/2 place-items-center rounded-full bg-[#0a0a09]/80 text-ink backdrop-blur-md transition-opacity duration-300 hover:bg-[#1a1a18] disabled:opacity-0 max-tablet:hidden',
@@ -395,6 +479,17 @@ export default function ImageReaderPage() {
             </button>
           ))}
         </>
+      )}
+
+      {over && layout !== 'vertical' && (
+        <div
+          role="dialog"
+          aria-label={reading.finishedBook}
+          className="absolute inset-0 z-30 grid animate-[rise_.25s_var(--ease-out)_both] place-items-center bg-[#060606]/92 backdrop-blur-md"
+          onClick={(e) => e.target === e.currentTarget && setOver(false)}
+        >
+          {ending}
+        </div>
       )}
 
       <footer

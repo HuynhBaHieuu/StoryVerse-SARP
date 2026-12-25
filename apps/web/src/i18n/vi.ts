@@ -16,7 +16,7 @@ export const vi = {
     home: 'Trang chủ',
     browse: 'Khám phá',
     feed: 'Bảng tin',
-    library: 'Thư viện',
+    library: 'Theo dõi',
     premium: 'Premium',
     admin: 'Quản trị',
     profile: 'Hồ sơ của tôi',
@@ -331,7 +331,7 @@ export const vi = {
     noBio: 'Chưa có giới thiệu.',
   },
   library: {
-    title: 'Thư viện của tôi',
+    title: 'Danh sách theo dõi',
     subtitle: 'Mọi câu chuyện bạn đang theo, kèm tiến độ.',
     subtitleStrong: 'Mở lại là xem tiếp đúng chỗ.',
     filterLabel: 'Lọc theo trạng thái',
@@ -577,7 +577,7 @@ export const vi = {
   footer: {
     title: 'Xem tới đâu, đọc review tới đó.',
     ctaGuest: 'Tạo tài khoản',
-    ctaUser: 'Thư viện của bạn',
+    ctaUser: 'Danh sách theo dõi',
     nav: 'Liên kết cuối trang',
     about: 'StoryVerse là nơi đọc và viết review phim, anime, sách, manga mà không lo bị spoil.',
     product: 'Sản phẩm',

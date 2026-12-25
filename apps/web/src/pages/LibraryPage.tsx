@@ -1,11 +1,5 @@
 import { PROGRESS_STATUSES, type LibraryItem, type ProgressStatus } from '@storyverse/shared';
-import {
-  ArrowLeftRight,
-  BookMarked,
-  FolderHeart,
-  Heart,
-  Library as LibraryIcon,
-} from 'lucide-react';
+import { ArrowLeftRight, Heart, Library as LibraryIcon } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Poster } from '@/components/domain/Poster';
@@ -27,7 +21,7 @@ import { MODE_TYPES, useMode, type Mode } from '@/lib/mode';
 import { useCatalog, useLibrary } from '@/lib/queries';
 import { cn } from '@/lib/utils';
 
-type Tab = 'ALL' | ProgressStatus | 'FAV' | 'COLLECTIONS';
+type Tab = 'ALL' | ProgressStatus | 'FAV';
 type Sort = keyof typeof t.library.sorts;
 
 function LibraryCard({ item, mode }: { item: LibraryItem; mode: Mode }) {
@@ -44,7 +38,7 @@ function LibraryCard({ item, mode }: { item: LibraryItem; mode: Mode }) {
         <div className="absolute inset-0 bg-linear-to-t from-[#060606]/95 via-[#060606]/10 to-transparent" />
         <span
           className={cn(
-            'absolute left-2 top-2 rounded-full px-2.5 py-1 text-[11px] font-semibold backdrop-blur-md',
+            'absolute right-2 top-2 rounded-full px-2.5 py-1 text-[11px] font-semibold backdrop-blur-md',
             done ? 'bg-jade/25 text-jade' : 'bg-[#0b0b0a]/70 text-ink',
           )}
         >
@@ -107,9 +101,6 @@ export default function LibraryPage() {
     { key: 'ALL', label: t.library.all },
     ...PROGRESS_STATUSES.map((s) => ({ key: s as Tab, label: t.library.status[mode][s] })),
     { key: 'FAV', label: t.library.favorites, icon: Heart },
-    ...(mode === 'book'
-      ? [{ key: 'COLLECTIONS' as Tab, label: t.library.collections, icon: FolderHeart }]
-      : []),
   ];
   const shown = [...(tab === 'ALL' ? mine : mine.filter((i) => i.progress.status === tab))].sort(
     (a, b) =>
@@ -128,13 +119,6 @@ export default function LibraryPage() {
           <h1 className="t-page">{t.library.title}</h1>
           <p className="mt-2 text-ink-muted">{t.library.lead[mode]}</p>
         </div>
-        {mode === 'book' && (
-          <Button asChild variant="outline">
-            <Link to="/tu-sach">
-              <BookMarked /> {t.library.imported}
-            </Link>
-          </Button>
-        )}
       </header>
 
       <div className="mt-7 flex flex-wrap items-center justify-between gap-3">
@@ -161,7 +145,7 @@ export default function LibraryPage() {
               >
                 {Icon && <Icon className="size-4" aria-hidden />}
                 {label}
-                {key !== 'COLLECTIONS' && !library.isLoading && (
+                {!library.isLoading && (
                   <span
                     className={cn(
                       'text-xs tabular-nums',
@@ -175,7 +159,7 @@ export default function LibraryPage() {
             );
           })}
         </div>
-        {tab !== 'FAV' && tab !== 'COLLECTIONS' && (
+        {tab !== 'FAV' && (
           <Select value={sort} onValueChange={(v) => setSort(v as Sort)}>
             <SelectTrigger aria-label={t.library.sort} className="h-10 w-[190px]">
               <SelectValue />
@@ -192,15 +176,7 @@ export default function LibraryPage() {
       </div>
 
       <section key={`${tab}-${mode}`} className="mt-8 animate-[rise_.35s_var(--ease-out)]">
-        {tab === 'COLLECTIONS' ? (
-          <div className="panel">
-            <EmptyState
-              icon={FolderHeart}
-              title={t.library.collectionsTitle}
-              body={t.library.collectionsBody}
-            />
-          </div>
-        ) : tab === 'FAV' ? (
+        {tab === 'FAV' ? (
           <>
             <p className="t-meta mb-5">{t.library.favNote}</p>
             {catalog.isLoading ? (

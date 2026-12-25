@@ -13,7 +13,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import { EmptyState } from '@/components/domain/States';
 import { ImportDialog } from '@/components/shelf/ImportDialog';
@@ -60,7 +60,9 @@ export default function SeriesPage() {
   const manage = useManage({ books, series: all, collections: collectionsQ.data ?? [] });
   const [sort, setSort] = useLocal<Sort>(`sv-series-sort`, 'asc');
   const [view, setView] = useLocal<'grid' | 'list'>('sv-series-view', 'grid');
-  const [importing, setImporting] = useState(false);
+  // The reader links here with ?nhap=1 when the next volume is missing.
+  const [params] = useSearchParams();
+  const [importing, setImporting] = useState(params.get('nhap') === '1');
   const [picked, setPicked] = useState<Set<string> | null>(null);
 
   const series = all.find((x) => x.id === id);

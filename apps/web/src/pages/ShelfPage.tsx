@@ -507,7 +507,8 @@ export default function ShelfPage() {
           <h1 className="font-display text-[clamp(1.6rem,3vw,2.1rem)] font-semibold leading-tight">
             {lib.title}
           </h1>
-          <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1.5">
+          <p className="mt-1 max-w-xl text-sm text-ink-muted">{lib.lead}</p>
+          <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1.5">
             {!empty && !loading && (
               <p className="text-sm text-ink-muted">{lib.stats(series.length, books.length)}</p>
             )}

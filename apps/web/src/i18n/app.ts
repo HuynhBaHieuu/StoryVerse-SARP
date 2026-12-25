@@ -7,7 +7,7 @@ import type { Mode } from '@/lib/mode';
 export const nav = {
   home: 'Trang chủ',
   discover: 'Khám phá',
-  library: 'Thư viện của tôi',
+  library: 'Theo dõi',
   community: 'Cộng đồng',
   intro: 'Trang giới thiệu StoryVerse',
   search: 'Tìm kiếm',
@@ -17,6 +17,7 @@ export const nav = {
   diary: { movie: 'Nhật ký xem', book: 'Nhật ký đọc' } satisfies Record<Mode, string>,
   stats: 'Thống kê cá nhân',
   shelf: 'Tủ sách của tôi',
+  shelfShort: 'Tủ sách',
   premium: 'Premium',
   settings: 'Cài đặt',
   admin: 'Quản trị',
@@ -155,7 +156,7 @@ export const common = {
 export const card = {
   add: 'Thêm vào danh sách',
   added: 'Đã thêm vào danh sách',
-  inList: 'Đã có trong thư viện',
+  inList: 'Đã có trong danh sách theo dõi',
   addFailed: 'Chưa thêm được. Hãy thử lại.',
   detail: 'Xem chi tiết',
   more: 'Thông tin khác',
@@ -226,9 +227,9 @@ export const home = {
   recsBody:
     'Khi hệ thống gợi ý sẵn sàng, mục này sẽ dựa trên những gì bạn đã xem và chấm điểm. Trong lúc chờ, hãy xem các tác phẩm được đánh giá cao.',
   recsCta: 'Mở Khám phá',
-  shelfTitle: 'Tủ sách riêng của bạn',
+  shelfTitle: 'Tủ sách của tôi',
   shelfBody:
-    'Nhập file ảnh truyện của riêng bạn để đọc ngay trong StoryVerse. Tủ sách chỉ mình bạn thấy.',
+    'Nhập file EPUB hoặc ảnh truyện của riêng bạn để đọc ngay trong StoryVerse. Tủ sách chỉ mình bạn thấy.',
   shelfOpen: 'Mở tủ sách',
   shelfImport: 'Nhập sách',
   emptyRail: 'Chưa có tác phẩm nào trong mục này.',
@@ -307,7 +308,7 @@ export const work = {
   },
   statusSaved: (s: string) => `Đã chuyển sang: ${s}`,
   statusFailed: 'Chưa lưu được trạng thái. Hãy thử lại.',
-  statusHint: 'Trạng thái được lưu vào Thư viện của bạn.',
+  statusHint: 'Trạng thái được lưu vào Danh sách theo dõi của bạn.',
   shareTitle: 'Chia sẻ tác phẩm',
   shareLead: 'Gửi liên kết này cho bạn bè. Review vẫn được che theo tiến độ của từng người.',
   copy: 'Sao chép liên kết',
@@ -342,10 +343,10 @@ export const work = {
 };
 
 export const library = {
-  title: 'Thư viện của tôi',
+  title: 'Danh sách theo dõi',
   lead: {
-    movie: 'Mọi bộ phim bạn đang theo, kèm tiến độ. Mở lại là xem tiếp đúng chỗ.',
-    book: 'Mọi cuốn truyện bạn đang theo, kèm tiến độ. Mở lại là đọc tiếp đúng chỗ.',
+    movie: 'Phim trên StoryVerse mà bạn đang theo dõi, kèm trạng thái và tiến độ xem.',
+    book: 'Truyện trên StoryVerse mà bạn đang theo dõi, kèm trạng thái và tiến độ đọc. File bạn tự nhập nằm ở Tủ sách của tôi.',
   } satisfies Record<Mode, string>,
   tabsLabel: 'Lọc theo trạng thái',
   all: 'Tất cả',
@@ -495,7 +496,7 @@ export const settings = {
   privacy: {
     profile: 'Hồ sơ công khai',
     profileHint: 'Người khác xem được hồ sơ và review của bạn.',
-    library: 'Hiện thư viện trên hồ sơ',
+    library: 'Hiện danh sách theo dõi trên hồ sơ',
     libraryHint: 'Cho người theo dõi thấy bạn đang xem và đọc gì.',
     shelf: 'Truyện đã nhập luôn riêng tư',
     shelfHint: 'Tệp bạn nhập chỉ mình bạn đọc được, không chia sẻ công khai.',

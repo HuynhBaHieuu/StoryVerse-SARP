@@ -1,6 +1,7 @@
 /** Text for the private bookshelf, its series pages, the importer and the readers. */
 export const lib = {
   title: 'Tủ sách của tôi',
+  lead: 'File EPUB và ảnh truyện bạn tự nhập, đọc ngay tại đây. Chỉ mình bạn thấy.',
   stats: (series: number, books: number) =>
     [series && `${series} bộ truyện`, `${books} cuốn`].filter(Boolean).join(' · '),
   import: 'Nhập sách',
@@ -237,6 +238,7 @@ export const reading = {
   prevPage: 'Trang trước',
   nextPage: 'Trang sau',
   slider: 'Vị trí trong sách',
+  percent: (n: number) => `${n}%`,
   page: (a: number, n: number) => `Trang ${a}/${n} của phần này`,
   theme: 'Nền',
   themes: { light: 'Sáng', sepia: 'Giấy', dark: 'Tối', black: 'Đen', lavender: 'Tím đêm' },

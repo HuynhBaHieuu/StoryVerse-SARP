@@ -1,4 +1,4 @@
-import { Home, Library, MessageCircle, Search, Users } from 'lucide-react';
+import { BookMarked, Home, Library, MessageCircle, Search, Users } from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
 import { Fragment, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useSearchParams } from 'react-router-dom';
@@ -30,10 +30,14 @@ import { UserMenu } from './UserMenu';
 /** Gutter of the introduction page (Draper layout): 20px phones, 40px from tablet, 1440px at most. */
 export const CONTAINER = 'mx-auto w-full max-w-[1440px] px-5 tablet:px-10';
 
-const NAV = [
-  { to: '/trang-chu', label: t.nav.home, icon: Home },
-  { to: '/thu-vien', label: t.nav.library, icon: Library },
-  { to: '/cong-dong', label: t.nav.community, icon: Users },
+/** The private shelf of imported files only belongs to the reading space. */
+const navFor = (mode: string) => [
+  { to: '/trang-chu', label: t.nav.home, short: t.nav.home, icon: Home },
+  { to: '/thu-vien', label: t.nav.library, short: t.nav.library, icon: Library },
+  ...(mode === 'book'
+    ? [{ to: '/tu-sach', label: t.nav.shelf, short: t.nav.shelfShort, icon: BookMarked }]
+    : []),
+  { to: '/cong-dong', label: t.nav.community, short: t.nav.community, icon: Users },
 ];
 
 /** Which nebula a route sits on. Detail and discovery follow the active space. */
@@ -46,6 +50,8 @@ function lookFor(pathname: string, mode: CosmosLook): CosmosLook {
 
 function DesktopNav() {
   const { pathname } = useLocation();
+  const { mode } = useMode();
+  const NAV = navFor(mode);
   const list = useRef<HTMLUListElement>(null);
   const [bar, setBar] = useState<{ x: number; w: number } | null>(null);
 
@@ -59,7 +65,7 @@ function DesktopNav() {
     window.addEventListener('resize', measure);
     void document.fonts?.ready.then(measure);
     return () => window.removeEventListener('resize', measure);
-  }, [pathname]);
+  }, [pathname, mode]);
 
   return (
     <nav aria-label={vi.nav.mainLabel} className="hidden min-w-0 tablet:block">
@@ -88,13 +94,15 @@ function DesktopNav() {
 }
 
 function MobileNav() {
+  const { mode } = useMode();
+  const NAV = navFor(mode);
   return (
     <nav
       aria-label={vi.nav.mainLabel}
       className="glass fixed inset-x-0 bottom-0 z-40 rounded-none border-x-0 border-b-0 pb-[env(safe-area-inset-bottom)] tablet:hidden"
     >
-      <ul className="grid grid-cols-3">
-        {NAV.map(({ to, label, icon: Icon }) => (
+      <ul className={cn('grid', NAV.length === 4 ? 'grid-cols-4' : 'grid-cols-3')}>
+        {NAV.map(({ to, short, icon: Icon }) => (
           <li key={to}>
             <NavLink
               to={to}
@@ -103,9 +111,7 @@ function MobileNav() {
               <span className="relative grid h-7 w-12 place-items-center rounded-full transition-colors duration-300 group-aria-[current=page]/tab:bg-mode-soft">
                 <Icon className="size-[18px] group-aria-[current=page]/tab:text-mode" aria-hidden />
               </span>
-              <span className="max-w-full truncate px-1">
-                {to === '/thu-vien' ? vi.nav.library : label}
-              </span>
+              <span className="max-w-full truncate px-1">{short}</span>
             </NavLink>
           </li>
         ))}
