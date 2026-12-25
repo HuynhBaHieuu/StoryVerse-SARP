@@ -291,7 +291,7 @@ export const vi = {
     ],
     registerNext: 'Sau khi đăng ký',
     registerSteps: [
-      'Tìm tác phẩm đầu tiên ở Khám phá.',
+      'Tìm tác phẩm đầu tiên ngay ở Trang chủ.',
       'Đánh dấu tập đang xem chỉ một chạm.',
       'Đọc review mà không sợ bị spoil.',
     ],

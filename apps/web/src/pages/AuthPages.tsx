@@ -266,19 +266,14 @@ export function LoginPage() {
   );
 }
 
-const FAVOURITES = [...Object.entries(vi.workTypes), ['', vi.auth.notSure]];
-
 export function RegisterPage() {
   const { user, register } = useAuth();
-  // The medium picked here opens Discovery already filtered to it once the account exists.
-  const [favourite, setFavourite] = useState('');
   const form = useForm<RegisterInput>({
     resolver: zodResolver(registerSchema),
     defaultValues: { displayName: '', email: '', password: '' },
   });
   const { errors, isSubmitting } = form.formState;
-  if (user)
-    return <Navigate to={favourite ? `/kham-pha?type=${favourite}` : '/kham-pha'} replace />;
+  if (user) return <Navigate to="/trang-chu" replace />;
 
   const submit = form.handleSubmit(async (values) => {
     try {
@@ -345,26 +340,6 @@ export function RegisterPage() {
             {...form.register('password')}
           />
         </Field>
-        <fieldset>
-          <legend className="mb-2.5 text-sm font-medium">{vi.auth.favourite}</legend>
-          <div className="flex flex-wrap gap-2">
-            {FAVOURITES.map(([value, label]) => (
-              <label key={value} className="relative flex h-9 items-center px-3.5">
-                <input
-                  type="radio"
-                  name="favourite"
-                  value={value}
-                  checked={favourite === value}
-                  onChange={() => setFavourite(value!)}
-                  className="peer absolute inset-0 cursor-pointer appearance-none rounded-full border border-line-strong bg-[#17122a]/85 transition-colors duration-200 checked:border-transparent checked:bg-ink hover:border-lantern/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-                />
-                <span className="pointer-events-none relative text-sm font-medium text-ink-muted transition-colors peer-checked:text-[#120e20]">
-                  {label}
-                </span>
-              </label>
-            ))}
-          </div>
-        </fieldset>
         <Actions cta={vi.auth.registerCta} busy={isSubmitting} error={errors.root?.message} />
       </form>
     </AuthLayout>

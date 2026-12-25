@@ -343,12 +343,9 @@ function Hero({
               <ul className="flex flex-wrap gap-1.5">
                 {work.genres.map((g) => (
                   <li key={g.id}>
-                    <Link
-                      to={`/kham-pha?genre=${g.slug}`}
-                      className="flex h-8 items-center rounded-full border border-line-strong bg-white/[0.04] px-3 text-[13px] font-medium backdrop-blur-md transition-colors hover:border-lantern/60"
-                    >
+                    <span className="flex h-8 items-center rounded-full border border-line-strong bg-white/[0.04] px-3 text-[13px] font-medium backdrop-blur-md">
                       {g.name}
-                    </Link>
+                    </span>
                   </li>
                 ))}
               </ul>
@@ -709,7 +706,7 @@ function MoreWorks({ work }: { work: WorkDetail }) {
   );
   if (!catalog.isLoading && !ranked.length) return null;
   return (
-    <Rail title={t.work.more} to={`/kham-pha?type=${work.type}`} className="mt-16">
+    <Rail title={t.work.more} className="mt-16">
       {catalog.isLoading
         ? Array.from({ length: 7 }, (_, i) => <PosterCardSkeleton key={i} />)
         : ranked.slice(0, 12).map((w) => <PosterCard key={w.id} work={w} />)}
@@ -773,7 +770,7 @@ export default function WorkDetailPage() {
         body={vi.work.notFoundBody}
         action={
           <Button asChild>
-            <Link to="/kham-pha">{vi.nav.browse}</Link>
+            <Link to="/trang-chu">{t.nav.home}</Link>
           </Button>
         }
       />

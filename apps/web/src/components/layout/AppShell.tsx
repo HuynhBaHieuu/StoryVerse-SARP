@@ -1,4 +1,4 @@
-import { Compass, Home, Library, MessageCircle, Search, Users } from 'lucide-react';
+import { Home, Library, MessageCircle, Search, Users } from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
 import { Fragment, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useSearchParams } from 'react-router-dom';
@@ -32,7 +32,6 @@ export const CONTAINER = 'mx-auto w-full max-w-[1440px] px-5 tablet:px-10';
 
 const NAV = [
   { to: '/trang-chu', label: t.nav.home, icon: Home },
-  { to: '/kham-pha', label: t.nav.discover, icon: Compass },
   { to: '/thu-vien', label: t.nav.library, icon: Library },
   { to: '/cong-dong', label: t.nav.community, icon: Users },
 ];
@@ -40,7 +39,7 @@ const NAV = [
 /** Which nebula a route sits on. Detail and discovery follow the active space. */
 function lookFor(pathname: string, mode: CosmosLook): CosmosLook {
   if (pathname === '/') return 'intro';
-  if (/^\/(trang-chu|kham-pha|tac-pham)/.test(pathname)) return mode;
+  if (/^\/(trang-chu|tac-pham)/.test(pathname)) return mode;
   if (pathname.startsWith('/tu-sach')) return 'book';
   return 'app';
 }
@@ -69,7 +68,7 @@ function DesktopNav() {
           <li key={n.to}>
             <NavLink
               to={n.to}
-              className="block whitespace-nowrap rounded-lg px-3 py-2 text-sm font-medium text-ink-muted transition-colors duration-200 hover:text-ink aria-[current=page]:text-ink desktop:px-3.5"
+              className="block whitespace-nowrap rounded-lg px-3 py-2 text-sm font-medium text-ink/80 transition-colors duration-200 hover:text-ink aria-[current=page]:font-semibold aria-[current=page]:text-ink desktop:px-3.5"
             >
               {n.label}
             </NavLink>
@@ -94,7 +93,7 @@ function MobileNav() {
       aria-label={vi.nav.mainLabel}
       className="glass fixed inset-x-0 bottom-0 z-40 rounded-none border-x-0 border-b-0 pb-[env(safe-area-inset-bottom)] tablet:hidden"
     >
-      <ul className="grid grid-cols-4">
+      <ul className="grid grid-cols-3">
         {NAV.map(({ to, label, icon: Icon }) => (
           <li key={to}>
             <NavLink
@@ -117,6 +116,7 @@ function MobileNav() {
 
 function Header({ onSearch, onMessages }: { onSearch: () => void; onMessages: () => void }) {
   const { user } = useAuth();
+  const { pathname } = useLocation();
   const [scrolled, setScrolled] = useState(false);
   useEffect(() => {
     const on = () => setScrolled(window.scrollY > 12);
@@ -128,16 +128,22 @@ function Header({ onSearch, onMessages }: { onSearch: () => void; onMessages: ()
   return (
     <header
       data-scrolled={scrolled}
-      className="sticky top-0 z-40 border-b border-transparent transition-[background-color,border-color,backdrop-filter] duration-300 data-[scrolled=true]:border-line data-[scrolled=true]:bg-[#0c0a17]/72 data-[scrolled=true]:backdrop-blur-xl data-[scrolled=true]:backdrop-saturate-150"
+      className="sticky top-0 z-40 border-b border-transparent transition-[background-color,border-color,backdrop-filter] duration-300 before:pointer-events-none before:absolute before:inset-x-0 before:top-0 before:-z-10 before:h-28 before:bg-linear-to-b before:from-[#090811]/85 before:via-[#090811]/45 before:to-transparent before:transition-opacity before:duration-300 data-[scrolled=true]:before:opacity-0 data-[scrolled=true]:border-line data-[scrolled=true]:bg-[#0c0a17]/72 data-[scrolled=true]:backdrop-blur-xl data-[scrolled=true]:backdrop-saturate-150"
     >
-      <div className="gutter flex h-16 items-center gap-2 desktop:gap-6">
+      {/* The home page runs wider than the rest; its header lines up with it. */}
+      <div
+        className={cn(
+          'gutter flex h-16 items-center gap-2 desktop:gap-6',
+          pathname === '/trang-chu' && '[--gutter-max:2560px]',
+        )}
+      >
         <Logo className="mr-1 desktop:mr-2" />
         <DesktopNav />
         <div className="ml-auto flex items-center gap-0.5 sm:gap-1">
           <Button
             variant="ghost"
             size="icon"
-            className="rounded-full"
+            className="rounded-full text-ink"
             onClick={onSearch}
             aria-label={t.nav.search}
             aria-keyshortcuts="Control+K"
@@ -149,7 +155,7 @@ function Header({ onSearch, onMessages }: { onSearch: () => void; onMessages: ()
             <Button
               variant="ghost"
               size="icon"
-              className="hidden rounded-full tablet:inline-flex"
+              className="hidden rounded-full text-ink tablet:inline-flex"
               onClick={onMessages}
               aria-label={t.nav.messages}
               data-testid="open-messages"
@@ -187,7 +193,6 @@ function AppFooter() {
       label: t.nav.footer.explore,
       links: [
         [t.nav.home, '/trang-chu'],
-        [t.nav.discover, '/kham-pha'],
         [t.nav.community, '/cong-dong'],
       ],
     },
@@ -291,7 +296,6 @@ function IntroFooter() {
       label: vi.footer.product,
       links: [
         [t.nav.home, '/trang-chu'],
-        [vi.nav.browse, '/kham-pha'],
         [vi.nav.premium, '/premium'],
         [vi.footer.status, '/bao-tri'],
       ],

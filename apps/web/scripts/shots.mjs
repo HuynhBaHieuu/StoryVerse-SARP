@@ -13,8 +13,6 @@ const PAGES = [
   ['landing', '/', 'guest'],
   ['home-movie', '/trang-chu', 'user', 'movie'],
   ['home-book', '/trang-chu', 'user', 'book'],
-  ['discover-movie', '/kham-pha', 'user', 'movie'],
-  ['discover-book', '/kham-pha', 'user', 'book'],
   ['work-series', '/tac-pham/ben-do-cuoi', 'user', 'movie'],
   ['work-book', '/tac-pham/thanh-pho-khong-ngu-ln?tab=chuyen-the', 'user', 'book'],
   ['work-wiki', '/tac-pham/ben-do-cuoi?tab=wiki', 'user', 'movie'],

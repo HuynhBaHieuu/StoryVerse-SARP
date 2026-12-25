@@ -1,7 +1,7 @@
 import * as Dialog from '@radix-ui/react-dialog';
 import type { WorkSummary } from '@storyverse/shared';
 import { useQuery } from '@tanstack/react-query';
-import { ArrowRight, CornerDownLeft, Search, SearchX, Star, X } from 'lucide-react';
+import { CornerDownLeft, Search, SearchX, Star, X } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Poster } from '@/components/domain/Poster';
@@ -71,7 +71,7 @@ export function SearchOverlay({
     const rest = items.filter((w) => !MODE_TYPES[mode].includes(w.type));
     // Active space first; the other space only when searching everything.
     return {
-      shown: (all ? [...inMode, ...rest] : inMode).slice(0, q ? 8 : 5),
+      shown: (all ? [...inMode, ...rest] : inMode).slice(0, q ? 24 : 5),
       others: rest.length,
     };
   }, [query.data, mode, all, q]);
@@ -95,7 +95,6 @@ export function SearchOverlay({
       e.preventDefault();
       const w = shown[active];
       if (w) go(`/tac-pham/${w.slug}`);
-      else if (q) go(`/kham-pha?q=${encodeURIComponent(q)}`);
     }
   };
 
@@ -243,17 +242,9 @@ export function SearchOverlay({
                 <Key>↵</Key> {t.search.keys.open}
               </span>
             </span>
-            {q && total > 0 ? (
-              <button
-                type="button"
-                onClick={() => go(`/kham-pha?q=${encodeURIComponent(q)}`)}
-                className="ml-auto inline-flex items-center gap-1.5 rounded-md font-semibold text-lantern-soft hover:underline"
-              >
-                {t.search.seeAll(total)} <ArrowRight className="size-3.5" aria-hidden />
-              </button>
-            ) : (
-              <span className="ml-auto" />
-            )}
+            <span className="ml-auto tabular-nums">
+              {q && total > 0 ? t.library.count(total) : null}
+            </span>
           </div>
         </Dialog.Content>
       </Dialog.Portal>

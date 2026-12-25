@@ -1,5 +1,5 @@
 import type { FeedItem, WorkSummary, WorkType } from '@storyverse/shared';
-import { BookOpenText, Compass, FileUp, Lock, LogIn, Sparkles, Star } from 'lucide-react';
+import { BookOpenText, FileUp, Lock, LogIn, Sparkles, Star } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { ErrorState } from '@/components/domain/States';
 import { UserAvatar } from '@/components/domain/UserAvatar';
@@ -13,6 +13,7 @@ import {
   workHref,
 } from '@/components/media/Cards';
 import { Hero, HeroSkeleton } from '@/components/media/Hero';
+import { LandscapeCard, PreviewProvider } from '@/components/media/Preview';
 import { Button } from '@/components/ui/button';
 import * as t from '@/i18n/app';
 import { vi } from '@/i18n/vi';
@@ -20,6 +21,7 @@ import { useAuth } from '@/lib/auth';
 import { timeAgo } from '@/lib/format';
 import { MODE_TYPES, useMode, type Mode } from '@/lib/mode';
 import { useCatalog, useFeed, useLibrary, useNewUnits } from '@/lib/queries';
+import { trailerOf } from '@/lib/trailers';
 
 const skeletons = (n = 7) => Array.from({ length: n }, (_, i) => <PosterCardSkeleton key={i} />);
 
@@ -90,11 +92,7 @@ function TopRated({
   if (!loading && !rated.length) return null;
   return (
     <section className="gutter space-y-4" aria-label={t.home.topRated[mode]}>
-      <SectionHeader
-        title={t.home.topRated[mode]}
-        hint={t.home.topRatedHint}
-        to="/kham-pha?sort=rating"
-      />
+      <SectionHeader title={t.home.topRated[mode]} hint={t.home.topRatedHint} />
       <div className="panel grid gap-x-4 p-2 sm:grid-cols-2 desktop:grid-cols-3">
         {loading
           ? Array.from({ length: 6 }, (_, i) => (
@@ -203,11 +201,6 @@ function Recommendations() {
             <h2 className="t-section mt-1">{t.home.recsTitle}</h2>
             <p className="t-meta mt-1 max-w-[62ch]">{t.home.recsBody}</p>
           </div>
-          <Button asChild variant="outline">
-            <Link to="/kham-pha?sort=rating">
-              <Compass /> {t.home.recsCta}
-            </Link>
-          </Button>
         </div>
       </div>
     </section>
@@ -265,57 +258,61 @@ export default function AppHomePage() {
   const inMode = (list: WorkSummary[] | undefined) =>
     (list ?? []).filter((w) => MODE_TYPES[mode].includes(w.type));
   const works = inMode(popular.data);
-  const heroWorks = works.filter((w) => w.backdropUrl).slice(0, 5);
+  // Featured: works with a still, those that also have a trailer first.
+  const heroWorks = works
+    .filter((w) => w.backdropUrl)
+    .sort((a, b) => Number(!!trailerOf(b)) - Number(!!trailerOf(a)))
+    .slice(0, 5);
+  // Films are landscape cards that open a trailer preview; stories stay as covers.
+  const card = (w: WorkSummary, rank?: number) =>
+    mode === 'movie' ? (
+      <LandscapeCard key={w.id} work={w} rank={rank} />
+    ) : (
+      <PosterCard key={w.id} work={w} rank={rank} />
+    );
+
+  // One rail per medium. Films that have a trailer come first, so the preview has something to play.
+  const typeRail = ([type, title]: [WorkType, string]) => {
+    const list = works
+      .filter((w) => w.type === type)
+      .sort((a, b) => Number(!!trailerOf(b)) - Number(!!trailerOf(a)));
+    if (!popular.isLoading && !list.length) return null;
+    return (
+      <Rail key={type} title={title}>
+        {popular.isLoading ? skeletons() : list.slice(0, 14).map((w) => card(w))}
+      </Rail>
+    );
+  };
 
   return (
-    <div className="flex flex-col gap-10 tablet:gap-14">
-      <h1 className="sr-only">
-        {t.nav.home}: {t.mode.name[mode]}
-      </h1>
-      {popular.isLoading ? (
-        <HeroSkeleton />
-      ) : (
-        <Hero works={heroWorks.length ? heroWorks : works.slice(0, 5)} mode={mode} />
-      )}
-      <ContinueRail mode={mode} />
-      <Rail
-        title={t.home.trending[mode]}
-        hint={t.home.trendingHint}
-        to="/kham-pha"
-        empty={!popular.isLoading && !works.length}
-      >
-        {popular.isLoading
-          ? skeletons()
-          : works.slice(0, 10).map((w, i) => <PosterCard key={w.id} work={w} rank={i + 1} />)}
-      </Rail>
-      <TopRated works={inMode(rating.data)} mode={mode} loading={rating.isLoading} />
-      {mode === 'book' && <ShelfEntry />}
-      {TYPE_RAILS[mode].slice(0, 2).map(([type, title]) => {
-        const list = works.filter((w) => w.type === type);
-        if (!popular.isLoading && !list.length) return null;
-        return (
-          <Rail key={type} title={title} to={`/kham-pha?type=${type}`}>
-            {popular.isLoading
-              ? skeletons()
-              : list.slice(0, 14).map((w) => <PosterCard key={w.id} work={w} />)}
-          </Rail>
-        );
-      })}
-      <NewUnits mode={mode} />
-      {TYPE_RAILS[mode].slice(2).map(([type, title]) => {
-        const list = works.filter((w) => w.type === type);
-        if (!popular.isLoading && !list.length) return null;
-        return (
-          <Rail key={type} title={title} to={`/kham-pha?type=${type}`}>
-            {popular.isLoading
-              ? skeletons()
-              : list.slice(0, 14).map((w) => <PosterCard key={w.id} work={w} />)}
-          </Rail>
-        );
-      })}
-      <Reviews mode={mode} />
-      <Recommendations />
-      {popular.isError && <ErrorState error={popular.error} onRetry={() => popular.refetch()} />}
-    </div>
+    <PreviewProvider>
+      <div className="flex flex-col gap-10 [--gutter-max:2560px] tablet:gap-14">
+        <h1 className="sr-only">
+          {t.nav.home}: {t.mode.name[mode]}
+        </h1>
+        {popular.isLoading ? (
+          <HeroSkeleton />
+        ) : (
+          <Hero works={heroWorks.length ? heroWorks : works.slice(0, 5)} mode={mode} />
+        )}
+        <ContinueRail mode={mode} />
+        {mode === 'movie' && typeRail(TYPE_RAILS.movie[0]!)}
+        <Rail
+          title={t.home.trending[mode]}
+          hint={t.home.trendingHint}
+          empty={!popular.isLoading && !works.length}
+        >
+          {popular.isLoading ? skeletons() : works.slice(0, 10).map((w, i) => card(w, i + 1))}
+        </Rail>
+        <TopRated works={inMode(rating.data)} mode={mode} loading={rating.isLoading} />
+        {mode === 'book' && <ShelfEntry />}
+        {TYPE_RAILS[mode].slice(mode === 'movie' ? 1 : 0, 2).map(typeRail)}
+        <NewUnits mode={mode} />
+        {TYPE_RAILS[mode].slice(2).map(typeRail)}
+        <Reviews mode={mode} />
+        <Recommendations />
+        {popular.isError && <ErrorState error={popular.error} onRetry={() => popular.refetch()} />}
+      </div>
+    </PreviewProvider>
   );
 }

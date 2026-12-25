@@ -241,7 +241,7 @@
 @utility gutter {
   margin-inline: auto;
   width: 100%;
-  max-width: 1480px;
+  max-width: var(--gutter-max, 1480px);
   padding-inline: 16px;
   @media (width >= 40rem) {
     padding-inline: 24px;
@@ -253,8 +253,8 @@
 /* A full-bleed scroller whose first item lines up with the gutter at any width. */
 @utility rail-pad {
   --gut: 16px;
-  padding-inline: max(var(--gut), calc((100% - 1480px) / 2 + var(--gut)));
-  scroll-padding-inline: max(var(--gut), calc((100% - 1480px) / 2 + var(--gut)));
+  padding-inline: max(var(--gut), calc((100% - var(--gutter-max, 1480px)) / 2 + var(--gut)));
+  scroll-padding-inline: max(var(--gut), calc((100% - var(--gutter-max, 1480px)) / 2 + var(--gut)));
   @media (width >= 40rem) {
     --gut: 24px;
   }
@@ -286,6 +286,13 @@
     transform: scale(1.28);
   }
 }
+@keyframes preview-in {
+  from {
+    opacity: 0;
+    transform: scale(0.84);
+  }
+}
+
 @keyframes kenburns {
   from {
     transform: scale(1.02);

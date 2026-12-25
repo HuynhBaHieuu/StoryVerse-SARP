@@ -247,7 +247,7 @@ export default function LibraryPage() {
               body={t.library.emptyBody}
               action={
                 <Button asChild>
-                  <Link to="/kham-pha">{t.library.emptyCta}</Link>
+                  <Link to="/trang-chu">{t.library.emptyCta}</Link>
                 </Button>
               }
             />

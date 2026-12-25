@@ -11,7 +11,7 @@ test('spoiler-aware review flow', async ({ page }) => {
     await page.getByLabel('Email').fill(email);
     await page.getByLabel('Mật khẩu', { exact: true }).fill(password);
     await page.getByRole('button', { name: 'Tạo tài khoản' }).click();
-    await expect(page).toHaveURL(/\/kham-pha/);
+    await expect(page).toHaveURL(/\/trang-chu/);
   });
 
   await test.step('log out and log back in', async () => {
@@ -25,10 +25,11 @@ test('spoiler-aware review flow', async ({ page }) => {
   });
 
   await test.step('browse and open a work (search without diacritics)', async () => {
-    await page.goto('/kham-pha');
-    await page.getByTestId('browse-search').fill('ben do');
+    await page.goto('/trang-chu');
+    await page.getByTestId('open-search').click();
+    await page.getByTestId('search-input').fill('ben do');
     await page
-      .getByRole('link', { name: /Bến Đò Cuối/ })
+      .getByRole('option', { name: /Bến Đò Cuối/ })
       .first()
       .click();
     await expect(page.getByRole('heading', { level: 1, name: 'Bến Đò Cuối' })).toBeVisible();

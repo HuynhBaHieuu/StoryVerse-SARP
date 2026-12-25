@@ -12,7 +12,6 @@ import { ErrorPage, NotFoundPage } from '@/pages/SystemPages';
 
 const HomePage = lazy(() => import('@/pages/HomePage'));
 const AppHomePage = lazy(() => import('@/pages/AppHomePage'));
-const BrowsePage = lazy(() => import('@/pages/BrowsePage'));
 const WorkDetailPage = lazy(() => import('@/pages/work/WorkDetailPage'));
 const ForgotPasswordPage = lazy(() =>
   import('@/pages/AuthPages').then((m) => ({ default: m.ForgotPasswordPage })),
@@ -86,7 +85,8 @@ const router = createBrowserRouter([
     children: [
       { index: true, element: lazyPage(<HomePage />) },
       { path: 'trang-chu', element: lazyPage(<AppHomePage />) },
-      { path: 'kham-pha', element: lazyPage(<BrowsePage />) },
+      // Discovery was removed; its old addresses land on the app home.
+      { path: 'kham-pha', element: <Navigate to="/trang-chu" replace /> },
       { path: 'tac-pham/:slug', element: lazyPage(<WorkDetailPage />) },
       {
         path: 'thu-vien',

@@ -13,8 +13,6 @@ const PAGES: [name: string, path: string, as: As, mode?: Mode][] = [
   ['intro', '/', 'guest'],
   ['home-movie', '/trang-chu', 'user', 'movie'],
   ['home-book', '/trang-chu', 'user', 'book'],
-  ['discover-movie', '/kham-pha', 'guest', 'movie'],
-  ['discover-book', '/kham-pha', 'guest', 'book'],
   ['work-overview', '/tac-pham/ben-do-cuoi', 'user'],
   ['work-units', '/tac-pham/ben-do-cuoi?tab=tap', 'user'],
   ['work-reviews', '/tac-pham/ben-do-cuoi?tab=danh-gia', 'user'],

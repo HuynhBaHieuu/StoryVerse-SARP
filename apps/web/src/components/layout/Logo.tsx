@@ -10,14 +10,14 @@ export function Logo({ className, to = '/' }: { className?: string; to?: string 
       to={to}
       aria-label={t.nav.intro}
       className={cn(
-        'group/logo inline-flex shrink-0 items-center gap-2 rounded-md font-display text-[17px] font-bold tracking-[-0.03em] text-ink',
+        'group/logo inline-flex shrink-0 items-center gap-2 rounded-md font-display text-[17px] font-bold tracking-[-0.03em] text-ink [&_svg]:drop-shadow-[0_1px_6px_rgb(9_8_17/0.9)]',
         className,
       )}
     >
       <svg viewBox="0 0 24 24" className="size-6" aria-hidden>
         <defs>
           <linearGradient id="sv-logo" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stopColor="#d6c8ff" />
+            <stop offset="0" stopColor="#ffffff" />
             <stop offset="1" stopColor="#8b5cf6" />
           </linearGradient>
         </defs>

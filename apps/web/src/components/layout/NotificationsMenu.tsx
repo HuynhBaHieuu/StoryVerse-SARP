@@ -123,7 +123,7 @@ export function NotificationsMenu() {
         <Button
           variant="ghost"
           size="icon"
-          className="relative rounded-full"
+          className="relative rounded-full text-ink"
           aria-label={
             unread.length
               ? `${t.nav.notifications}: ${t.notif.unread(unread.length)}`
