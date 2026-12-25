@@ -353,7 +353,7 @@ async function main() {
     );
     return;
   }
-  const passwordHash = await bcrypt.hash(process.env.SEED_PASSWORD ?? 'StoryVerse@123', 10);
+  const passwordHash = await bcrypt.hash(process.env.SEED_PASSWORD ?? 'StoryVerse@123', 12);
   const users: [string, string, Role, string][] = [
     ['admin@storyverse.vn', 'Quản trị StoryVerse', 'ADMIN', 'Giữ cho mọi màn sương đúng chỗ.'],
     [

@@ -22,7 +22,7 @@ import { verifyEmailMail } from './verify-email.mail';
 
 const sha256 = (s: string) => createHash('sha256').update(s).digest('hex');
 
-const BCRYPT_ROUNDS = 10;
+const BCRYPT_ROUNDS = 12;
 /** Checked when there is no password to check, so an unknown email takes as long as a wrong password. */
 const DUMMY_HASH = bcrypt.hash('storyverse-no-such-account', BCRYPT_ROUNDS);
 
@@ -70,7 +70,18 @@ export class AuthService {
     });
     // Always run bcrypt: returning early would let response time reveal which emails have accounts.
     const ok = await bcrypt.compare(password, user?.passwordHash ?? (await DUMMY_HASH));
-    return ok && user?.passwordHash ? user : null;
+    if (!ok || !user?.passwordHash) return null;
+    // Hashes from a lower cost check faster than the dummy one: upgrade them while we know the
+    // password. Not awaited, so a failure here never blocks the sign-in.
+    if (bcrypt.getRounds(user.passwordHash) < BCRYPT_ROUNDS) {
+      bcrypt
+        .hash(password, BCRYPT_ROUNDS)
+        .then((passwordHash) =>
+          this.prisma.user.update({ where: { id: user.id }, data: { passwordHash } }),
+        )
+        .catch((e) => this.log.error(`Password rehash failed: ${e}`));
+    }
+    return user;
   }
 
   async session(user: User): Promise<AuthResponse> {

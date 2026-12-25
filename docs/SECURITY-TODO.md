@@ -1,6 +1,6 @@
 # Bảo mật đăng nhập / đăng ký: việc còn lại
 
-Đã xong: chặn chiếm tài khoản trước qua Google (`upsertGoogleUser`), rate limit cho login, register, resend-verification (`@nestjs/throttler`), ô "Nhập lại mật khẩu" khi đăng ký, và chặn dò email qua thời gian phản hồi khi đăng nhập (`validateCredentials` luôn chạy bcrypt).
+Đã xong: chặn chiếm tài khoản trước qua Google (`upsertGoogleUser`), rate limit cho login, register, resend-verification (`@nestjs/throttler`), ô "Nhập lại mật khẩu" khi đăng ký, chặn dò email qua thời gian phản hồi khi đăng nhập (`validateCredentials` luôn chạy bcrypt), giới hạn mật khẩu 72 byte, và bcrypt cost 12 (hash cũ được nâng cấp khi user đăng nhập lại).
 
 Số thứ tự các mục giữ nguyên như bản đầu.
 
@@ -21,16 +21,6 @@ Xếp theo mức ưu tiên. Mỗi mục gồm: vấn đề, rủi ro, cách sử
   - Gắn `ThrottlerGuard` cho `forgot-password`, ví dụ 3 lần/giờ cho mỗi email.
   - Web: thêm trang "Quên mật khẩu" và trang "Đặt lại mật khẩu".
 - **Độ lớn:** vừa. Dùng lại được `MailService`, cách ký JWT và `revokeAll` đã có.
-
-### 4. Mật khẩu: giới hạn byte và chi phí bcrypt
-
-- **Vấn đề:**
-  - Schema giới hạn 72 **ký tự**, nhưng bcrypt chỉ đọc 72 **byte**. Ký tự tiếng Việt có dấu chiếm 2–3 byte, nên phần vượt quá bị bỏ qua âm thầm.
-  - bcrypt đang chạy với cost 10.
-- **Cách sửa:**
-  - Thêm `.refine(s => new TextEncoder().encode(s).length <= 72)` trong `packages/shared/src/schemas.ts`, và một validator tương ứng trong `RegisterDto`. Cách khác là hạ tối đa xuống 64 ký tự.
-  - Tăng `bcrypt.hash(…, 10)` lên 12. Hash cũ vẫn kiểm tra được bình thường.
-- **Độ lớn:** nhỏ.
 
 ---
 

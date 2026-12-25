@@ -10,9 +10,10 @@ export const registerSchema = z.object({
   password: z
     .string()
     .min(8, 'password_too_short')
-    .max(72, 'password_too_long')
     .regex(/[A-Za-z]/, 'password_needs_letter')
-    .regex(/\d/, 'password_needs_digit'),
+    .regex(/\d/, 'password_needs_digit')
+    // bcrypt reads only the first 72 bytes; Vietnamese letters take 2–3 bytes each in UTF-8.
+    .refine((s) => new TextEncoder().encode(s).length <= 72, 'password_too_long'),
   displayName: z.string().trim().min(2, 'name_too_short').max(40, 'name_too_long'),
 });
 export type RegisterInput = z.infer<typeof registerSchema>;

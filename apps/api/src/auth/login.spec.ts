@@ -6,9 +6,11 @@ import type { PrismaService } from '../prisma/prisma.service';
 import { AuthService } from './auth.service';
 import type { MailService } from './mail.service';
 
+const update = jest.fn().mockResolvedValue({});
+
 function setup(user: Partial<User> | null) {
   const prisma = {
-    user: { findUnique: jest.fn().mockResolvedValue(user) },
+    user: { findUnique: jest.fn().mockResolvedValue(user), update },
   } as unknown as PrismaService;
   return new AuthService(prisma, new JwtService(), new ConfigService(), {} as MailService);
 }
@@ -25,7 +27,17 @@ describe('validateCredentials', () => {
     await auth.validateCredentials('warm@up.vn', 'x'); // the dummy hash is computed once
     const t = Date.now();
     expect(await auth.validateCredentials('nobody@b.vn', 'abc12345')).toBeNull();
-    expect(Date.now() - t).toBeGreaterThan(20); // bcrypt cost 10 takes ~50 ms; a bare return ~0
+    expect(Date.now() - t).toBeGreaterThan(20); // bcrypt cost 12 takes ~200 ms; a bare return ~0
+  });
+
+  it('rehashes a lower-cost hash at the current cost after a successful sign-in', async () => {
+    update.mockClear();
+    const user = { id: 'u1', passwordHash: await bcrypt.hash('abc12345', 4) };
+    await setup(user).validateCredentials('a@b.vn', 'abc12345');
+    await new Promise((r) => setTimeout(r, 1500)); // the rehash runs in the background
+    const { passwordHash } = update.mock.calls[0][0].data;
+    expect(bcrypt.getRounds(passwordHash)).toBe(12);
+    expect(await bcrypt.compare('abc12345', passwordHash)).toBe(true);
   });
 
   it('never lets the dummy password into an account without one (Google-only)', async () => {

@@ -75,7 +75,7 @@ export const vi = {
     network: 'Không kết nối được tới máy chủ StoryVerse. Kiểm tra API đã chạy chưa.',
     email_invalid: 'Email chưa đúng định dạng',
     password_too_short: 'Mật khẩu cần ít nhất 8 ký tự',
-    password_too_long: 'Mật khẩu tối đa 72 ký tự',
+    password_too_long: 'Mật khẩu quá dài: tối đa 72 ký tự không dấu (chữ có dấu tính 2–3 ký tự)',
     password_needs_letter: 'Mật khẩu cần có ít nhất một chữ cái',
     password_needs_digit: 'Mật khẩu cần có ít nhất một chữ số',
     password_required: 'Nhập mật khẩu',

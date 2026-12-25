@@ -1,6 +1,6 @@
 import type { LoginInput, RefreshInput, RegisterInput } from '@storyverse/shared';
 import { Transform } from 'class-transformer';
-import { IsEmail, IsString, Matches, MaxLength, MinLength } from 'class-validator';
+import { IsByteLength, IsEmail, IsString, Matches, MaxLength, MinLength } from 'class-validator';
 
 const trimLower = ({ value }: { value: unknown }) =>
   typeof value === 'string' ? value.trim().toLowerCase() : value;
@@ -13,7 +13,8 @@ export class RegisterDto implements RegisterInput {
 
   @IsString()
   @MinLength(8)
-  @MaxLength(72)
+  // bcrypt reads only the first 72 bytes (UTF-8): more would be ignored silently.
+  @IsByteLength(0, 72, { message: 'password must be at most 72 bytes' })
   @Matches(/[A-Za-z]/, { message: 'password must contain a letter' })
   @Matches(/\d/, { message: 'password must contain a digit' })
   password: string;
