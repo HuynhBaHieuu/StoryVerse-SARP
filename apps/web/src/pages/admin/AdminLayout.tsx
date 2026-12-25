@@ -119,7 +119,7 @@ export default function AdminLayout() {
         </div>
       </aside>
       <div className="min-w-0">
-        <header className="sticky top-0 z-10 flex h-16 items-center justify-between gap-4 border-b border-line bg-[#0c0a17]/80 px-4 backdrop-blur-xl sm:px-8">
+        <header className="sticky top-0 z-10 flex h-16 items-center justify-between gap-4 border-b border-line bg-[#0a0a09]/80 px-4 backdrop-blur-xl sm:px-8">
           <nav aria-label="Đường dẫn" className="min-w-0">
             <ol className="flex items-center gap-1.5 text-sm">
               <li>

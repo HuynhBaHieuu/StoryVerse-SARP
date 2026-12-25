@@ -99,7 +99,7 @@ function ContinueRail({ mode }: { mode: Mode }) {
                           style={{ width: `${Math.round(ratio * 100)}%` }}
                         />
                       </div>
-                      <span className="shrink-0 rounded-full bg-white px-4 py-1.5 text-sm font-semibold text-[#120e20] transition-transform group-hover/card:scale-[1.04]">
+                      <span className="shrink-0 rounded-full bg-white px-4 py-1.5 text-sm font-semibold text-[#111110] transition-transform group-hover/card:scale-[1.04]">
                         {t.card.continue.book}
                       </span>
                     </div>
@@ -264,7 +264,7 @@ function ShelfEntry() {
       <div className="panel relative grid gap-6 overflow-hidden p-6 sm:p-8 tablet:grid-cols-[1fr_auto] tablet:items-center">
         <div
           aria-hidden
-          className="absolute -left-10 -top-24 size-72 rounded-full bg-[#c77be0]/15 blur-3xl"
+          className="absolute -left-10 -top-24 size-72 rounded-full bg-[#f2f2ef]/15 blur-3xl"
         />
         <div className="relative">
           <span className="mb-4 grid size-12 place-items-center rounded-2xl bg-mode-soft text-mode">

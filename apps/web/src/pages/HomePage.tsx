@@ -105,7 +105,7 @@ export default function HomePage() {
     <div className="draper">
       {/* The hero sits straight on the nebula; below it a veil of night keeps the lists readable. */}
       <Hero works={showing.isLoading ? null : (showing.data?.items ?? [])} />
-      <div className="bg-linear-to-b from-transparent via-[#090811]/80 via-[320px] to-[#090811]/86">
+      <div className="bg-linear-to-b from-transparent via-[#060606]/80 via-[320px] to-[#060606]/86">
         <NowShowing works={showing} />
       </div>
     </div>

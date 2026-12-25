@@ -128,7 +128,7 @@ function Header({ onSearch, onMessages }: { onSearch: () => void; onMessages: ()
   return (
     <header
       data-scrolled={scrolled}
-      className="sticky top-0 z-40 border-b border-transparent transition-[background-color,border-color,backdrop-filter] duration-300 before:pointer-events-none before:absolute before:inset-x-0 before:top-0 before:-z-10 before:h-28 before:bg-linear-to-b before:from-[#090811]/85 before:via-[#090811]/45 before:to-transparent before:transition-opacity before:duration-300 data-[scrolled=true]:before:opacity-0 data-[scrolled=true]:border-line data-[scrolled=true]:bg-[#0c0a17]/72 data-[scrolled=true]:backdrop-blur-xl data-[scrolled=true]:backdrop-saturate-150"
+      className="sticky top-0 z-40 border-b border-transparent transition-[background-color,border-color,backdrop-filter] duration-300 before:pointer-events-none before:absolute before:inset-x-0 before:top-0 before:-z-10 before:h-28 before:bg-linear-to-b before:from-[#060606]/85 before:via-[#060606]/45 before:to-transparent before:transition-opacity before:duration-300 data-[scrolled=true]:before:opacity-0 data-[scrolled=true]:border-line data-[scrolled=true]:bg-[#0a0a09]/72 data-[scrolled=true]:backdrop-blur-xl data-[scrolled=true]:backdrop-saturate-150"
     >
       {/* The home page runs wider than the rest; its header lines up with it. */}
       <div

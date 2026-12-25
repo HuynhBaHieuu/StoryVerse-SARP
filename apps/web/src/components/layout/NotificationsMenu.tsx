@@ -132,7 +132,7 @@ export function NotificationsMenu() {
         >
           <Bell className="size-[18px]!" />
           {unread.length > 0 && (
-            <span className="absolute right-1 top-1 grid min-w-[18px] place-items-center rounded-full bg-cinnabar px-1 text-[10px] font-bold leading-[18px] text-[#2a0610] ring-2 ring-[#120e20] animate-[pop_.4s_var(--ease-spring)]">
+            <span className="absolute right-1 top-1 grid min-w-[18px] place-items-center rounded-full bg-cinnabar px-1 text-[10px] font-bold leading-[18px] text-[#2a0610] ring-2 ring-[#111110] animate-[pop_.4s_var(--ease-spring)]">
               {unread.length}
             </span>
           )}

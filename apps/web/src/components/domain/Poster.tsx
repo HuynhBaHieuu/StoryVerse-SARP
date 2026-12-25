@@ -20,7 +20,7 @@ export function Poster({ work, className, showTitle = true, vivid }: PosterProps
   if (work.coverUrl && BOOKISH.includes(work.type))
     // A published cover, set in the same frame as the designed ones so a shelf reads as one set.
     return (
-      <div className={cn(base, '@container bg-[#1d1735]', className)}>
+      <div className={cn(base, '@container bg-[#1c1d1a]', className)}>
         <img
           src={work.coverUrl}
           alt=""
@@ -38,7 +38,7 @@ export function Poster({ work, className, showTitle = true, vivid }: PosterProps
           className="absolute inset-0 size-full object-contain"
         />
         {/* What kind of story it is, in the same corner of every cover. */}
-        <span className="absolute left-[5%] top-[3.5%] rounded-[0.35em] bg-[#0d0a18]/88 px-[0.55em] py-[0.2em] text-[clamp(9px,6cqw,15px)] font-bold uppercase tracking-[0.08em] text-white shadow-[0_0_0_1px_rgb(255_255_255/0.22)]">
+        <span className="absolute left-[5%] top-[3.5%] rounded-[0.35em] bg-[#0b0b0a]/88 px-[0.55em] py-[0.2em] text-[clamp(9px,6cqw,15px)] font-bold uppercase tracking-[0.08em] text-white shadow-[0_0_0_1px_rgb(255_255_255/0.22)]">
           {formatOf(work)}
         </span>
         <CoverFinish vivid={vivid} flat />
@@ -99,11 +99,11 @@ function CoverFinish({ vivid, flat }: { vivid?: boolean; flat?: boolean }) {
       )}
       <span
         className={cn(
-          'pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgb(91_62_184/0.12),rgb(24_16_52/0.3))] transition-opacity duration-300 group-hover/card:opacity-0',
+          'pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgb(0_0_0/0.12),rgb(0_0_0/0.3))] transition-opacity duration-300 group-hover/card:opacity-0',
           vivid && 'opacity-0',
         )}
       />
-      <span className="pointer-events-none absolute inset-0 rounded-[inherit] shadow-[inset_0_0_0_1px_rgb(214_200_255/0.22)]" />
+      <span className="pointer-events-none absolute inset-0 rounded-[inherit] shadow-[inset_0_0_0_1px_rgb(242_242_239/0.22)]" />
     </>
   );
 }

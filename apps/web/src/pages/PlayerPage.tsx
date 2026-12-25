@@ -48,7 +48,7 @@ export default function PlayerPage() {
     );
   if (isError || !work)
     return (
-      <div className="grid min-h-svh place-items-center bg-[#090811]">
+      <div className="grid min-h-svh place-items-center bg-[#060606]">
         <ErrorState error={error} onRetry={() => refetch()} />
       </div>
     );

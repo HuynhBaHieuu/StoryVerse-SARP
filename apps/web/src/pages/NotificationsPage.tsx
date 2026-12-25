@@ -38,8 +38,8 @@ export default function NotificationsPage() {
             className={cn(
               'h-10 rounded-full border px-4 text-sm font-semibold transition-colors',
               tab === k
-                ? 'border-transparent bg-ink text-[#120e20]'
-                : 'border-line-strong bg-[#17122a]/85 text-ink-muted hover:text-ink',
+                ? 'border-transparent bg-ink text-[#111110]'
+                : 'border-line-strong bg-[#171815]/85 text-ink-muted hover:text-ink',
             )}
           >
             {k === 'all' ? t.notif.tabAll : `${t.notif.tabUnread} · ${n.unread.length}`}

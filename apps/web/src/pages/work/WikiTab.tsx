@@ -80,7 +80,7 @@ export function WikiTab({ work }: { work: WorkDetail }) {
                     <span
                       aria-hidden
                       className={cn(
-                        'absolute -left-[27px] top-1.5 size-3 rounded-full ring-4 ring-[#1a1530]',
+                        'absolute -left-[27px] top-1.5 size-3 rounded-full ring-4 ring-[#1a1a18]',
                         locked ? 'bg-cinnabar' : 'bg-jade',
                       )}
                     />

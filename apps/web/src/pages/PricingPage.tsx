@@ -35,12 +35,12 @@ function PlanCard({ plan, onChoose, index }: { plan: Plan; onChoose: () => void;
     <article
       className={cn(
         'panel relative flex animate-[rise_.45s_var(--ease-out)_both] flex-col p-6 transition-[transform,border-color] duration-300 hover:-translate-y-1',
-        plan.highlighted && 'border-lantern/60 shadow-[0_24px_60px_-30px_rgb(139_92_246/0.8)]',
+        plan.highlighted && 'border-lantern/60 shadow-[0_24px_60px_-30px_rgb(242_242_239/0.8)]',
       )}
       style={{ animationDelay: `${index * 70}ms` }}
     >
       {plan.highlighted && (
-        <span className="absolute -top-3 left-6 inline-flex items-center gap-1.5 rounded-full bg-lantern px-3 py-1 text-xs font-semibold text-white">
+        <span className="absolute -top-3 left-6 inline-flex items-center gap-1.5 rounded-full bg-lantern px-3 py-1 text-xs font-semibold text-[#060606]">
           <Crown className="size-3.5" aria-hidden /> {t.premium.popular}
         </span>
       )}
@@ -91,7 +91,7 @@ export default function PricingPage() {
   return (
     <div className="gutter pt-10 tablet:pt-16">
       <header className="stagger mx-auto max-w-2xl text-center">
-        <p className="inline-flex items-center gap-2 rounded-full border border-line-strong bg-[#17122a]/85 px-3.5 py-1.5 text-xs font-semibold text-lantern-soft">
+        <p className="inline-flex items-center gap-2 rounded-full border border-line-strong bg-[#171815]/85 px-3.5 py-1.5 text-xs font-semibold text-lantern-soft">
           <Crown className="size-3.5" aria-hidden /> Premium
         </p>
         <h1 className="t-display mt-4">{t.premium.title}</h1>

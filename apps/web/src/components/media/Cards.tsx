@@ -88,8 +88,8 @@ export function ListButton({
       aria-label={on ? t.card.inList : `${t.card.add}: ${work.title}`}
       title={on ? t.card.inList : t.card.add}
       className={cn(
-        'grid size-9 place-items-center rounded-full border border-white/20 bg-[#0d0a18]/70 text-ink backdrop-blur-md transition-[opacity,transform,background-color] duration-200 hover:bg-violet active:scale-90',
-        on && 'border-transparent bg-violet/90',
+        'grid size-9 place-items-center rounded-full border border-white/20 bg-[#0b0b0a]/70 text-ink backdrop-blur-md transition-[opacity,transform,background-color] duration-200 hover:bg-violet active:scale-90',
+        on && 'border-transparent bg-violet text-[#060606]',
         className,
       )}
     >
@@ -124,11 +124,11 @@ export function PosterCard({
             work={work}
             className="w-full transition-transform duration-500 ease-(--ease-out) group-hover/card:scale-[1.05]"
           />
-          <div className="pointer-events-none absolute inset-0 bg-linear-to-t from-[#090811]/85 via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover/card:opacity-100" />
+          <div className="pointer-events-none absolute inset-0 bg-linear-to-t from-[#060606]/85 via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover/card:opacity-100" />
           {rank !== undefined && (
             <span
               aria-label={t.home.rank(rank)}
-              className="absolute left-0 top-0 grid h-8 min-w-8 place-items-center rounded-br-xl bg-[#0d0a18]/80 px-2 font-display text-sm font-bold text-lantern-soft backdrop-blur-md"
+              className="absolute left-0 top-0 grid h-8 min-w-8 place-items-center rounded-br-xl bg-[#0b0b0a]/80 px-2 font-display text-sm font-bold text-lantern-soft backdrop-blur-md"
             >
               {rank}
             </span>
@@ -202,14 +202,14 @@ export function WideCard({
           work={work}
           className="transition-transform duration-500 ease-(--ease-out) group-hover/card:scale-[1.05]"
         />
-        <div className="absolute inset-0 bg-linear-to-t from-[#090811]/90 via-[#090811]/15 to-transparent" />
+        <div className="absolute inset-0 bg-linear-to-t from-[#060606]/90 via-[#060606]/15 to-transparent" />
         <div className="absolute inset-x-0 bottom-0 p-3.5">
           {kicker && <p className="text-xs font-medium text-lantern-soft">{kicker}</p>}
           <h3 className="t-card line-clamp-1">{work.title}</h3>
           {caption && <p className="mt-0.5 line-clamp-1 text-xs text-ink-muted">{caption}</p>}
         </div>
         {action && (
-          <span className="absolute right-3 top-3 rounded-full bg-white/90 px-3 py-1 text-xs font-semibold text-[#120e20] opacity-0 transition-[opacity,transform] duration-200 group-hover/card:opacity-100 [@media(hover:none)]:opacity-100">
+          <span className="absolute right-3 top-3 rounded-full bg-white/90 px-3 py-1 text-xs font-semibold text-[#111110] opacity-0 transition-[opacity,transform] duration-200 group-hover/card:opacity-100 [@media(hover:none)]:opacity-100">
             {action}
           </span>
         )}

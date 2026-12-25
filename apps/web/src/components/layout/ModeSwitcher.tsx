@@ -41,7 +41,7 @@ export function ModeSwitcher({ className }: { className?: string }) {
           data-testid="mode-switcher"
           aria-label={`${t.mode.switchTo}. ${t.mode.current}: ${t.mode.name[mode]}`}
           className={cn(
-            'group/mode inline-flex h-10 items-center gap-2 rounded-full border border-white/25 bg-[#17122a]/80 pl-3 backdrop-blur-md pr-2.5 text-sm font-semibold text-ink transition-[background-color,border-color,box-shadow] duration-200 hover:border-mode/60 hover:bg-[#221a3d]/90 data-[state=open]:border-mode/70 data-[state=open]:bg-[#221a3d]/90 max-[420px]:px-2.5',
+            'group/mode inline-flex h-10 items-center gap-2 rounded-full border border-white/25 bg-[#171815]/80 pl-3 backdrop-blur-md pr-2.5 text-sm font-semibold text-ink transition-[background-color,border-color,box-shadow] duration-200 hover:border-mode/60 hover:bg-[#22231f]/90 data-[state=open]:border-mode/70 data-[state=open]:bg-[#22231f]/90 max-[420px]:px-2.5',
             className,
           )}
         >

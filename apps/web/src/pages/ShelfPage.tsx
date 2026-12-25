@@ -292,11 +292,11 @@ function ImportDialog({
                         loading="lazy"
                         className="size-full object-cover"
                       />
-                      <span className="absolute left-1.5 top-1.5 rounded-md bg-[#0d0a18]/80 px-1.5 py-0.5 text-[11px] font-semibold tabular-nums">
+                      <span className="absolute left-1.5 top-1.5 rounded-md bg-[#0b0b0a]/80 px-1.5 py-0.5 text-[11px] font-semibold tabular-nums">
                         {i + 1}
                       </span>
                       {cover === p.key && (
-                        <span className="absolute inset-x-0 bottom-0 bg-gold py-0.5 text-center text-[11px] font-semibold text-[#1a1033]">
+                        <span className="absolute inset-x-0 bottom-0 bg-gold py-0.5 text-center text-[11px] font-semibold text-[#1a1a18]">
                           {s.importer.cover}
                         </span>
                       )}
@@ -372,14 +372,14 @@ function BookCard({ book, onRemove }: { book: ShelfBook; onRemove: () => void })
   return (
     <li className="group/b relative animate-[rise_.4s_var(--ease-out)_both]">
       <Link to={`/doc-anh/${book.id}`} className="block rounded-lg outline-offset-4">
-        <div className="relative aspect-[2/3] overflow-hidden rounded-lg bg-surface shadow-[0_18px_30px_-14px_rgb(0_0_0/0.95),0_0_0_1px_rgb(214_200_255/0.14)] transition-transform duration-300 ease-(--ease-out) group-hover/b:-translate-y-1.5">
+        <div className="relative aspect-[2/3] overflow-hidden rounded-lg bg-surface shadow-[0_18px_30px_-14px_rgb(0_0_0/0.95),0_0_0_1px_rgb(242_242_239/0.14)] transition-transform duration-300 ease-(--ease-out) group-hover/b:-translate-y-1.5">
           {cover && <img src={cover} alt="" className="size-full object-cover" />}
           <span
             aria-hidden
             className="absolute inset-y-0 left-0 w-2 bg-linear-to-r from-black/45 to-transparent"
           />
-          <span className="absolute inset-0 grid place-items-center bg-[#090811]/55 opacity-0 transition-opacity duration-200 group-hover/b:opacity-100 group-focus-within/b:opacity-100">
-            <span className="inline-flex items-center gap-2 rounded-full bg-ink px-4 py-2 text-sm font-semibold text-[#120e20]">
+          <span className="absolute inset-0 grid place-items-center bg-[#060606]/55 opacity-0 transition-opacity duration-200 group-hover/b:opacity-100 group-focus-within/b:opacity-100">
+            <span className="inline-flex items-center gap-2 rounded-full bg-ink px-4 py-2 text-sm font-semibold text-[#111110]">
               <BookOpen className="size-4" aria-hidden /> {book.page ? s.continue : s.read}
             </span>
           </span>
@@ -399,7 +399,7 @@ function BookCard({ book, onRemove }: { book: ShelfBook; onRemove: () => void })
           <button
             type="button"
             aria-label={`${book.title}: ${t.work.actions.more}`}
-            className="absolute right-1.5 top-1.5 grid size-8 place-items-center rounded-full bg-[#0d0a18]/80 text-ink opacity-0 backdrop-blur-md transition-opacity focus-visible:opacity-100 group-hover/b:opacity-100 data-[state=open]:opacity-100 max-tablet:opacity-100"
+            className="absolute right-1.5 top-1.5 grid size-8 place-items-center rounded-full bg-[#0b0b0a]/80 text-ink opacity-0 backdrop-blur-md transition-opacity focus-visible:opacity-100 group-hover/b:opacity-100 data-[state=open]:opacity-100 max-tablet:opacity-100"
           >
             <MoreVertical className="size-4" />
           </button>

@@ -179,7 +179,7 @@ export default function SettingsPage() {
                       onClick={() => setMode(m)}
                       className={cn(
                         'h-8 rounded-full px-3.5 text-sm font-medium transition-colors',
-                        mode === m ? 'bg-ink text-[#120e20]' : 'text-ink-muted hover:text-ink',
+                        mode === m ? 'bg-ink text-[#111110]' : 'text-ink-muted hover:text-ink',
                       )}
                     >
                       {t.mode.short[m]}

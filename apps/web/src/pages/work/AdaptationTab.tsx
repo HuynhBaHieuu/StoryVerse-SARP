@@ -10,9 +10,9 @@ import { useAdaptationMap } from '@/lib/queries';
 import { cn } from '@/lib/utils';
 
 const TRACK_COLORS: Record<string, string> = {
-  LIGHT_NOVEL: 'bg-[#c9b3ff] text-[#1a1033]',
-  MANGA: 'bg-[#e39be6] text-[#2a0f2e]',
-  ANIME: 'bg-[#8fb0ff] text-[#0c1533]',
+  LIGHT_NOVEL: 'bg-[#f2f2ef] text-[#1a1a18]',
+  MANGA: 'bg-[#f2f2ef] text-[#2a0f2e]',
+  ANIME: 'bg-[#f2f2ef] text-[#0c1533]',
   MOVIE: 'bg-[#f1c26b] text-[#2b1c04]',
 };
 
@@ -67,7 +67,7 @@ function MapView({ map }: { map: AdaptationMap }) {
           {cont && (
             <div
               aria-hidden
-              className="pointer-events-none absolute bottom-3 top-3 z-10 w-0.5 rounded-full bg-lantern-soft shadow-[0_0_14px_rgb(214_200_255/0.8)]"
+              className="pointer-events-none absolute bottom-3 top-3 z-10 w-0.5 rounded-full bg-lantern-soft shadow-[0_0_14px_rgb(242_242_239/0.8)]"
               style={{
                 left: `calc(36px + var(--label) + (100% - 56px - var(--label)) * ${cont.sourceOrderIndex / n})`,
               }}

@@ -41,11 +41,11 @@ function LibraryCard({ item, mode }: { item: LibraryItem; mode: Mode }) {
           work={work}
           className="w-full transition-transform duration-500 ease-(--ease-out) group-hover/card:scale-[1.05]"
         />
-        <div className="absolute inset-0 bg-linear-to-t from-[#090811]/95 via-[#090811]/10 to-transparent" />
+        <div className="absolute inset-0 bg-linear-to-t from-[#060606]/95 via-[#060606]/10 to-transparent" />
         <span
           className={cn(
             'absolute left-2 top-2 rounded-full px-2.5 py-1 text-[11px] font-semibold backdrop-blur-md',
-            done ? 'bg-jade/25 text-jade' : 'bg-[#0d0a18]/70 text-ink',
+            done ? 'bg-jade/25 text-jade' : 'bg-[#0b0b0a]/70 text-ink',
           )}
         >
           {t.library.status[mode][progress.status]}
@@ -155,8 +155,8 @@ export default function LibraryPage() {
                 className={cn(
                   'inline-flex h-10 shrink-0 items-center gap-2 rounded-full border px-4 text-sm font-semibold transition-colors duration-200',
                   on
-                    ? 'border-transparent bg-ink text-[#120e20]'
-                    : 'border-line-strong bg-[#17122a]/85 text-ink-muted backdrop-blur-md hover:border-lantern/50 hover:text-ink',
+                    ? 'border-transparent bg-ink text-[#111110]'
+                    : 'border-line-strong bg-[#171815]/85 text-ink-muted backdrop-blur-md hover:border-lantern/50 hover:text-ink',
                 )}
               >
                 {Icon && <Icon className="size-4" aria-hidden />}
@@ -165,7 +165,7 @@ export default function LibraryPage() {
                   <span
                     className={cn(
                       'text-xs tabular-nums',
-                      on ? 'text-[#120e20]/60' : 'text-ink-faint',
+                      on ? 'text-[#111110]/60' : 'text-ink-faint',
                     )}
                   >
                     {count(key)}

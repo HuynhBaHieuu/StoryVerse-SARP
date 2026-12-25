@@ -39,7 +39,7 @@ function CoverHero({ works }: { works: WorkSummary[] }) {
   const pill =
     'inline-flex h-12 items-center gap-2 rounded-full px-6 text-[15px] font-semibold transition-[background-color,transform] duration-200 active:scale-[0.97]';
   const nav =
-    'grid size-10 place-items-center rounded-full border border-white/30 bg-[#0d0a18]/55 text-ink backdrop-blur-md hover:bg-white/[0.16]';
+    'grid size-10 place-items-center rounded-full border border-white/30 bg-[#0b0b0a]/55 text-ink backdrop-blur-md hover:bg-white/[0.16]';
 
   return (
     <section
@@ -55,7 +55,7 @@ function CoverHero({ works }: { works: WorkSummary[] }) {
         if (e.key === 'ArrowLeft') go(index - 1);
       }}
     >
-      <div className="relative flex min-h-[520px] flex-col overflow-hidden rounded-[20px] bg-[#120e20] shadow-[0_30px_80px_-30px_rgb(0_0_0/0.9),0_0_0_1px_rgb(214_200_255/0.12)] tablet:h-[min(80svh,860px)]">
+      <div className="relative flex min-h-[520px] flex-col overflow-hidden rounded-[20px] bg-[#111110] shadow-[0_30px_80px_-30px_rgb(0_0_0/0.9),0_0_0_1px_rgb(242_242_239/0.12)] tablet:h-[min(80svh,860px)]">
         <div aria-hidden className="absolute inset-0">
           {works.map((w, i) => (
             <div
@@ -75,7 +75,7 @@ function CoverHero({ works }: { works: WorkSummary[] }) {
             </div>
           ))}
           <div className="absolute inset-0 bg-mode opacity-[0.14] mix-blend-screen" />
-          <div className="absolute inset-0 bg-[linear-gradient(to_right,rgb(18_14_32/0.94),rgb(18_14_32/0.62)_50%,rgb(18_14_32/0.25)),linear-gradient(to_top,rgb(18_14_32/0.85),transparent_45%)]" />
+          <div className="absolute inset-0 bg-[linear-gradient(to_right,rgb(17_17_16/0.94),rgb(17_17_16/0.62)_50%,rgb(17_17_16/0.25)),linear-gradient(to_top,rgb(17_17_16/0.85),transparent_45%)]" />
         </div>
 
         <div className="relative flex flex-1 flex-col-reverse items-center gap-8 p-5 tablet:flex-row tablet:items-stretch tablet:gap-12 tablet:p-10 desktop:p-14">
@@ -110,7 +110,7 @@ function CoverHero({ works }: { works: WorkSummary[] }) {
               <div className="mt-6 flex flex-wrap items-center gap-3">
                 <Link
                   to={workHref(work)}
-                  className={cn(pill, 'bg-white text-[#120e20] hover:bg-white/85')}
+                  className={cn(pill, 'bg-white text-[#111110] hover:bg-white/85')}
                 >
                   <Info className="size-5" aria-hidden /> {t.card.detail}
                 </Link>
@@ -212,7 +212,7 @@ function CoverHero({ works }: { works: WorkSummary[] }) {
                     work={w}
                     vivid={d === 0}
                     className={cn(
-                      'size-full rounded-lg bg-[#1d1735] shadow-[0_40px_70px_-24px_rgb(0_0_0/0.95),-18px_0_40px_-18px_rgb(0_0_0/0.8)] ring-1 ring-white/15',
+                      'size-full rounded-lg bg-[#1c1d1a] shadow-[0_40px_70px_-24px_rgb(0_0_0/0.95),-18px_0_40px_-18px_rgb(0_0_0/0.8)] ring-1 ring-white/15',
                       d === 0 &&
                         'ring-2 ring-mode/70 shadow-[0_40px_80px_-24px_rgb(0_0_0/0.95),0_0_60px_-10px_var(--mode)]',
                     )}
@@ -295,7 +295,7 @@ function FeaturePanel({ works }: { works: WorkSummary[] }) {
           clearTimeout(rest.current);
           setPlay((p) => (p === 'hover' ? null : p));
         }}
-        className="relative flex h-[min(86svh,1000px)] min-h-[480px] flex-col justify-end overflow-hidden rounded-[20px] bg-[#090811] shadow-[0_30px_80px_-30px_rgb(0_0_0/0.9),0_0_0_1px_rgb(214_200_255/0.12)]"
+        className="relative flex h-[min(86svh,1000px)] min-h-[480px] flex-col justify-end overflow-hidden rounded-[20px] bg-[#060606] shadow-[0_30px_80px_-30px_rgb(0_0_0/0.9),0_0_0_1px_rgb(242_242_239/0.12)]"
       >
         <div aria-hidden className="absolute inset-0">
           {works.map((w, i) => (
@@ -322,7 +322,7 @@ function FeaturePanel({ works }: { works: WorkSummary[] }) {
         )}
         <div
           aria-hidden
-          className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,rgb(9_8_17/0.88),rgb(9_8_17/0.4)_45%,transparent_72%),linear-gradient(to_top,rgb(9_8_17/0.92),transparent_52%)]"
+          className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,rgb(6_6_6/0.88),rgb(6_6_6/0.4)_45%,transparent_72%),linear-gradient(to_top,rgb(6_6_6/0.92),transparent_52%)]"
         />
 
         {trailer && play && (
@@ -338,7 +338,7 @@ function FeaturePanel({ works }: { works: WorkSummary[] }) {
 
         <div className="relative flex flex-col gap-6 p-5 tablet:p-10 desktop:flex-row desktop:items-end desktop:justify-between">
           <div key={work.id} className="stagger min-w-0 max-w-[680px]" aria-live="polite">
-            <h2 className="t-display line-clamp-3 [text-shadow:0_2px_30px_rgb(9_8_17/0.7)]">
+            <h2 className="t-display line-clamp-3 [text-shadow:0_2px_30px_rgb(6_6_6/0.7)]">
               <Link to={workHref(work)} className="rounded-lg outline-offset-8">
                 {work.title}
               </Link>
@@ -364,7 +364,7 @@ function FeaturePanel({ works }: { works: WorkSummary[] }) {
                 <button
                   type="button"
                   onClick={() => setPlay((p) => (p === 'pinned' ? null : 'pinned'))}
-                  className={cn(pill, 'bg-white text-[#120e20] hover:bg-white/85')}
+                  className={cn(pill, 'bg-white text-[#111110] hover:bg-white/85')}
                 >
                   {play === 'pinned' ? (
                     <Square className="size-4 fill-current" aria-hidden />
@@ -376,7 +376,7 @@ function FeaturePanel({ works }: { works: WorkSummary[] }) {
               ) : (
                 <Link
                   to={workHref(work)}
-                  className={cn(pill, 'bg-white text-[#120e20] hover:bg-white/85')}
+                  className={cn(pill, 'bg-white text-[#111110] hover:bg-white/85')}
                 >
                   <Info className="size-5" aria-hidden /> {t.card.detail}
                 </Link>
@@ -398,7 +398,7 @@ function FeaturePanel({ works }: { works: WorkSummary[] }) {
                 onClick={() => list.add(work)}
                 aria-label={inList ? t.card.inList : `${t.card.add}: ${work.title}`}
                 title={inList ? t.card.inList : t.card.add}
-                className="grid size-12 place-items-center rounded-full border border-white/40 bg-[#0d0a18]/50 text-ink backdrop-blur-md transition-[background-color,transform] duration-200 hover:bg-white/[0.16] active:scale-90"
+                className="grid size-12 place-items-center rounded-full border border-white/40 bg-[#0b0b0a]/50 text-ink backdrop-blur-md transition-[background-color,transform] duration-200 hover:bg-white/[0.16] active:scale-90"
               >
                 {inList ? <Check className="size-5" /> : <Plus className="size-5" />}
               </button>
@@ -435,7 +435,7 @@ function FeaturePanel({ works }: { works: WorkSummary[] }) {
                 type="button"
                 onClick={() => go(index - 1)}
                 aria-label={t.home.hero.prev}
-                className="grid size-10 place-items-center rounded-full border border-white/30 bg-[#0d0a18]/55 text-ink backdrop-blur-md hover:bg-white/[0.16]"
+                className="grid size-10 place-items-center rounded-full border border-white/30 bg-[#0b0b0a]/55 text-ink backdrop-blur-md hover:bg-white/[0.16]"
               >
                 <ChevronLeft className="size-5" />
               </button>
@@ -443,7 +443,7 @@ function FeaturePanel({ works }: { works: WorkSummary[] }) {
                 type="button"
                 onClick={() => go(index + 1)}
                 aria-label={t.home.hero.next}
-                className="grid size-10 place-items-center rounded-full border border-white/30 bg-[#0d0a18]/55 text-ink backdrop-blur-md hover:bg-white/[0.16]"
+                className="grid size-10 place-items-center rounded-full border border-white/30 bg-[#0b0b0a]/55 text-ink backdrop-blur-md hover:bg-white/[0.16]"
               >
                 <ChevronRight className="size-5" />
               </button>

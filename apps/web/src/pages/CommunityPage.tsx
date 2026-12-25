@@ -113,8 +113,8 @@ export default function CommunityPage() {
     cn(
       'h-9 shrink-0 rounded-full border px-3.5 text-sm font-medium transition-colors duration-200',
       on
-        ? 'border-transparent bg-ink text-[#120e20]'
-        : 'border-line-strong bg-[#17122a]/85 text-ink-muted hover:border-lantern/50 hover:text-ink',
+        ? 'border-transparent bg-ink text-[#111110]'
+        : 'border-line-strong bg-[#171815]/85 text-ink-muted hover:border-lantern/50 hover:text-ink',
     );
 
   return (

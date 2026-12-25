@@ -55,7 +55,7 @@ function Seg<T extends string>({
             onClick={() => onChange(k)}
             className={cn(
               'h-9 flex-1 rounded-lg px-2 text-[13px] font-medium transition-colors',
-              value === k ? 'bg-ink text-[#120e20]' : 'text-ink-muted hover:text-ink',
+              value === k ? 'bg-ink text-[#111110]' : 'text-ink-muted hover:text-ink',
             )}
           >
             {name}
@@ -190,7 +190,7 @@ export default function ImageReaderPage() {
     );
   if (!data)
     return (
-      <div className="grid min-h-svh place-items-center bg-[#090811]">
+      <div className="grid min-h-svh place-items-center bg-[#060606]">
         <EmptyState
           icon={FileQuestion}
           title={r.notFound}
@@ -214,7 +214,7 @@ export default function ImageReaderPage() {
     prefs.fit === 'height' ? 'h-full w-auto max-w-none' : 'h-auto w-full',
   );
   const bar =
-    'absolute inset-x-0 z-20 flex items-center gap-2 bg-[#0b0914]/92 px-3 text-ink backdrop-blur-md transition-[opacity,transform] duration-300 sm:px-5';
+    'absolute inset-x-0 z-20 flex items-center gap-2 bg-[#0a0a09]/92 px-3 text-ink backdrop-blur-md transition-[opacity,transform] duration-300 sm:px-5';
   const icon = 'size-10 shrink-0 rounded-full';
 
   return (
@@ -384,7 +384,7 @@ export default function ImageReaderPage() {
               disabled={page + d < 0 || page + d > total - 1 + (step - 1)}
               onClick={() => go(page + d)}
               className={cn(
-                'absolute top-1/2 z-10 grid size-11 -translate-y-1/2 place-items-center rounded-full bg-[#0b0914]/80 text-ink backdrop-blur-md transition-opacity duration-300 hover:bg-[#1a1530] disabled:opacity-0 max-tablet:hidden',
+                'absolute top-1/2 z-10 grid size-11 -translate-y-1/2 place-items-center rounded-full bg-[#0a0a09]/80 text-ink backdrop-blur-md transition-opacity duration-300 hover:bg-[#1a1a18] disabled:opacity-0 max-tablet:hidden',
                 side === 'left' ? 'left-4' : 'right-4',
                 !chrome && 'opacity-0',
               )}
@@ -470,7 +470,7 @@ export default function ImageReaderPage() {
                         loading="lazy"
                         className="aspect-[2/3] w-full object-cover"
                       />
-                      <span className="absolute inset-x-0 bottom-0 bg-[#0b0914]/85 py-0.5 text-center text-[11px] font-medium tabular-nums">
+                      <span className="absolute inset-x-0 bottom-0 bg-[#0a0a09]/85 py-0.5 text-center text-[11px] font-medium tabular-nums">
                         {i + 1}
                         {marks.includes(i) && (
                           <Bookmark

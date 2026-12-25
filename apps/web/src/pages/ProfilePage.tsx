@@ -74,11 +74,11 @@ function AvatarUpload({ user }: { user: UserDto }) {
         name={user.displayName}
         src={user.avatarUrl}
         className={cn(
-          'size-24 text-3xl ring-4 ring-[#120e20] transition-opacity tablet:size-32 tablet:text-4xl',
+          'size-24 text-3xl ring-4 ring-[#111110] transition-opacity tablet:size-32 tablet:text-4xl',
           busy ? 'animate-pulse opacity-60' : 'group-hover:opacity-80',
         )}
       />
-      <span className="absolute bottom-0 right-0 grid size-9 place-items-center rounded-full bg-lantern text-white ring-4 ring-[#120e20]">
+      <span className="absolute bottom-0 right-0 grid size-9 place-items-center rounded-full bg-lantern text-[#060606] ring-4 ring-[#111110]">
         <Camera className="size-4" aria-hidden />
       </span>
     </label>
@@ -346,8 +346,8 @@ export default function ProfilePage() {
             className={cn(
               'h-10 shrink-0 rounded-full border px-4 text-sm font-semibold transition-colors',
               tab === k
-                ? 'border-transparent bg-ink text-[#120e20]'
-                : 'border-line-strong bg-[#17122a]/85 text-ink-muted hover:text-ink',
+                ? 'border-transparent bg-ink text-[#111110]'
+                : 'border-line-strong bg-[#171815]/85 text-ink-muted hover:text-ink',
             )}
           >
             {label(k)}

@@ -107,7 +107,7 @@ export function PreviewProvider({ children }: { children: ReactNode }) {
                 type="button"
                 aria-label={vi.common.close}
                 onClick={close}
-                className="fixed inset-0 z-[60] cursor-default bg-[#090811]/70 backdrop-blur-[2px]"
+                className="fixed inset-0 z-[60] cursor-default bg-[#060606]/70 backdrop-blur-[2px]"
               />
             )}
             <PreviewPanel
@@ -152,12 +152,12 @@ function PreviewPanel({
       onMouseEnter={onEnter}
       onMouseLeave={onLeave}
       style={{ left: box.left, top: box.top, width: box.width }}
-      className="absolute z-[61] origin-center animate-[preview-in_.24s_var(--ease-out)_both] overflow-hidden rounded-xl bg-[#17132a] shadow-[0_28px_70px_-12px_rgb(0_0_0/0.9),0_0_0_1px_rgb(214_200_255/0.16)]"
+      className="absolute z-[61] origin-center animate-[preview-in_.24s_var(--ease-out)_both] overflow-hidden rounded-xl bg-[#171815] shadow-[0_28px_70px_-12px_rgb(0_0_0/0.9),0_0_0_1px_rgb(242_242_239/0.16)]"
     >
       <div className="relative aspect-video overflow-hidden bg-black">
         <WorkBackdrop work={work} />
         {trailer && playing && <TrailerFrame id={trailer} title={work.title} muted={muted} />}
-        <div className="pointer-events-none absolute inset-0 bg-linear-to-t from-[#17132a] via-transparent to-transparent" />
+        <div className="pointer-events-none absolute inset-0 bg-linear-to-t from-[#171815] via-transparent to-transparent" />
         <h3 className="t-section absolute bottom-3 left-4 right-16 line-clamp-2 [text-shadow:0_2px_14px_rgb(0_0_0/0.85)]">
           {work.title}
         </h3>
@@ -172,13 +172,13 @@ function PreviewPanel({
           <button
             type="button"
             onClick={() => setPlaying(true)}
-            className="absolute bottom-3 right-3 inline-flex h-9 items-center gap-1.5 rounded-full bg-white px-3.5 text-xs font-semibold text-[#120e20]"
+            className="absolute bottom-3 right-3 inline-flex h-9 items-center gap-1.5 rounded-full bg-white px-3.5 text-xs font-semibold text-[#111110]"
           >
             <Play className="size-3.5 fill-current" aria-hidden /> {t.card.trailer}
           </button>
         )}
         {!trailer && (
-          <span className="absolute right-3 top-3 rounded-full bg-[#0d0a18]/75 px-2.5 py-1 text-[11px] font-medium text-ink-muted backdrop-blur-md">
+          <span className="absolute right-3 top-3 rounded-full bg-[#0b0b0a]/75 px-2.5 py-1 text-[11px] font-medium text-ink-muted backdrop-blur-md">
             {t.card.noTrailer}
           </span>
         )}
@@ -190,7 +190,7 @@ function PreviewPanel({
             onClick={onClose}
             aria-label={`${t.card.detail}: ${work.title}`}
             title={t.card.detail}
-            className={cn(round, 'border-transparent bg-white text-[#120e20] hover:bg-white/85')}
+            className={cn(round, 'border-transparent bg-white text-[#111110] hover:bg-white/85')}
           >
             <Info className="size-[18px]" aria-hidden />
           </Link>
@@ -310,17 +310,17 @@ export function LandscapeCard({
           work={work}
           className="transition-transform duration-500 ease-(--ease-out) group-hover/card:scale-[1.04]"
         />
-        <div className="absolute inset-0 bg-linear-to-t from-[#090811]/92 via-[#090811]/10 to-transparent" />
+        <div className="absolute inset-0 bg-linear-to-t from-[#060606]/92 via-[#060606]/10 to-transparent" />
         {rank !== undefined && (
           <span
             aria-label={t.home.rank(rank)}
-            className="absolute left-0 top-0 grid h-8 min-w-8 place-items-center rounded-br-lg bg-[#0d0a18]/85 px-2 font-display text-sm font-bold text-lantern-soft"
+            className="absolute left-0 top-0 grid h-8 min-w-8 place-items-center rounded-br-lg bg-[#0b0b0a]/85 px-2 font-display text-sm font-bold text-lantern-soft"
           >
             {rank}
           </span>
         )}
         {hasTrailer && (
-          <span className="absolute right-2 top-2 inline-flex items-center gap-1 rounded-full bg-[#0d0a18]/80 px-2 py-0.5 text-[11px] font-semibold text-ink">
+          <span className="absolute right-2 top-2 inline-flex items-center gap-1 rounded-full bg-[#0b0b0a]/80 px-2 py-0.5 text-[11px] font-semibold text-ink">
             <Play className="size-3 fill-current" aria-hidden /> Trailer
           </span>
         )}

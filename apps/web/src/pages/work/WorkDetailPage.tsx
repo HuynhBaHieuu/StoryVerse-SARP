@@ -212,7 +212,7 @@ function ReportDialog({
                 name="reason"
                 checked={reason === i}
                 onChange={() => setReason(i)}
-                className="accent-[#8b5cf6]"
+                className="accent-[#f2f2ef]"
               />
               {r}
             </label>
@@ -289,7 +289,7 @@ function Hero({
         aria-hidden
         className="absolute inset-0 [mask-image:linear-gradient(to_bottom,#000_62%,transparent_99%)]"
       >
-        <div className="absolute inset-0 bg-[#090811]" />
+        <div className="absolute inset-0 bg-[#060606]" />
         <div className="absolute inset-0 mask-hero opacity-90">
           {work.backdropUrl || !work.coverUrl ? (
             <WorkBackdrop work={work} className="animate-[kenburns_14s_ease-out_both]" />
@@ -302,13 +302,13 @@ function Hero({
             />
           )}
         </div>
-        <div className="absolute inset-0 bg-linear-to-r from-[#090811]/90 via-[#090811]/55 to-[#090811]/10" />
+        <div className="absolute inset-0 bg-linear-to-r from-[#060606]/90 via-[#060606]/55 to-[#060606]/10" />
       </div>
       <div className="gutter relative grid gap-8 pb-10 pt-10 tablet:grid-cols-[auto_1fr] tablet:items-end tablet:gap-10 tablet:pt-[min(18svh,170px)]">
         <div className="hidden w-[200px] shrink-0 animate-[hero-in_.7s_var(--ease-out)_both] tablet:block desktop:w-[240px]">
           <Poster
             work={work}
-            className="w-full rounded-2xl shadow-[0_30px_70px_-24px_rgb(0_0_0/0.95),0_0_0_1px_rgb(214_200_255/0.16)]"
+            className="w-full rounded-2xl shadow-[0_30px_70px_-24px_rgb(0_0_0/0.95),0_0_0_1px_rgb(242_242_239/0.16)]"
           />
         </div>
         <div className="stagger min-w-0">
@@ -324,7 +324,7 @@ function Hero({
               </>
             )}
           </p>
-          <h1 className="t-display mt-3 [text-shadow:0_2px_30px_rgb(9_8_17/0.6)]">{work.title}</h1>
+          <h1 className="t-display mt-3 [text-shadow:0_2px_30px_rgb(6_6_6/0.6)]">{work.title}</h1>
           {work.originalTitle && (
             <p className="mt-1.5 text-ink-muted">
               {t.work.original}: {work.originalTitle}
@@ -457,7 +457,7 @@ function TabBar({ tab, onTab, mode }: { tab: TabKey; onTab: (k: TabKey) => void;
     list.current?.querySelector<HTMLElement>(`[data-tab="${next}"]`)?.focus();
   };
   return (
-    <div className="sticky top-16 z-30 border-b border-line bg-[#0c0a17]/75 backdrop-blur-xl">
+    <div className="sticky top-16 z-30 border-b border-line bg-[#0a0a09]/75 backdrop-blur-xl">
       <div
         ref={list}
         role="tablist"
@@ -672,7 +672,7 @@ function Units({ work, mode }: { work: WorkDetail; mode: Mode }) {
                     done
                       ? 'bg-mode/25 text-ink'
                       : here
-                        ? 'bg-lantern-soft text-[#1a1033]'
+                        ? 'bg-lantern-soft text-[#1a1a18]'
                         : 'bg-white/[0.07] text-ink-muted',
                   )}
                 >

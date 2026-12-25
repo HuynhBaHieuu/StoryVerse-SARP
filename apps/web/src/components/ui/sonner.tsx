@@ -9,9 +9,9 @@ export function Toaster() {
       offset={{ bottom: 76 }}
       style={
         {
-          '--normal-bg': '#1d1735',
-          '--normal-border': 'rgb(214 200 255 / 0.2)',
-          '--normal-text': '#f4f1ff',
+          '--normal-bg': '#1c1d1a',
+          '--normal-border': 'rgb(242 242 239 / 0.2)',
+          '--normal-text': '#f2f2ef',
         } as React.CSSProperties
       }
       toastOptions={{

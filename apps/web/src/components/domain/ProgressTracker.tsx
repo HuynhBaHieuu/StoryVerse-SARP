@@ -108,7 +108,7 @@ export function ProgressTracker({ work }: { work: WorkDetail }) {
             className={cn(
               'min-w-0 flex-1 origin-bottom rounded-full transition-colors enabled:cursor-pointer enabled:hover:opacity-80',
               u.orderIndex < current && 'bg-mode',
-              u.orderIndex === current && 'bg-lantern-soft shadow-[0_0_12px_rgb(214_200_255/0.7)]',
+              u.orderIndex === current && 'bg-lantern-soft shadow-[0_0_12px_rgb(242_242_239/0.7)]',
               u.orderIndex > current && 'bg-white/[0.12]',
             )}
           />

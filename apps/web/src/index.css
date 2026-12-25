@@ -23,29 +23,29 @@
  */
 :root,
 .dark {
-  --bg: #090811;
-  --midnight: #100d1b;
-  --surface: #171229;
-  --surface-2: rgb(214 200 255 / 0.075);
-  --surface-3: rgb(214 200 255 / 0.13);
-  --line: rgb(214 200 255 / 0.12);
-  --line-strong: rgb(214 200 255 / 0.24);
-  --field: rgb(214 200 255 / 0.22);
-  --ink: #f5f0ff;
-  --ink-muted: #bdb4cd;
-  --ink-faint: #8c829f;
-  --violet: #8b5cf6;
-  --violet-deep: #6d42d8;
-  --lantern: #b8a0f5;
-  --lantern-soft: #d6c8ff;
-  --on-lantern: #100d1b;
+  --bg: #060606;
+  --midnight: #0c0c0b;
+  --surface: #171815;
+  --surface-2: rgb(242 242 239 / 0.075);
+  --surface-3: rgb(242 242 239 / 0.13);
+  --line: rgb(242 242 239 / 0.12);
+  --line-strong: rgb(242 242 239 / 0.24);
+  --field: rgb(242 242 239 / 0.22);
+  --ink: #f2f2ef;
+  --ink-muted: #b4b4af;
+  --ink-faint: #7d7d78;
+  --violet: #f2f2ef;
+  --violet-deep: #dcdcd6;
+  --lantern: #f2f2ef;
+  --lantern-soft: #ffffff;
+  --on-lantern: #0c0c0b;
   --gold: #f1c26b;
   --amber: #f0b05c;
   --jade: #62cfa0;
   --cinnabar: #f07f93;
-  /* The mode's own light: cosmic blue for films, orchid for stories. Set on <html data-mode>. */
-  --mode: #7c8cf0;
-  --mode-soft: rgb(96 122 230 / 0.16);
+  /* The chrome is monochrome, as in the original design: colour comes from the artwork. */
+  --mode: #f2f2ef;
+  --mode-soft: rgb(242 242 239 / 0.16);
   --ease-draper: cubic-bezier(0.2, 0.8, 0.2, 1);
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-spring: cubic-bezier(0.34, 1.36, 0.64, 1);
@@ -53,8 +53,8 @@
   color-scheme: dark;
 }
 [data-mode='book'] {
-  --mode: #c77be0;
-  --mode-soft: rgb(190 96 210 / 0.16);
+  --mode: #f2f2ef;
+  --mode-soft: rgb(242 242 239 / 0.16);
 }
 
 @theme inline {
@@ -65,7 +65,7 @@
   --color-popover: var(--surface);
   --color-popover-foreground: var(--ink);
   --color-primary: var(--violet);
-  --color-primary-foreground: #ffffff;
+  --color-primary-foreground: #060606;
   --color-secondary: var(--surface-2);
   --color-secondary-foreground: var(--ink);
   --color-muted: var(--surface-2);
@@ -126,7 +126,7 @@
   html {
     -webkit-tap-highlight-color: transparent;
     background: var(--bg);
-    scrollbar-color: rgb(214 200 255 / 0.22) transparent;
+    scrollbar-color: rgb(242 242 239 / 0.22) transparent;
   }
   body {
     @apply text-foreground font-sans antialiased;
@@ -148,8 +148,8 @@
     outline-offset: 2px;
   }
   ::selection {
-    background: rgb(139 92 246 / 0.5);
-    color: #fff;
+    background: var(--ink);
+    color: var(--bg);
   }
 }
 
@@ -222,8 +222,8 @@
 
 /* Restrained glass for things that float: nav, menus, popovers, toolbars. */
 @utility glass {
-  background: linear-gradient(180deg, rgb(33 26 56 / 0.9), rgb(20 16 36 / 0.92));
-  border: 1px solid rgb(214 200 255 / 0.13);
+  background: linear-gradient(180deg, rgb(28 28 26 / 0.9), rgb(17 17 16 / 0.92));
+  border: 1px solid rgb(242 242 239 / 0.13);
   box-shadow:
     0 28px 64px -24px rgb(0 0 0 / 0.85),
     0 2px 0 0 rgb(255 255 255 / 0.04) inset;
@@ -231,8 +231,8 @@
 }
 /* Soft raised panel for content that needs a floor, without boxing it in. */
 @utility panel {
-  background: linear-gradient(180deg, rgb(30 24 52 / 0.86), rgb(20 16 37 / 0.9));
-  border: 1px solid rgb(214 200 255 / 0.13);
+  background: linear-gradient(180deg, rgb(26 26 24 / 0.86), rgb(17 17 16 / 0.9));
+  border: 1px solid rgb(242 242 239 / 0.13);
   border-radius: 16px;
   box-shadow: 0 18px 40px -28px rgb(0 0 0 / 0.9);
   backdrop-filter: blur(14px);
@@ -325,9 +325,9 @@
 .skeleton {
   border-radius: 10px;
   background:
-    linear-gradient(100deg, transparent 30%, rgb(214 200 255 / 0.09) 50%, transparent 70%) 0 0 /
+    linear-gradient(100deg, transparent 30%, rgb(242 242 239 / 0.09) 50%, transparent 70%) 0 0 /
       200% 100%,
-    rgb(214 200 255 / 0.07);
+    rgb(242 242 239 / 0.07);
   animation: shimmer 1.8s linear infinite;
 }
 /* Children of `.stagger` rise in one after another (hero text, menus). */
@@ -430,10 +430,10 @@
   inset: 0;
   background: linear-gradient(
     180deg,
-    rgb(9 8 17 / var(--shade-top, 0.18)) 0%,
-    rgb(9 8 17 / var(--shade-mid, 0.62)) 34%,
-    rgb(9 8 17 / var(--shade-end, 0.86)) 62%,
-    rgb(9 8 17 / var(--shade-end, 0.86)) 100%
+    rgb(6 6 6 / var(--shade-top, 0.18)) 0%,
+    rgb(6 6 6 / var(--shade-mid, 0.62)) 34%,
+    rgb(6 6 6 / var(--shade-end, 0.86)) 62%,
+    rgb(6 6 6 / var(--shade-end, 0.86)) 100%
   );
   transition: opacity 0.7s var(--ease-out);
 }
@@ -449,7 +449,7 @@
 .card-lift {
   box-shadow:
     0 14px 30px -18px rgb(0 0 0 / 0.95),
-    0 0 0 1px rgb(214 200 255 / 0.14);
+    0 0 0 1px rgb(242 242 239 / 0.14);
   transition:
     transform 0.2s var(--ease-out),
     box-shadow 0.2s var(--ease-out);
@@ -460,7 +460,7 @@
     transform: translateY(-4px);
     box-shadow:
       0 26px 44px -18px rgb(0 0 0 / 0.95),
-      0 0 0 1px rgb(214 200 255 / 0.34);
+      0 0 0 1px rgb(242 242 239 / 0.34);
   }
 }
 
@@ -678,7 +678,7 @@
       color-mix(in oklab, var(--cinnabar) 70%, transparent) 0 3px,
       transparent 3px
     ),
-    linear-gradient(120deg, rgb(240 127 147 / 0.09), rgb(139 92 246 / 0.1)), rgb(26 20 44 / 0.78);
+    linear-gradient(120deg, rgb(240 127 147 / 0.09), rgb(242 242 239 / 0.1)), rgb(23 24 21 / 0.78);
   backdrop-filter: blur(14px) saturate(0.9);
 }
 

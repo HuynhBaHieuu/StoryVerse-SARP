@@ -94,7 +94,7 @@ export function AssistantTab({ work, heading }: { work: WorkDetail; heading?: Re
                 className={cn(
                   'max-w-[86%] rounded-2xl px-4 py-2.5 text-[15px] leading-relaxed animate-[rise_.3s_var(--ease-out)]',
                   m.role === 'user'
-                    ? 'rounded-br-md bg-violet text-white'
+                    ? 'rounded-br-md bg-violet text-[#060606]'
                     : 'rounded-bl-md bg-white/[0.08]',
                 )}
               >

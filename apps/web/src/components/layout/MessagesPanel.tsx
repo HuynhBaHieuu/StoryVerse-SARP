@@ -172,7 +172,9 @@ function NewConversation({
                         <span
                           className={cn(
                             'grid size-5 place-items-center rounded-full border transition-colors',
-                            on ? 'border-transparent bg-violet text-white' : 'border-line-strong',
+                            on
+                              ? 'border-transparent bg-violet text-[#060606]'
+                              : 'border-line-strong',
                           )}
                         >
                           {on && <Check className="size-3.5" aria-hidden />}

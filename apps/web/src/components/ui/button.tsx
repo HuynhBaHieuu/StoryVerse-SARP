@@ -11,11 +11,10 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default:
-          'bg-linear-to-b from-[#9b74f8] to-[#7447e6] text-white shadow-[0_6px_20px_-8px_rgb(124_77_255/0.7),inset_0_1px_0_rgb(255_255_255/0.22)] hover:brightness-110',
+        default: 'bg-[#f2f2ef] text-[#060606] hover:bg-white',
         destructive: 'bg-destructive text-destructive-foreground hover:opacity-90',
         outline:
-          'border border-line-strong bg-[#17122a]/80 hover:border-lantern/60 hover:bg-[#221a3d]/90',
+          'border border-line-strong bg-[#171815]/80 hover:border-lantern/60 hover:bg-[#22231f]/90',
         secondary: 'bg-surface-3 text-ink hover:bg-white/[0.16]',
         ghost: 'text-ink-muted hover:bg-white/[0.08] hover:text-ink',
         link: 'rounded-sm text-lantern-soft underline-offset-4 hover:underline',

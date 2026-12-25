@@ -73,7 +73,7 @@ export function MuteButton({
       aria-label={muted ? t.card.unmute : t.card.mute}
       title={muted ? t.card.unmute : t.card.mute}
       className={cn(
-        'grid size-9 place-items-center rounded-full border border-white/35 bg-[#0d0a18]/70 text-ink backdrop-blur-md transition-[background-color,transform] duration-200 hover:bg-[#0d0a18]/90 active:scale-90',
+        'grid size-9 place-items-center rounded-full border border-white/35 bg-[#0b0b0a]/70 text-ink backdrop-blur-md transition-[background-color,transform] duration-200 hover:bg-[#0b0b0a]/90 active:scale-90',
         className,
       )}
     >
