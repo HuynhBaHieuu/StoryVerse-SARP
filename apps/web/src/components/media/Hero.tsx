@@ -7,6 +7,7 @@ import * as t from '@/i18n/app';
 import { vi } from '@/i18n/vi';
 import type { Mode } from '@/lib/mode';
 import { prefersReducedMotion } from '@/lib/motion';
+import { formatOf } from '@/lib/formats';
 import { trailerOf } from '@/lib/trailers';
 import { cn } from '@/lib/utils';
 import { ScoreChip, useListToggle, workHref } from './Cards';
@@ -82,7 +83,7 @@ function CoverHero({ works }: { works: WorkSummary[] }) {
             <div key={work.id} className="stagger max-w-[620px]" aria-live="polite">
               <p className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-sm font-semibold text-ink">
                 <span className="rounded-md bg-mode-soft px-2.5 py-1 text-xs font-bold uppercase tracking-[0.08em] text-mode">
-                  {vi.workTypes[work.type]}
+                  {formatOf(work)}
                 </span>
                 {work.releaseYear && <span>{work.releaseYear}</span>}
                 <ScoreChip value={work.ratingAvg} />
@@ -181,7 +182,11 @@ function CoverHero({ works }: { works: WorkSummary[] }) {
             />
             {works.map((w, i) => {
               const d = (i - at + count) % count;
-              const step = count > 1 ? d / (count - 1) : 0;
+              // Five at a time, so each one behind still shows enough to be recognised; the
+              // arrows bring the rest forward.
+              const shown = Math.min(count, 5);
+              const hidden = d >= shown;
+              const step = shown > 1 ? Math.min(d, shown - 1) / (shown - 1) : 0;
               return (
                 <button
                   key={w.id}
@@ -189,15 +194,17 @@ function CoverHero({ works }: { works: WorkSummary[] }) {
                   tabIndex={-1}
                   aria-hidden
                   onClick={() => go(i)}
-                  className="absolute bottom-0 origin-bottom-left cursor-pointer transition-[left,transform,filter] duration-700 ease-(--ease-out) hover:brightness-125"
+                  className="absolute bottom-0 origin-bottom-left cursor-pointer transition-[left,transform,filter,opacity] duration-700 ease-(--ease-out) hover:brightness-125"
                   style={{
-                    height: '100cqh',
-                    width: '66.667cqh',
-                    left: `calc(${step} * (100cqw - 66.667cqh * ${1 - 0.07 * (count - 1)}))`,
+                    height: '94cqh',
+                    width: '62.667cqh',
+                    left: `calc(${step} * (100cqw - 62.667cqh * ${1 - 0.07 * (shown - 1)}))`,
+                    opacity: hidden ? 0 : 1,
+                    pointerEvents: hidden ? 'none' : undefined,
                     transform: `scale(${1 - d * 0.07})`,
                     zIndex: 20 - d,
                     filter: d
-                      ? `brightness(${Math.max(0.42, 1 - d * 0.14)}) saturate(${Math.max(0.55, 1 - d * 0.12)})`
+                      ? `brightness(${Math.max(0.55, 1 - d * 0.1)}) saturate(${Math.max(0.7, 1 - d * 0.08)})`
                       : undefined,
                   }}
                 >

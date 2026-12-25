@@ -13,6 +13,15 @@ const TRAILERS: Record<string, string> = {
   'spirited-away': '1fkHzj9a2XE', // GKIDS Films
   'look-back-lieu-ta-co-dam-nhin-lai': 'H6HOnlTnVwc', // GKIDS Films
   'look-back-lieu-ta-co-dam-nhin-lai-2026': 'uqA6_UdBjMU', // GKIDS Films
+  // Anime: the trailer AniList lists for the series, each an upload by its studio or licensor.
+  'attack-on-titan-anime': 'LHtdKWJdif4', // Attack on Titan Official
+  'fullmetal-alchemist-brotherhood-anime': '1ac3_YdSSy0', // Aniplex
+  'death-note-anime': 'NlJZ-YgAt-c', // Crunchyroll
+  'demon-slayer-kimetsu-no-yaiba-anime': '6vMuWuWlW4I', // Aniplex USA
+  'frieren-beyond-journey-s-end-anime': 'tR8YH0G67Rk', // TOHO animation
+  'jujutsu-kaisen-anime': 'RIyb52EMx8c', // TOHO animation
+  'spy-x-family-anime': '_VRxEEBa1XU', // TOHO animation
+  'one-punch-man-anime': 'RzmFKUDOUgw', // Bandai Namco Filmworks
 };
 
 export const trailerOf = (work: { slug: string }): string | null => TRAILERS[work.slug] ?? null;

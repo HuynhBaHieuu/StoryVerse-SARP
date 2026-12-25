@@ -313,7 +313,8 @@ export default function AppHomePage() {
   const works = inMode(popular.data);
   // Featured: works with a still, those that also have a trailer first.
   const heroWorks = works
-    .filter((w) => w.backdropUrl)
+    // A full still only: an anime's banner strip is too shallow to fill the panel.
+    .filter((w) => w.backdropUrl && !w.backdropUrl.endsWith('-banner.jpg'))
     .sort((a, b) => Number(!!trailerOf(b)) - Number(!!trailerOf(a)))
     .slice(0, 5);
   // Featured stories: published covers first, then the rest, enough to fill the fan.

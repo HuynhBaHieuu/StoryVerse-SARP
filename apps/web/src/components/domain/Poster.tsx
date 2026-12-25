@@ -1,5 +1,6 @@
 import type { WorkType } from '@storyverse/shared';
 import { vi } from '@/i18n/vi';
+import { formatOf } from '@/lib/formats';
 import { posterArt, posterPalette } from '@/lib/poster';
 import { cn } from '@/lib/utils';
 
@@ -19,15 +20,28 @@ export function Poster({ work, className, showTitle = true, vivid }: PosterProps
   if (work.coverUrl && BOOKISH.includes(work.type))
     // A published cover, set in the same frame as the designed ones so a shelf reads as one set.
     return (
-      <div className={cn(base, 'bg-[#1d1735]', className)}>
+      <div className={cn(base, '@container bg-[#1d1735]', className)}>
         <img
           src={work.coverUrl}
           alt=""
           loading="lazy"
           decoding="async"
-          className="absolute inset-0 size-full object-cover"
+          aria-hidden
+          className="absolute inset-0 size-full scale-110 object-cover blur-lg"
         />
-        <CoverFinish vivid={vivid} />
+        {/* The whole cover, never cropped: any sliver left over is filled by its own blur. */}
+        <img
+          src={work.coverUrl}
+          alt=""
+          loading="lazy"
+          decoding="async"
+          className="absolute inset-0 size-full object-contain"
+        />
+        {/* What kind of story it is, in the same corner of every cover. */}
+        <span className="absolute left-[5%] top-[3.5%] rounded-[0.35em] bg-[#0d0a18]/88 px-[0.55em] py-[0.2em] text-[clamp(9px,6cqw,15px)] font-bold uppercase tracking-[0.08em] text-white shadow-[0_0_0_1px_rgb(255_255_255/0.22)]">
+          {formatOf(work)}
+        </span>
+        <CoverFinish vivid={vivid} flat />
       </div>
     );
   if (work.coverUrl) {
@@ -72,15 +86,20 @@ const isPlainPhoto = (work: PosterProps['work']) =>
  * edge, and at rest a faint violet veil that ties loud jackets to the page. The veil lifts on
  * hover (inside a `group/card`) and for the featured cover.
  */
-function CoverFinish({ vivid }: { vivid?: boolean }) {
+function CoverFinish({ vivid, flat }: { vivid?: boolean; flat?: boolean }) {
   return (
     <>
-      <span className="pointer-events-none absolute inset-y-0 left-0 w-[7%] bg-linear-to-r from-black/55 via-black/10 to-transparent" />
-      <span className="pointer-events-none absolute inset-y-0 left-[3.5%] w-px bg-white/20" />
-      <span className="pointer-events-none absolute inset-0 bg-[linear-gradient(115deg,rgb(255_255_255/0.14),transparent_28%,transparent_72%,rgb(0_0_0/0.22))]" />
+      {/* Paper effects are for the designed covers only: published artwork stays clean. */}
+      {!flat && (
+        <>
+          <span className="pointer-events-none absolute inset-y-0 left-0 w-[7%] bg-linear-to-r from-black/55 via-black/10 to-transparent" />
+          <span className="pointer-events-none absolute inset-y-0 left-[3.5%] w-px bg-white/20" />
+          <span className="pointer-events-none absolute inset-0 bg-[linear-gradient(115deg,rgb(255_255_255/0.14),transparent_28%,transparent_72%,rgb(0_0_0/0.22))]" />
+        </>
+      )}
       <span
         className={cn(
-          'pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgb(91_62_184/0.2),rgb(24_16_52/0.38))] transition-opacity duration-300 group-hover/card:opacity-0',
+          'pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgb(91_62_184/0.12),rgb(24_16_52/0.3))] transition-opacity duration-300 group-hover/card:opacity-0',
           vivid && 'opacity-0',
         )}
       />

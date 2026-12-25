@@ -27,6 +27,7 @@ import type {
 } from '@storyverse/shared';
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from './api';
+import { isSample, withoutSamples } from './samples';
 
 /* ---------- REAL endpoints (NestJS) ---------- */
 
@@ -35,6 +36,7 @@ export const useWorks = (query: WorksQuery) =>
     queryKey: ['works', query],
     queryFn: () => api.get<Paginated<WorkSummary>>('/works', query),
     placeholderData: keepPreviousData,
+    select: (d) => ({ ...d, items: withoutSamples(d.items) }),
   });
 
 export const useGenres = () =>
@@ -59,15 +61,25 @@ export const useLibrary = (status?: ProgressStatus, enabled = true) =>
     queryKey: ['library', status ?? 'ALL'],
     queryFn: () => api.get<LibraryItem[]>('/progress/me', status ? { status } : undefined),
     enabled,
+    select: (d) => d.filter((i) => !isSample(i.work)),
   });
 
 /** The whole catalogue in one order, for rails that slice it by space, type or genre. */
 export const useCatalog = (sort: 'popular' | 'rating' | 'newest' = 'popular') =>
   useQuery({
     queryKey: ['works', 'catalog', sort],
-    queryFn: () => api.get<Paginated<WorkSummary>>('/works', { sort, pageSize: 50 }),
+    // The API serves at most 50 a page; the catalogue is a few pages, read one after another.
+    queryFn: async () => {
+      const all: WorkSummary[] = [];
+      for (let page = 1; page <= 6; page++) {
+        const d = await api.get<Paginated<WorkSummary>>('/works', { sort, pageSize: 50, page });
+        all.push(...d.items);
+        if (d.items.length < 50) break;
+      }
+      return all;
+    },
     staleTime: 60_000,
-    select: (d) => d.items,
+    select: withoutSamples,
   });
 
 /** Set a work's status or milestone from anywhere (cards, quick actions). */
@@ -132,7 +144,21 @@ export const revealReview = (id: string) => api.post<ReviewDto>(`/reviews/${id}/
 const useMock = <T>(key: unknown[], url: string, enabled = true) =>
   useQuery({ queryKey: key, queryFn: () => api.get<T>(url), enabled, staleTime: 60_000 });
 
-export const useNewUnits = () => useMock<NewUnitItem[]>(['home', 'new-units'], '/home/new-units');
+/** Mock lists are about the invented sample works; with those gone they are empty for now. */
+const useMockList = <T extends { work: { slug: string } }>(
+  key: unknown[],
+  url: string,
+  enabled = true,
+) =>
+  useQuery({
+    queryKey: key,
+    queryFn: () => api.get<T[]>(url),
+    enabled,
+    staleTime: 60_000,
+    select: (d) => d.filter((i) => !isSample(i.work)),
+  });
+
+export const useNewUnits = () => useMockList<NewUnitItem>(['home', 'new-units'], '/home/new-units');
 export const useAdaptationPairs = () =>
   useMock<AdaptationPair[]>(['home', 'adaptations'], '/home/adaptations');
 export const useAdaptationMap = (slug: string) =>
@@ -141,7 +167,7 @@ export const useWiki = (slug: string) =>
   useMock<WikiEntry[]>(['wiki', slug], `/works/${slug}/wiki`);
 export const useDiscussions = (slug: string) =>
   useMock<DiscussionThread[]>(['discussions', slug], `/works/${slug}/discussions`);
-export const useFeed = () => useMock<FeedItem[]>(['feed'], '/feed');
+export const useFeed = () => useMockList<FeedItem>(['feed'], '/feed');
 export const useNotifications = (enabled: boolean) =>
   useMock<NotificationItem[]>(['notifications'], '/notifications', enabled);
 export const useUserStats = (enabled: boolean) =>

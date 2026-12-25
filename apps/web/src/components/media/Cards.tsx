@@ -10,6 +10,7 @@ import { vi } from '@/i18n/vi';
 import { useAuth } from '@/lib/auth';
 import { prefersReducedMotion } from '@/lib/motion';
 import { useLibrary, useQuickProgress } from '@/lib/queries';
+import { formatOf } from '@/lib/formats';
 import { cn } from '@/lib/utils';
 
 type CardWork = Pick<
@@ -139,7 +140,7 @@ export function PosterCard({
           </h3>
           <p className="flex items-center gap-2 text-[13px] text-ink-muted">
             <span className="truncate">
-              {[vi.workTypes[work.type], work.releaseYear].filter(Boolean).join(' · ')}
+              {[formatOf(work), work.releaseYear].filter(Boolean).join(' · ')}
             </span>
             <ScoreChip value={work.ratingAvg} className="ml-auto shrink-0" />
           </p>
@@ -249,7 +250,7 @@ export function CompactRow({
       <span className="min-w-0 flex-1">
         <span className="t-card block truncate">{work.title}</span>
         <span className="block truncate text-[13px] text-ink-muted">
-          {[vi.workTypes[work.type], work.releaseYear].filter(Boolean).join(' · ')}
+          {[formatOf(work), work.releaseYear].filter(Boolean).join(' · ')}
         </span>
       </span>
       {extra ?? <ScoreChip value={work.ratingAvg} className="shrink-0" />}

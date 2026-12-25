@@ -24,14 +24,22 @@ test('spoiler-aware review flow', async ({ page }) => {
     await expect(page.getByTestId('user-menu')).toBeVisible();
   });
 
-  await test.step('browse and open a work (search without diacritics)', async () => {
+  await test.step('search without diacritics finds a work', async () => {
     await page.goto('/trang-chu');
     await page.getByTestId('open-search').click();
-    await page.getByTestId('search-input').fill('ben do');
+    await page.getByTestId('search-input').fill('trai giam');
     await page
-      .getByRole('option', { name: /Bến Đò Cuối/ })
+      .getByRole('option', { name: /Trại Giam Hạnh Phúc/ })
       .first()
       .click();
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'Trại Giam Hạnh Phúc' }),
+    ).toBeVisible();
+  });
+
+  await test.step('open the fixture work that carries seeded reviews', async () => {
+    // The invented sample works are hidden from lists but stay in the demo data as fixtures.
+    await page.goto('/tac-pham/ben-do-cuoi');
     await expect(page.getByRole('heading', { level: 1, name: 'Bến Đò Cuối' })).toBeVisible();
     await expect(page.getByTestId('progress-label')).toHaveText('Chưa bắt đầu');
   });

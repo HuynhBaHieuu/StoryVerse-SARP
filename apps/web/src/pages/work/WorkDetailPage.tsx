@@ -49,6 +49,7 @@ import { useAuth } from '@/lib/auth';
 import { useLocalSet } from '@/lib/local';
 import { modeOf, useMode, type Mode } from '@/lib/mode';
 import { useAdaptationMap, useCatalog, useReviews, useSetProgress, useWork } from '@/lib/queries';
+import { formatOf } from '@/lib/formats';
 import { cn } from '@/lib/utils';
 import { AdaptationTab } from './AdaptationTab';
 import { AssistantTab } from './AssistantTab';
@@ -313,7 +314,7 @@ function Hero({
         <div className="stagger min-w-0">
           <p className="flex flex-wrap items-center gap-2 text-sm font-medium text-lantern-soft">
             <span className="rounded-md bg-white/[0.12] px-2 py-0.5 text-xs font-semibold text-ink backdrop-blur-md">
-              {vi.workTypes[work.type]}
+              {formatOf(work)}
             </span>
             {work.releaseYear && <span>{work.releaseYear}</span>}
             {work.units.length > 0 && (
@@ -498,7 +499,7 @@ function Overview({ work, onTab }: { work: WorkDetail; onTab: (k: TabKey) => voi
   const map = useAdaptationMap(work.slug);
   const top = reviews.data?.items.slice(0, 2) ?? [];
   const facts: [string, string][] = [
-    [t.work.type, vi.workTypes[work.type]],
+    [t.work.type, formatOf(work)],
     [t.work.year, work.releaseYear ? String(work.releaseYear) : '–'],
     [t.work.length, vi.unitCount(work.units.length, work.type)],
     [t.work.genres, work.genres.map((g) => g.name).join(', ') || '–'],
