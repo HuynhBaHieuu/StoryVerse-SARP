@@ -27,7 +27,7 @@ import type {
 } from '@storyverse/shared';
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from './api';
-import { isSample, withoutSamples } from './samples';
+import { isSample, linksSample, withoutSamples } from './samples';
 
 /* ---------- REAL endpoints (NestJS) ---------- */
 
@@ -169,9 +169,21 @@ export const useDiscussions = (slug: string) =>
   useMock<DiscussionThread[]>(['discussions', slug], `/works/${slug}/discussions`);
 export const useFeed = () => useMockList<FeedItem>(['feed'], '/feed');
 export const useNotifications = (enabled: boolean) =>
-  useMock<NotificationItem[]>(['notifications'], '/notifications', enabled);
+  useQuery({
+    queryKey: ['notifications'],
+    queryFn: () => api.get<NotificationItem[]>('/notifications'),
+    enabled,
+    staleTime: 60_000,
+    select: (d) => d.filter((n) => !linksSample(n.href)),
+  });
 export const useUserStats = (enabled: boolean) =>
-  useMock<UserStats>(['user-stats'], '/users/me/stats', enabled);
+  useQuery({
+    queryKey: ['user-stats'],
+    queryFn: () => api.get<UserStats>('/users/me/stats'),
+    enabled,
+    staleTime: 60_000,
+    select: (d) => ({ ...d, diary: d.diary.filter((e) => !isSample(e.work)) }),
+  });
 export const usePlans = () => useMock<Plan[]>(['plans'], '/plans');
 export const useAdminStats = () => useMock<AdminStats>(['admin-stats'], '/admin/stats');
 export const useReaderBook = (id: string) =>

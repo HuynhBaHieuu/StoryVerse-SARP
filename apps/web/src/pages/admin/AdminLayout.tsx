@@ -59,7 +59,7 @@ export default function AdminLayout() {
       )}
     >
       <Cosmos look="app" dim />
-      <aside className="z-20 border-b border-line bg-[#100d1d]/92 backdrop-blur-xl desktop:sticky desktop:top-0 desktop:flex desktop:h-dvh desktop:flex-col desktop:border-b-0 desktop:border-r">
+      <aside className="z-20 border-b border-line bg-[#0c0c0b]/92 backdrop-blur-xl desktop:sticky desktop:top-0 desktop:flex desktop:h-dvh desktop:flex-col desktop:border-b-0 desktop:border-r">
         <div
           className={cn(
             'flex h-16 items-center px-5',

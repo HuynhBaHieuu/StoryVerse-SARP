@@ -20,5 +20,8 @@ const SAMPLE = new Set([
 ]);
 
 export const isSample = (work: { slug: string }) => SAMPLE.has(work.slug);
+/** For mock items that only carry a link to the work. */
+export const linksSample = (href: string) =>
+  [...SAMPLE].some((slug) => href.startsWith(`/tac-pham/${slug}`));
 export const withoutSamples = <T extends { slug: string }>(works: T[]) =>
   works.filter((w) => !isSample(w));

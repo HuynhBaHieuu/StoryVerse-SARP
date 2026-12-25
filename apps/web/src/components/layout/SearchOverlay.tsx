@@ -9,6 +9,7 @@ import * as t from '@/i18n/app';
 import { vi } from '@/i18n/vi';
 import { api } from '@/lib/api';
 import { MODE_TYPES, useMode } from '@/lib/mode';
+import { withoutSamples } from '@/lib/samples';
 import type { Paginated } from '@storyverse/shared';
 import { cn } from '@/lib/utils';
 
@@ -66,7 +67,7 @@ export function SearchOverlay({
   const pending = query.isLoading || (text.trim() !== q && !!text.trim());
 
   const { shown, others } = useMemo(() => {
-    const items = query.data?.items ?? [];
+    const items = withoutSamples(query.data?.items ?? []);
     const inMode = items.filter((w) => MODE_TYPES[mode].includes(w.type));
     const rest = items.filter((w) => !MODE_TYPES[mode].includes(w.type));
     // Active space first; the other space only when searching everything.
@@ -85,7 +86,7 @@ export function SearchOverlay({
     onOpenChange(false);
     navigate(to);
   };
-  const total = query.data?.meta.total ?? 0;
+  const total = withoutSamples(query.data?.items ?? []).length;
   const onKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
       e.preventDefault();
