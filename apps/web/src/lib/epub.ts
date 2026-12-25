@@ -24,6 +24,10 @@ export interface TocItem {
 export interface Epub {
   title: string;
   author: string;
+  language: string;
+  /** Series name and position, when the file says so. Often missing or wrong: only a hint. */
+  series?: string;
+  seriesIndex?: number;
   cover?: Blob;
   /** Number of reading-order documents. */
   length: number;
@@ -147,6 +151,19 @@ export async function openEpub(file: Blob): Promise<Epub> {
     .map((c) => c.textContent?.trim())
     .filter(Boolean)
     .join(', ');
+
+  // Series: calibre's <meta name="calibre:series">, or EPUB 3 belongs-to-collection.
+  const metas = all(opf, 'meta');
+  const named = (name: string) =>
+    metas
+      .find((m) => m.getAttribute('name') === name)
+      ?.getAttribute('content')
+      ?.trim();
+  const prop = (name: string) =>
+    metas.find((m) => m.getAttribute('property') === name)?.textContent?.trim();
+  const series = named('calibre:series') || prop('belongs-to-collection') || undefined;
+  const position = Number(named('calibre:series_index') ?? prop('group-position'));
+  const seriesIndex = series && Number.isFinite(position) && position > 0 ? position : undefined;
 
   const image = async (path: string) => {
     const type = imageType(path);
@@ -299,5 +316,15 @@ export async function openEpub(file: Blob): Promise<Epub> {
     return { content, release: () => urls.forEach((u) => URL.revokeObjectURL(u)) };
   };
 
-  return { title, author, cover, length: spine.length, toc, chapter };
+  return {
+    title,
+    author,
+    language: meta('language'),
+    series,
+    seriesIndex,
+    cover,
+    length: spine.length,
+    toc,
+    chapter,
+  };
 }

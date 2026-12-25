@@ -27,6 +27,7 @@ const LibraryPage = lazy(() => import('@/pages/LibraryPage'));
 const ProfilePage = lazy(() => import('@/pages/ProfilePage'));
 const CommunityPage = lazy(() => import('@/pages/CommunityPage'));
 const ShelfPage = lazy(() => import('@/pages/ShelfPage'));
+const SeriesPage = lazy(() => import('@/pages/SeriesPage'));
 const ImageReaderPage = lazy(() => import('@/pages/ImageReaderPage'));
 const EpubReaderPage = lazy(() => import('@/pages/EpubReaderPage'));
 const PlayerPage = lazy(() => import('@/pages/PlayerPage'));
@@ -121,6 +122,14 @@ const router = createBrowserRouter([
         element: lazyPage(
           <RequireAuth>
             <ShelfPage />
+          </RequireAuth>,
+        ),
+      },
+      {
+        path: 'tu-sach/bo/:id',
+        element: lazyPage(
+          <RequireAuth>
+            <SeriesPage />
           </RequireAuth>,
         ),
       },

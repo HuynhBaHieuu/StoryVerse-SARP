@@ -16,7 +16,7 @@ export const nav = {
   profile: 'Hồ sơ cá nhân',
   diary: { movie: 'Nhật ký xem', book: 'Nhật ký đọc' } satisfies Record<Mode, string>,
   stats: 'Thống kê cá nhân',
-  shelf: 'Tủ sách riêng',
+  shelf: 'Tủ sách của tôi',
   premium: 'Premium',
   settings: 'Cài đặt',
   admin: 'Quản trị',
@@ -230,7 +230,7 @@ export const home = {
   shelfBody:
     'Nhập file ảnh truyện của riêng bạn để đọc ngay trong StoryVerse. Tủ sách chỉ mình bạn thấy.',
   shelfOpen: 'Mở tủ sách',
-  shelfImport: 'Nhập file đọc',
+  shelfImport: 'Nhập sách',
   emptyRail: 'Chưa có tác phẩm nào trong mục này.',
   seeAll: 'Xem tất cả',
   rank: (n: number) => `Hạng ${n}`,
@@ -544,7 +544,7 @@ export const premium = {
 };
 
 export const shelfPage = {
-  title: 'Truyện đã nhập',
+  title: 'Tủ sách của tôi',
   lead: 'Tủ sách riêng của bạn. Nhập sách EPUB hoặc ảnh trang truyện để đọc ngay trong StoryVerse, chỉ mình bạn thấy.',
   import: 'Nhập file đọc',
   localNote:
