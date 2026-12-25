@@ -28,6 +28,7 @@ const ProfilePage = lazy(() => import('@/pages/ProfilePage'));
 const CommunityPage = lazy(() => import('@/pages/CommunityPage'));
 const ShelfPage = lazy(() => import('@/pages/ShelfPage'));
 const ImageReaderPage = lazy(() => import('@/pages/ImageReaderPage'));
+const EpubReaderPage = lazy(() => import('@/pages/EpubReaderPage'));
 const PlayerPage = lazy(() => import('@/pages/PlayerPage'));
 const SettingsPage = lazy(() => import('@/pages/SettingsPage'));
 const NotificationsPage = lazy(() => import('@/pages/NotificationsPage'));
@@ -155,6 +156,15 @@ const router = createBrowserRouter([
     element: lazyPage(
       <RequireAuth>
         <ImageReaderPage />
+      </RequireAuth>,
+    ),
+    errorElement: <ErrorPage />,
+  },
+  {
+    path: 'doc-sach/:id',
+    element: lazyPage(
+      <RequireAuth>
+        <EpubReaderPage />
       </RequireAuth>,
     ),
     errorElement: <ErrorPage />,

@@ -742,3 +742,91 @@ html[data-calm] *::after {
     scroll-behavior: auto !important;
   }
 }
+
+/* Imported EPUB chapters: the book's own styles are dropped, these apply instead. */
+.epub-page {
+  line-height: 1.75;
+  color: var(--ink);
+  overflow-wrap: break-word;
+  hyphens: auto;
+}
+.epub-page :where(p, ul, ol, dl, blockquote, pre, table, figure) {
+  margin-block: 0 1em;
+}
+.epub-page :where(h1, h2, h3, h4, h5, h6) {
+  font-family: var(--font-display);
+  font-weight: 600;
+  line-height: 1.25;
+  margin-block: 1.6em 0.7em;
+  text-wrap: balance;
+}
+.epub-page :where(h1) {
+  font-size: 1.7em;
+}
+.epub-page :where(h2) {
+  font-size: 1.4em;
+}
+.epub-page :where(h3) {
+  font-size: 1.2em;
+}
+.epub-page :where(h4, h5, h6) {
+  font-size: 1em;
+}
+.epub-page > :first-child,
+.epub-page > :first-child > :first-child {
+  margin-top: 0;
+}
+.epub-page img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  max-height: 85svh;
+  margin: 1.5em auto;
+  border-radius: 6px;
+}
+.epub-page :where(ul, ol) {
+  padding-left: 1.5em;
+}
+.epub-page :where(ul) {
+  list-style: disc;
+}
+.epub-page :where(ol) {
+  list-style: decimal;
+}
+.epub-page :where(blockquote) {
+  border-left: 2px solid var(--line-strong, rgb(242 242 239 / 0.3));
+  padding-left: 1em;
+  color: var(--ink-muted);
+}
+.epub-page :where(hr) {
+  border: 0;
+  border-top: 1px solid rgb(242 242 239 / 0.18);
+  margin: 2em auto;
+  width: 40%;
+}
+.epub-page [data-chapter] {
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: rgb(242 242 239 / 0.4);
+}
+.epub-page :where(table) {
+  display: block;
+  overflow-x: auto;
+  border-collapse: collapse;
+  font-size: 0.9em;
+}
+.epub-page :where(td, th) {
+  border: 1px solid rgb(242 242 239 / 0.18);
+  padding: 0.35em 0.6em;
+}
+.epub-page :where(pre, code) {
+  font-size: 0.88em;
+}
+.epub-page :where(pre) {
+  overflow-x: auto;
+  white-space: pre-wrap;
+}
+.epub-page :where(sup, sub) {
+  line-height: 0;
+}

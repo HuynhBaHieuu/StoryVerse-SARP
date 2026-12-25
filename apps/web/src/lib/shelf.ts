@@ -3,16 +3,25 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 /**
  * The private reading shelf. There is no upload endpoint yet, so imported pages stay in this
  * browser's IndexedDB: nothing leaves the device and nothing is shared.
+ *
+ * A book is either a set of page images or one EPUB file. An EPUB is stored whole as the only
+ * entry of its `pages` record; `pageCount` and `page` then count its chapters.
  */
 export interface ShelfBook {
   id: string;
+  /** Missing on books imported before EPUB support: those are image books. */
+  kind?: 'images' | 'epub';
   title: string;
   /** Free label: "Tập 3", "Chương 12"… */
   volume: string;
-  cover: Blob;
+  author?: string;
+  /** An EPUB may come without a cover. */
+  cover?: Blob;
   pageCount: number;
-  /** Zero-based page the reader was last on. */
+  /** Zero-based page (or EPUB chapter) the reader was last on. */
   page: number;
+  /** EPUB only: how far down the current chapter, 0 to 1. */
+  offset?: number;
   bookmarks: number[];
   rtl: boolean;
   createdAt: number;

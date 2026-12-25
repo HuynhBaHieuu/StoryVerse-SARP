@@ -3,6 +3,7 @@ import {
   ArrowDown,
   ArrowUp,
   BookOpen,
+  BookText,
   HardDrive,
   ImagePlus,
   LibraryBig,
@@ -41,11 +42,20 @@ import {
 } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
 import * as t from '@/i18n/app';
+import { EpubError, openEpub } from '@/lib/epub';
 import { shelf, useRemoveShelfBook, useShelf, type ShelfBook } from '@/lib/shelf';
 import { cn } from '@/lib/utils';
 
 const s = t.shelfPage;
 const isJpeg = (f: File) => f.type === 'image/jpeg' || /\.jpe?g$/i.test(f.name);
+const isEpub = (f: File) => f.type === 'application/epub+zip' || /\.epub$/i.test(f.name);
+/** Browser storage is shared with everything else the site keeps; stay well inside it. */
+const EPUB_LIMIT = 80 * 1024 * 1024;
+const megabytes = (bytes: number) =>
+  bytes < 1_048_576
+    ? `${Math.max(1, Math.round(bytes / 1024))} KB`
+    : `${(bytes / 1_048_576).toLocaleString('vi', { maximumFractionDigits: bytes < 10_485_760 ? 1 : 0 })} MB`;
+const isQuota = (e: unknown) => e instanceof DOMException && e.name === 'QuotaExceededError';
 
 /** An object URL for a blob, released when the blob changes or the component leaves. */
 export function useBlobUrl(blob: Blob | undefined) {
@@ -64,6 +74,11 @@ interface Draft {
   file: File;
   url: string;
 }
+interface EpubDraft {
+  file: File;
+  chapters: number;
+  cover?: Blob;
+}
 
 function ImportDialog({
   open,
@@ -78,6 +93,11 @@ function ImportDialog({
   const [cover, setCover] = useState<string | null>(null);
   const [title, setTitle] = useState('');
   const [volume, setVolume] = useState('');
+  const [author, setAuthor] = useState('');
+  const [epub, setEpub] = useState<EpubDraft | null>(null);
+  const [problem, setProblem] = useState<string | null>(null);
+  const [reading, setReading] = useState(false);
+  const epubCover = useBlobUrl(epub?.cover);
   const [rtl, setRtl] = useState(true);
   const [over, setOver] = useState(false);
   const [saving, setSaving] = useState<number | null>(null);
@@ -89,6 +109,10 @@ function ImportDialog({
     setCover(null);
     setTitle('');
     setVolume('');
+    setAuthor('');
+    setEpub(null);
+    setProblem(null);
+    setReading(false);
     setSaving(null);
   };
   const close = (o: boolean) => {
@@ -99,11 +123,45 @@ function ImportDialog({
     onOpenChange(o);
   };
 
+  // An EPUB is opened right away, so a locked or broken file is refused before anything is saved.
+  const addEpub = async (file: File) => {
+    reset();
+    if (file.size > EPUB_LIMIT) return void setProblem(s.importer.tooBig(megabytes(EPUB_LIMIT)));
+    cancelled.current = false;
+    setReading(true);
+    try {
+      const book = await openEpub(file);
+      if (cancelled.current) return;
+      setEpub({ file, chapters: book.length, cover: book.cover });
+      setTitle((book.title || file.name.replace(/\.epub$/i, '')).slice(0, 120));
+      setAuthor(book.author.slice(0, 120));
+    } catch (e) {
+      if (cancelled.current) return;
+      const kind = e instanceof EpubError ? e.problem : 'broken';
+      setProblem(
+        kind === 'drm'
+          ? s.importer.drm
+          : kind === 'empty'
+            ? s.importer.emptyBook
+            : s.importer.broken,
+      );
+    } finally {
+      setReading(false);
+    }
+  };
+
   const add = (list: FileList | File[]) => {
     const files = [...list];
+    const books = files.filter(isEpub);
+    if (books.length) {
+      if (books.length > 1) toast.warning(s.importer.oneEpub);
+      return void addEpub(books[0]!);
+    }
     const good = files.filter(isJpeg);
     if (good.length < files.length) toast.warning(s.importer.rejected(files.length - good.length));
     if (!good.length) return;
+    setEpub(null);
+    setProblem(null);
     const next = good.map((file) => ({
       key: `${file.name}-${file.size}-${crypto.randomUUID()}`,
       file,
@@ -135,7 +193,50 @@ function ImportDialog({
       return next;
     });
 
+  const saveEpub = async (draft: EpubDraft) => {
+    if (!title.trim()) return void toast.error(s.importer.needName);
+    cancelled.current = false;
+    setSaving(10);
+    try {
+      // Ask the browser how much room is left before writing a large file.
+      const room = await navigator.storage?.estimate?.().catch(() => undefined);
+      if (room?.quota && room.quota - (room.usage ?? 0) < draft.file.size * 1.2) {
+        setSaving(null);
+        return void setProblem(s.importer.noSpace);
+      }
+      const data = new Blob([await draft.file.arrayBuffer()], { type: 'application/epub+zip' });
+      if (cancelled.current) return;
+      setSaving(60);
+      const now = Date.now();
+      const book: ShelfBook = {
+        id: crypto.randomUUID(),
+        kind: 'epub',
+        title: title.trim(),
+        volume: '',
+        author: author.trim(),
+        cover: draft.cover,
+        pageCount: draft.chapters,
+        page: 0,
+        offset: 0,
+        bookmarks: [],
+        rtl: false,
+        createdAt: now,
+        updatedAt: now,
+      };
+      await shelf.add(book, [data]);
+      if (cancelled.current) return void shelf.remove(book.id);
+      setSaving(100);
+      await qc.invalidateQueries({ queryKey: ['shelf'] });
+      toast.success(s.importer.saved);
+      close(false);
+    } catch (e) {
+      setSaving(null);
+      setProblem(isQuota(e) ? s.importer.noSpace : s.importer.failed);
+    }
+  };
+
   const save = async () => {
+    if (epub) return saveEpub(epub);
     if (!pages.length) return void toast.error(s.importer.needPages);
     if (!title.trim()) return void toast.error(s.importer.needName);
     cancelled.current = false;
@@ -205,21 +306,21 @@ function ImportDialog({
               )}
               aria-hidden
             />
-            <p className="font-medium">{s.importer.drop}</p>
+            <p className="font-medium">{reading ? s.importer.reading : s.importer.drop}</p>
             <p className="t-meta">{s.importer.or}</p>
             <Button
               type="button"
               variant="outline"
               onClick={() => input.current?.click()}
-              disabled={busy}
+              disabled={busy || reading}
             >
-              {s.importer.browse}
+              {epub ? s.importer.pickAnother : s.importer.browse}
             </Button>
             <p className="t-meta">{s.importer.formats}</p>
             <input
               ref={input}
               type="file"
-              accept="image/jpeg,.jpg,.jpeg"
+              accept="image/jpeg,.jpg,.jpeg,application/epub+zip,.epub"
               multiple
               className="sr-only"
               aria-label={s.importer.browse}
@@ -229,6 +330,53 @@ function ImportDialog({
               }}
             />
           </div>
+
+          {problem && (
+            <p
+              role="alert"
+              className="rounded-xl border border-cinnabar/40 bg-cinnabar/10 px-4 py-3 text-sm text-cinnabar"
+            >
+              {problem}
+            </p>
+          )}
+
+          {epub && (
+            <div className="flex flex-col gap-5 sm:flex-row">
+              <div className="mx-auto aspect-[2/3] w-36 shrink-0 overflow-hidden rounded-lg bg-surface ring-1 ring-line sm:mx-0">
+                {epubCover ? (
+                  <img src={epubCover} alt="" className="size-full object-cover" />
+                ) : (
+                  <div className="flex size-full flex-col items-center justify-center gap-2 p-3 text-center text-ink-muted">
+                    <BookText className="size-7" aria-hidden />
+                    <span className="text-xs">{s.importer.noCover}</span>
+                  </div>
+                )}
+              </div>
+              <div className="min-w-0 flex-1 space-y-4">
+                <label className="block space-y-2 text-sm font-medium">
+                  {s.importer.bookName}
+                  <Input
+                    value={title}
+                    onChange={(e) => setTitle(e.target.value)}
+                    placeholder={s.importer.bookNamePlaceholder}
+                    maxLength={120}
+                  />
+                </label>
+                <label className="block space-y-2 text-sm font-medium">
+                  {s.importer.author}
+                  <Input
+                    value={author}
+                    onChange={(e) => setAuthor(e.target.value)}
+                    placeholder={s.importer.authorPlaceholder}
+                    maxLength={120}
+                  />
+                </label>
+                <p className="t-meta break-all">
+                  {s.importer.epubInfo(epub.chapters, megabytes(epub.file.size))} · {epub.file.name}
+                </p>
+              </div>
+            </div>
+          )}
 
           {pages.length > 0 && (
             <>
@@ -354,7 +502,7 @@ function ImportDialog({
               <Button variant="ghost" onClick={() => close(false)}>
                 {t.common.cancel}
               </Button>
-              <Button onClick={save} disabled={busy || !pages.length}>
+              <Button onClick={save} disabled={busy || reading || (!pages.length && !epub)}>
                 {s.importer.save}
               </Button>
             </div>
@@ -367,20 +515,43 @@ function ImportDialog({
 
 function BookCard({ book, onRemove }: { book: ShelfBook; onRemove: () => void }) {
   const cover = useBlobUrl(book.cover);
-  const pct =
-    book.pageCount > 1 ? Math.round((book.page / (book.pageCount - 1)) * 100) : book.page ? 100 : 0;
+  const epub = book.kind === 'epub';
+  const started = book.page > 0 || (book.offset ?? 0) > 0;
+  const pct = epub
+    ? Math.round(((book.page + (book.offset ?? 0)) / Math.max(1, book.pageCount)) * 100)
+    : imagePct(book);
   return (
     <li className="group/b relative animate-[rise_.4s_var(--ease-out)_both]">
-      <Link to={`/doc-anh/${book.id}`} className="block rounded-lg outline-offset-4">
+      <Link
+        to={`${epub ? '/doc-sach' : '/doc-anh'}/${book.id}`}
+        className="block rounded-lg outline-offset-4"
+      >
         <div className="relative aspect-[2/3] overflow-hidden rounded-lg bg-surface shadow-[0_18px_30px_-14px_rgb(0_0_0/0.95),0_0_0_1px_rgb(242_242_239/0.14)] transition-transform duration-300 ease-(--ease-out) group-hover/b:-translate-y-1.5">
-          {cover && <img src={cover} alt="" className="size-full object-cover" />}
+          {cover ? (
+            <img src={cover} alt="" className="size-full object-cover" />
+          ) : (
+            <div className="flex size-full flex-col justify-between bg-linear-to-b from-[#1d1d1a] to-[#0e0e0d] p-4">
+              <BookText className="size-5 text-ink-faint" aria-hidden />
+              <div>
+                <p className="t-card line-clamp-4 text-balance">{book.title}</p>
+                {book.author && (
+                  <p className="mt-1.5 line-clamp-2 text-xs text-ink-muted">{book.author}</p>
+                )}
+              </div>
+            </div>
+          )}
+          {epub && (
+            <span className="absolute left-2 top-2 rounded-md bg-[#0b0b0a]/85 px-1.5 py-0.5 text-[11px] font-semibold tracking-wide">
+              {s.epub}
+            </span>
+          )}
           <span
             aria-hidden
             className="absolute inset-y-0 left-0 w-2 bg-linear-to-r from-black/45 to-transparent"
           />
           <span className="absolute inset-0 grid place-items-center bg-[#060606]/55 opacity-0 transition-opacity duration-200 group-hover/b:opacity-100 group-focus-within/b:opacity-100">
             <span className="inline-flex items-center gap-2 rounded-full bg-ink px-4 py-2 text-sm font-semibold text-[#111110]">
-              <BookOpen className="size-4" aria-hidden /> {book.page ? s.continue : s.read}
+              <BookOpen className="size-4" aria-hidden /> {started ? s.continue : s.read}
             </span>
           </span>
         </div>
@@ -389,28 +560,41 @@ function BookCard({ book, onRemove }: { book: ShelfBook; onRemove: () => void })
         </div>
         <h3 className="t-card mt-2 line-clamp-1">{book.title}</h3>
         <p className="truncate text-[13px] text-ink-muted">
-          {[book.volume, s.pages(book.pageCount), book.page ? s.progress(pct) : s.notStarted]
+          {[
+            epub ? book.author : book.volume,
+            epub ? s.chapters(book.pageCount) : s.pages(book.pageCount),
+            started ? s.progress(pct) : s.notStarted,
+          ]
             .filter(Boolean)
             .join(' · ')}
         </p>
       </Link>
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <button
-            type="button"
-            aria-label={`${book.title}: ${t.work.actions.more}`}
-            className="absolute right-1.5 top-1.5 grid size-8 place-items-center rounded-full bg-[#0b0b0a]/80 text-ink opacity-0 backdrop-blur-md transition-opacity focus-visible:opacity-100 group-hover/b:opacity-100 data-[state=open]:opacity-100 max-tablet:opacity-100"
-          >
-            <MoreVertical className="size-4" />
-          </button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end">
-          <DropdownMenuItem onSelect={onRemove} className="text-cinnabar focus:text-cinnabar">
-            <Trash2 /> {s.remove}
-          </DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
+      <CardMenu title={book.title} onRemove={onRemove} />
     </li>
+  );
+}
+
+const imagePct = (book: ShelfBook) =>
+  book.pageCount > 1 ? Math.round((book.page / (book.pageCount - 1)) * 100) : book.page ? 100 : 0;
+
+function CardMenu({ title, onRemove }: { title: string; onRemove: () => void }) {
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <button
+          type="button"
+          aria-label={`${title}: ${t.work.actions.more}`}
+          className="absolute right-1.5 top-1.5 grid size-8 place-items-center rounded-full bg-[#0b0b0a]/80 text-ink opacity-0 backdrop-blur-md transition-opacity focus-visible:opacity-100 group-hover/b:opacity-100 data-[state=open]:opacity-100 max-tablet:opacity-100"
+        >
+          <MoreVertical className="size-4" />
+        </button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end">
+        <DropdownMenuItem onSelect={onRemove} className="text-cinnabar focus:text-cinnabar">
+          <Trash2 /> {s.remove}
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }
 

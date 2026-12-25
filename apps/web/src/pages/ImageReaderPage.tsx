@@ -13,7 +13,7 @@ import {
   ZoomOut,
 } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, Navigate, useParams } from 'react-router-dom';
 import { EmptyState } from '@/components/domain/States';
 import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
@@ -203,6 +203,8 @@ export default function ImageReaderPage() {
         />
       </div>
     );
+
+  if (data.book.kind === 'epub') return <Navigate to={`/doc-sach/${id}`} replace />;
 
   const marked = marks.includes(page);
   const toggleMark = () =>
