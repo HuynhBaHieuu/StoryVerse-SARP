@@ -82,7 +82,7 @@ Draper's photos and 3D icons are not copied. Their places are taken by:
 - **PosterWall** (`Poster.tsx`): a tilted grid of posters, the hero art on Premium and the
   profile.
 - **IconTile** (`layout/Sections.tsx`): a rounded square lit with a palette gradient, holding a
-  Lucide icon. It is used in bento tiles, Premium stages and the auth steps.
+  Lucide icon. It is used in bento tiles and Premium stages.
 
 ## Layout
 
@@ -127,7 +127,6 @@ Each Draper page template is the model for one or more StoryVerse routes:
 | `/journal`        | `/bang-tin` Feed, `/thu-vien` Library  |
 | `/journal/<post>` | `/doc/:bookId` Reader                  |
 | `/studio`         | `/premium`, plus the bento on `/ho-so` |
-| `/contact`        | `/dang-nhap`, `/dang-ky`               |
 | `/privacy`        | `/quy-tac` Guidelines                  |
 | 404               | `*`, the error page and `/bao-tri`     |
 
@@ -142,8 +141,12 @@ Section patterns:
   `scrollToY`. Smaller screens show the steps stacked.
 - **Bento** (`Bento`, `Metric`). One tall tile holds a visual and the lead number; three wide
   tiles each hold a number and an IconTile.
-- **Contact form** (auth). Line inputs at 24/28/30px with a bottom hairline, and radio pills for
-  the favourite type. A sticky "what happens next" aside lists steps with IconTiles.
+- **Smoke split** (auth, `ui/smoke.tsx`). A sheet of WebGL smoke on two loose sheets of paper, the
+  form beside it (above it below 1200px), no footer. It stands for the spoiler veil, follows the
+  theme, is stirred by the pointer and holds still with reduced motion. Pill inputs, and both
+  buttons filled with ink. The smoke is the cover of a book (`domain/FilmBook.tsx`) with a page per
+  film: it turns itself with an e-reader page curl until the reader taps, swipes or uses the
+  arrows. After "Smoke Login" by Aakash Mehra, without its green.
 - **Privacy index** (Guidelines). The numbered contents column is sticky. Each entry's hairline
   fills while its rule is read, and the current rule turns ink.
 - **Journal post** (Reader). Meta, h1, a one-tone subtitle and the cover. Below them sit two

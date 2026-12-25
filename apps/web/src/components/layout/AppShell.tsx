@@ -359,6 +359,9 @@ function Footer() {
   );
 }
 
+/** The sign-in pages fill one screen; the giant footer would bury the form. */
+const FOOTERLESS = ['/dang-nhap', '/dang-ky'];
+
 export function AppShell() {
   const { pathname } = useLocation();
   const main = useRef<HTMLElement>(null);
@@ -408,7 +411,7 @@ export function AppShell() {
       <main id="main" ref={main} className="flex-1">
         <Outlet />
       </main>
-      <Footer />
+      {!FOOTERLESS.includes(pathname) && <Footer />}
     </div>
   );
 }
