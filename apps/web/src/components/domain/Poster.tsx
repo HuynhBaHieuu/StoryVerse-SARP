@@ -7,12 +7,29 @@ interface PosterProps {
   work: { slug: string; title: string; type: WorkType; coverUrl?: string | null };
   className?: string;
   showTitle?: boolean;
+  /** Stories only: full colour, without the resting violet tint (the featured cover). */
+  vivid?: boolean;
 }
 
 /** Cover image, or a generated one-sheet when the work has none. */
-export function Poster({ work, className, showTitle = true }: PosterProps) {
+export function Poster({ work, className, showTitle = true, vivid }: PosterProps) {
   const base = 'relative aspect-[2/3] overflow-hidden';
-  if (work.coverUrl && isPlainPhoto(work)) return <BookCover work={work} className={className} />;
+  if (work.coverUrl && isPlainPhoto(work))
+    return <BookCover work={work} className={className} vivid={vivid} />;
+  if (work.coverUrl && BOOKISH.includes(work.type))
+    // A published cover, set in the same frame as the designed ones so a shelf reads as one set.
+    return (
+      <div className={cn(base, 'bg-[#1d1735]', className)}>
+        <img
+          src={work.coverUrl}
+          alt=""
+          loading="lazy"
+          decoding="async"
+          className="absolute inset-0 size-full object-cover"
+        />
+        <CoverFinish vivid={vivid} />
+      </div>
+    );
   if (work.coverUrl) {
     return (
       <img
@@ -51,21 +68,37 @@ const isPlainPhoto = (work: PosterProps['work']) =>
   BOOKISH.includes(work.type) && !!work.coverUrl?.startsWith('/covers/');
 
 /**
+ * What every story cover shares, whatever its artwork: a spine shadow, a sheen, a thin lavender
+ * edge, and at rest a faint violet veil that ties loud jackets to the page. The veil lifts on
+ * hover (inside a `group/card`) and for the featured cover.
+ */
+function CoverFinish({ vivid }: { vivid?: boolean }) {
+  return (
+    <>
+      <span className="pointer-events-none absolute inset-y-0 left-0 w-[7%] bg-linear-to-r from-black/55 via-black/10 to-transparent" />
+      <span className="pointer-events-none absolute inset-y-0 left-[3.5%] w-px bg-white/20" />
+      <span className="pointer-events-none absolute inset-0 bg-[linear-gradient(115deg,rgb(255_255_255/0.14),transparent_28%,transparent_72%,rgb(0_0_0/0.22))]" />
+      <span
+        className={cn(
+          'pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgb(91_62_184/0.2),rgb(24_16_52/0.38))] transition-opacity duration-300 group-hover/card:opacity-0',
+          vivid && 'opacity-0',
+        )}
+      />
+      <span className="pointer-events-none absolute inset-0 rounded-[inherit] shadow-[inset_0_0_0_1px_rgb(214_200_255/0.22)]" />
+    </>
+  );
+}
+
+/**
  * A designed cover for a story whose only art is a photo: the photo becomes the illustration and
  * the title is set over it, in a layout that follows the medium (a framed plate for a book, a
  * full-bleed jacket for a light novel, a loud banner for manga). A spine shadow and a sheen make
  * it sit like a printed object rather than a thumbnail.
  */
-function BookCover({ work, className }: Pick<PosterProps, 'work' | 'className'>) {
+function BookCover({ work, className, vivid }: Pick<PosterProps, 'work' | 'className' | 'vivid'>) {
   const p = posterPalette(work.slug);
   const label = vi.workTypes[work.type];
-  const finish = (
-    <>
-      <span className="pointer-events-none absolute inset-y-0 left-0 w-[7%] bg-linear-to-r from-black/55 via-black/10 to-transparent" />
-      <span className="pointer-events-none absolute inset-y-0 left-[3.5%] w-px bg-white/20" />
-      <span className="pointer-events-none absolute inset-0 bg-[linear-gradient(115deg,rgb(255_255_255/0.14),transparent_28%,transparent_72%,rgb(0_0_0/0.22))]" />
-    </>
-  );
+  const finish = <CoverFinish vivid={vivid} />;
   const root = cn('relative aspect-[2/3] overflow-hidden @container select-none', className);
   const img = (cls: string) => (
     <img src={work.coverUrl!} alt="" loading="lazy" decoding="async" className={cls} />

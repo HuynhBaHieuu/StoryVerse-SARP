@@ -61,7 +61,7 @@ function CoverHero({ works }: { works: WorkSummary[] }) {
               key={w.id}
               className={cn(
                 'absolute inset-0 transition-opacity duration-[900ms] ease-(--ease-out)',
-                i === at ? 'opacity-60' : 'opacity-0',
+                i === at ? 'opacity-50' : 'opacity-0',
               )}
             >
               {w.coverUrl && (
@@ -73,6 +73,7 @@ function CoverHero({ works }: { works: WorkSummary[] }) {
               )}
             </div>
           ))}
+          <div className="absolute inset-0 bg-mode opacity-[0.14] mix-blend-screen" />
           <div className="absolute inset-0 bg-[linear-gradient(to_right,rgb(18_14_32/0.94),rgb(18_14_32/0.62)_50%,rgb(18_14_32/0.25)),linear-gradient(to_top,rgb(18_14_32/0.85),transparent_45%)]" />
         </div>
 
@@ -195,11 +196,14 @@ function CoverHero({ works }: { works: WorkSummary[] }) {
                     left: `calc(${step} * (100cqw - 66.667cqh * ${1 - 0.07 * (count - 1)}))`,
                     transform: `scale(${1 - d * 0.07})`,
                     zIndex: 20 - d,
-                    filter: d ? `brightness(${Math.max(0.42, 1 - d * 0.14)})` : undefined,
+                    filter: d
+                      ? `brightness(${Math.max(0.42, 1 - d * 0.14)}) saturate(${Math.max(0.55, 1 - d * 0.12)})`
+                      : undefined,
                   }}
                 >
                   <Poster
                     work={w}
+                    vivid={d === 0}
                     className={cn(
                       'size-full rounded-lg bg-[#1d1735] shadow-[0_40px_70px_-24px_rgb(0_0_0/0.95),-18px_0_40px_-18px_rgb(0_0_0/0.8)] ring-1 ring-white/15',
                       d === 0 &&
